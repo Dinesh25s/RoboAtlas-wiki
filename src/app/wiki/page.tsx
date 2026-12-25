@@ -93,7 +93,7 @@ export default function WikiPage() {
         <ul className="mt-3 divide-y divide-border border border-border">
           {wikiPapers.slice(0, 8).map((paper) => (
             <li key={paper.id} className="px-4 py-3">
-              <a href={paper.url} className="text-sm font-medium hover:underline" rel="noreferrer">{paper.title}</a>
+              <a href={paper.url} className="text-sm font-medium text-primary underline underline-offset-2" rel="noreferrer">{paper.title}</a>
               <p className="mt-1 text-xs text-muted-foreground">{paper.published} · {paper.authors.join(", ")}</p>
             </li>
           ))}

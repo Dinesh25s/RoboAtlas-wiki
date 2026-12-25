@@ -26,7 +26,7 @@ export default function WikiPapersPage() {
               {wikiPapers.map((paper) => (
                 <tr key={paper.id}>
                   <td>
-                    <a href={paper.url} className="font-medium hover:underline" rel="noreferrer">{paper.title}</a>
+                    <a href={paper.url} className="wiki-link font-medium" rel="noreferrer">{paper.title}</a>
                     <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">{paper.id}</div>
                   </td>
                   <td className="text-muted-foreground">{paper.authors.join(", ")}</td>

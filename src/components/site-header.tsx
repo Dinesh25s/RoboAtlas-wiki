@@ -20,6 +20,7 @@ const NAV = [
   { href: "/domains", label: "Domains" },
   { href: "/explore", label: "Stacks" },
   { href: "/workbench", label: "Workbench" },
+  { href: "/compare", label: "Compare" },
   { href: "/learn", label: "Paths" },
 ];
 
@@ -131,9 +132,6 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/compare" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Compare
-                </Link>
                 <Link href="/open-source" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Open source
                 </Link>

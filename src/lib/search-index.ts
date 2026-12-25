@@ -28,6 +28,7 @@ const TOOLS: SearchHit[] = [
   { href: "/wiki/papers", title: "Research papers", detail: "Recent arXiv cs.RO titles", kind: "Page" },
   { href: "/wiki/projects", title: "Open-source projects", detail: "Catalog GitHub records", kind: "Page" },
   { href: "/open-source", title: "Open source", detail: "MIT code and CC BY-SA catalog", kind: "Page" },
+  { href: "/support", title: "Support the wiki", detail: "Buy Me a Coffee and keep the catalog free", kind: "Page" },
   { href: "/changelog", title: "Changelog", detail: "Verified stacks, EOL matrix, and workbench tools", kind: "Page" },
 ];
 
@@ -40,6 +41,9 @@ export function searchHub(query: string): SearchHit[] {
     kind: "Stack",
   }));
   if (!q) return [...TOOLS.slice(0, 4), ...stacks];
+
+  const exactStacks = stacks.filter((hit) => hit.title.toLowerCase().includes(q) || hit.href.toLowerCase().includes(q));
+  const otherStacks = stacks.filter((hit) => !exactStacks.includes(hit));
 
   const domainHits = domains
     .filter((domain) => `${domain.name} ${domain.shortLabel} ${domain.tagline} ${domain.deck}`.toLowerCase().includes(q))
@@ -92,7 +96,7 @@ export function searchHub(query: string): SearchHit[] {
       kind: "Project",
     }));
 
-  return [...domainHits, ...toolHits, ...libraryHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
+  return [...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
 }
 
 export const STACK_COUNT = resources.length;

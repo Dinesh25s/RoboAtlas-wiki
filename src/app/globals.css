@@ -231,6 +231,12 @@
   text-decoration: underline;
 }
 
+.data-table a.wiki-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .overflow-x-auto.border,
 .border.bg-muted,
 .border.p-5,
