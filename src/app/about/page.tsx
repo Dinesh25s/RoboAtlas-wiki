@@ -6,15 +6,15 @@ export default function AboutPage() {
   const counts = licenseCounts();
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Verification</p>
-      <h1 className="mt-2 max-w-3xl text-4xl sm:text-6xl">Confidence before integration.</h1>
+      <p className="text-sm font-medium text-primary">Verification</p>
+      <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl">Confidence before integration.</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
         SARISA Robotics is curated by Sarisa Sai Dinesh. This edition keeps the source catalog and corrects places where a badge, install note, or activity label disagreed with the recorded facts.
       </p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(counts).map(([key, value]) => (
           <div key={key} className="panel p-4">
-            <p className="font-mono text-xs uppercase text-muted-foreground">{USE_LABELS[key] || key.replaceAll("_", " ")}</p>
+            <p className="text-xs font-medium text-muted-foreground">{USE_LABELS[key] || key.replaceAll("_", " ")}</p>
             <p className="mt-1 font-heading text-3xl">{value}</p>
           </div>
         ))}
@@ -38,7 +38,7 @@ export default function AboutPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="text-left font-mono text-xs uppercase text-muted-foreground">
+              <tr className="text-left text-xs font-medium text-muted-foreground">
                 <th className="border-b border-border p-3">Release</th>
                 <th className="border-b border-border p-3">Status</th>
                 <th className="border-b border-border p-3">Ubuntu</th>

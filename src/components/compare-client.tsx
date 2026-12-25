@@ -92,8 +92,8 @@ export function CompareClient() {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Side by side · up to four stacks</p>
-      <h1 className="mt-2 text-4xl sm:text-6xl">Compare before you commit.</h1>
+      <p className="text-sm font-medium text-primary">Side by side · up to four stacks</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">Compare before you commit.</h1>
       <p className="mt-3 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot. The address bar keeps the selection so the comparison can be shared.</p>
       {limitNote ? <p className="mt-3 text-sm text-brass" role="alert">{limitNote}</p> : null}
       <label className="mt-6 block text-sm">
@@ -136,7 +136,7 @@ export function CompareClient() {
           <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr>
-                <th className="border-b border-border p-3 text-left font-mono text-xs uppercase text-muted-foreground">Field</th>
+                <th className="border-b border-border p-3 text-left text-xs font-medium text-muted-foreground">Field</th>
                 {chosen.map((resource) => (
                   <th key={resource!.slug} className="border-b border-border p-3 text-left">
                     <Link href={`/resources/${resource!.slug}`} className="hover:text-brass">{resource!.title}</Link>

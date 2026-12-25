@@ -174,8 +174,8 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">3D bays · one tool for each robot</p>
-      <h1 className="mt-2 text-4xl sm:text-6xl">{bay.tool}</h1>
+      <p className="text-sm font-medium text-primary">3D bays · one tool for each robot</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">{bay.tool}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">{bay.story} Drag the model to orbit it. The readout uses the numbers for this robot type. Calculations stay in this browser.</p>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
         <Link href={`/domains/${bay.kind}`} className="text-brass">Open the {bay.label.toLowerCase()} briefing</Link>
@@ -190,7 +190,7 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
             key={item.kind}
             href={`/labs/${item.kind}`}
             aria-current={item.kind === bay.kind ? "page" : undefined}
-            className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] ${
+            className={`rounded-full px-4 py-2 text-sm font-medium ${
               item.kind === bay.kind ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -201,7 +201,11 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="panel self-start overflow-hidden">
           <RobotBay kind={bay.kind} params={visualParams} />
-          <p className="border-t border-border px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Drag to orbit · live model</p>
+          <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+            {readout.invalid
+              ? "Drag to orbit. The model is holding the last valid numbers until the inputs are valid again."
+              : "Drag to orbit. The model follows the numbers on the right."}
+          </p>
         </div>
         <div className="grid gap-3">
           <div className="panel grid gap-3 p-4 sm:grid-cols-2">
@@ -213,7 +217,7 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
           <dl className="grid grid-cols-2 gap-3">
             {readout.rows.map(([label, value]) => (
               <div key={label} className="panel p-4">
-                <dt className="font-mono text-[11px] uppercase text-muted-foreground">{label}</dt>
+                <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
                 <dd className="mt-1 text-lg">{readout.invalid ? "—" : value}</dd>
               </div>
             ))}

@@ -51,6 +51,7 @@ export function ExploreClient() {
     if (patch.license !== undefined) setLicense(patch.license);
     if (patch.activity !== undefined) setActivity(patch.activity);
     if (patch.sort !== undefined) setSort(patch.sort);
+    setPage(1);
     sync(next);
   }
 
@@ -73,13 +74,18 @@ export function ExploreClient() {
   const types = [...new Set(resources.map((item) => item.resource_type))];
   const domains = [...new Set(resources.map((item) => item.primary_domain))];
   const filtered = Boolean(query || type || domain || group || license || activity);
+  const pageSize = 18;
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const visible = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Catalog · {resources.length} stacks</p>
-      <h1 className="mt-2 text-4xl sm:text-6xl">Find the stack that can survive the job.</h1>
+      <p className="text-sm font-medium text-primary">Catalog · {resources.length} stacks</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">Find the stack that can survive the job.</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Filter by type, domain, license class, and upstream activity. License class separates open code from restricted runtimes and datasets.
+        Filter by type, robot type, license class, and upstream activity. License class separates open code from restricted runtimes and datasets.
       </p>
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <label className="text-sm xl:col-span-1">
@@ -139,15 +145,24 @@ export function ExploreClient() {
         </label>
       </div>
       <div className="mt-5 flex items-center justify-between gap-3">
-        <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{results.length} matching stacks</p>
-        {filtered ? <Button variant="outline" onClick={() => { setQuery(""); setType(""); setDomain(""); setGroup(""); setLicense(""); setActivity(""); setSort("stars"); router.replace(pathname, { scroll: false }); }}>Clear filters</Button> : null}
+        <p className="text-sm text-muted-foreground">{results.length} matching stacks</p>
+        {filtered ? <Button variant="outline" onClick={() => { setQuery(""); setType(""); setDomain(""); setGroup(""); setLicense(""); setActivity(""); setSort("stars"); setPage(1); router.replace(pathname, { scroll: false }); }}>Clear filters</Button> : null}
       </div>
       {results.length === 0 ? (
         <div className="panel mt-4 p-8 text-muted-foreground">Nothing matches these filters. Clear a filter or try a shorter search.</div>
       ) : (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {results.map((resource) => <ResourceCard key={resource.slug} resource={resource} />)}
-        </div>
+        <>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {visible.map((resource) => <ResourceCard key={resource.slug} resource={resource} />)}
+          </div>
+          {pageCount > 1 ? (
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <Button variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Previous</Button>
+              <p className="text-sm text-muted-foreground">Page {currentPage} of {pageCount}</p>
+              <Button variant="outline" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Next</Button>
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );

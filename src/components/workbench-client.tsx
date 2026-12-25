@@ -62,8 +62,8 @@ export function WorkbenchClient() {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Bench · nine local instruments</p>
-      <h1 className="mt-2 text-4xl sm:text-6xl">Measure it before the robot moves.</h1>
+      <p className="text-sm font-medium text-primary">Workbench · nine local instruments</p>
+      <h1 className="mt-2 text-4xl sm:text-5xl">Measure it before the robot moves.</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Invalid inputs hide the result instead of inventing one. Nothing is uploaded.</p>
       <Link href="/labs/ground" className="mt-4 inline-block text-sm text-brass">Open the 3D bays for ground, air, water, space, and humanoids</Link>
       <div className="mt-6 flex flex-wrap gap-2">

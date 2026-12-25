@@ -14,7 +14,7 @@ import { resources, searchResources } from "@/lib/catalog";
 
 const NAV = [
   { href: "/domains", label: "Domains" },
-  { href: "/explore", label: "Explore" },
+  { href: "/explore", label: "Catalog" },
   { href: "/learn", label: "Learn" },
   { href: "/labs/ground", label: "3D bays" },
   { href: "/workbench", label: "Workbench" },
@@ -43,13 +43,13 @@ export function SiteHeader() {
   const hits = useMemo(() => searchResources(query).slice(0, 8), [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xl">
       <div className="shell flex h-16 items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => experience.cue("page")}>
-          <span className="grid size-8 place-items-center border border-brass font-mono text-[10px] tracking-wide text-brass">
-            SR
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
+            S
           </span>
-          <span className="hidden text-sm font-semibold tracking-tight sm:inline">SARISA Console</span>
+          <span className="text-sm font-semibold tracking-tight">SARISA Robotics</span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
@@ -60,8 +60,8 @@ export function SiteHeader() {
                 href={item.href}
                 onClick={() => experience.cue("tick")}
                 aria-current={active ? "page" : undefined}
-                className={`px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
-                  active ? "bg-muted text-signal" : "text-muted-foreground hover:text-foreground"
+                className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
+                  active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={experience.soundOn ? "Mute console sound" : "Power console sound"}
+            aria-label={experience.soundOn ? "Mute interface sound" : "Turn on interface sound"}
             aria-pressed={experience.soundOn}
             onClick={() => {
               if (experience.soundOn) experience.powerOff();
@@ -95,24 +95,32 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">
               <SheetHeader>
-                <SheetTitle>SARISA Console</SheetTitle>
+                <SheetTitle>SARISA Robotics</SheetTitle>
               </SheetHeader>
               <nav className="mt-6 flex flex-col gap-1 px-4">
+                <Link
+                  href="/"
+                  onClick={() => setMenu(false)}
+                  aria-current={pathname === "/" ? "page" : undefined}
+                  className={`rounded-lg px-3 py-3 text-base ${pathname === "/" ? "bg-muted font-medium" : "text-foreground"}`}
+                >
+                  Home
+                </Link>
                 {NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenu(false)}
                     aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
-                    className={`px-3 py-3 text-lg ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-muted text-brass" : "text-foreground"}`}
+                    className={`rounded-lg px-3 py-3 text-base ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-muted font-medium" : "text-foreground"}`}
                   >
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/case-studies" onClick={() => setMenu(false)} className="px-3 py-3 text-lg">
+                <Link href="/case-studies" onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 text-base">
                   Case studies
                 </Link>
-                <Link href="/saved" onClick={() => setMenu(false)} className="px-3 py-3 text-lg">
+                <Link href="/saved" onClick={() => setMenu(false)} className="rounded-lg px-3 py-3 text-base">
                   Saved stacks
                 </Link>
               </nav>
@@ -123,7 +131,7 @@ export function SiteHeader() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search {resources.length} catalog stacks</DialogTitle>
+            <DialogTitle>Search {resources.length} stacks</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -140,7 +148,7 @@ export function SiteHeader() {
                   key={resource.slug}
                   href={`/resources/${resource.slug}`}
                   onClick={() => setOpen(false)}
-                  className="block px-2 py-3 hover:bg-muted"
+                  className="block rounded-lg px-2 py-3 hover:bg-muted"
                 >
                   <div className="text-sm font-medium">{resource.title}</div>
                   <div className="text-xs text-muted-foreground">{resource.short_description}</div>
@@ -148,8 +156,8 @@ export function SiteHeader() {
               ))
             )}
           </div>
-          <Link href={`/explore?q=${encodeURIComponent(query)}`} onClick={() => setOpen(false)} className="text-sm text-brass">
-            Open full explorer
+          <Link href={`/explore?q=${encodeURIComponent(query)}`} onClick={() => setOpen(false)} className="text-sm font-medium text-primary">
+            Open the catalog
           </Link>
         </DialogContent>
       </Dialog>

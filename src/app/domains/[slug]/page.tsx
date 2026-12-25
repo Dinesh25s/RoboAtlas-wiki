@@ -25,37 +25,41 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div>
-      <section className="border-b border-border">
-        <div className="relative h-56 overflow-hidden bg-[#061018] sm:h-[28rem]">
-          <Image
-            src={DOMAIN_IMAGES[domain.slug]}
-            alt=""
-            fill
-            className="scale-110 object-cover object-center opacity-45 blur-2xl"
-            sizes="100vw"
-          />
-          <Image
-            src={DOMAIN_IMAGES[domain.slug]}
-            alt=""
-            fill
-            className="object-contain object-center"
-            priority
-            sizes="100vw"
-          />
-        </div>
-        <div className="shell py-8">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Domain briefing · {domain.code}</p>
-          <h1 className="mt-2 text-5xl sm:text-7xl">{domain.name}</h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{domain.deck}</p>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-foreground/90">{domain.failureModes[0]?.symptom}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={`/labs/${domain.slug}`} className="inline-flex h-9 items-center border border-border px-3 text-sm hover:bg-muted">Open the {domain.shortLabel.toLowerCase()} 3D bay</Link>
-            <Link href={`/explore?group=${domain.slug}`} className="inline-flex h-9 items-center border border-border px-3 text-sm hover:bg-muted">Filter {domain.nativeResourceSlugs.length} native stacks</Link>
+      <section className="border-b border-border bg-card">
+        <div className="shell grid items-center gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="text-sm font-medium text-primary">{domain.shortLabel} domain</p>
+            <h1 className="mt-2 text-4xl sm:text-5xl">{domain.name}</h1>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{domain.deck}</p>
+            <p className="mt-4 max-w-2xl text-sm leading-6">{domain.failureModes[0]?.symptom}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={`/labs/${domain.slug}`} className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Open the {domain.shortLabel.toLowerCase()} 3D bay</Link>
+              <Link href={`/explore?group=${domain.slug}`} className="inline-flex h-9 items-center rounded-lg border border-border px-3 text-sm hover:bg-muted">See {domain.nativeResourceSlugs.length} native stacks</Link>
+            </div>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
+            <Image
+              src={DOMAIN_IMAGES[domain.slug]}
+              alt={`${domain.name} robot`}
+              fill
+              className="object-cover"
+              priority
+              sizes="(min-width: 1024px) 46vw, 100vw"
+            />
           </div>
         </div>
       </section>
+      <nav className="sticky top-16 z-20 border-b border-border bg-background/90 backdrop-blur-md" aria-label="On this page">
+        <div className="shell flex flex-wrap gap-x-4 gap-y-2 py-3 text-sm">
+          <a href="#checks" className="text-muted-foreground hover:text-foreground">Checks</a>
+          <a href="#failures" className="text-muted-foreground hover:text-foreground">Failures</a>
+          <a href="#stacks" className="text-muted-foreground hover:text-foreground">Stacks</a>
+          <a href="#learning" className="text-muted-foreground hover:text-foreground">Books and courses</a>
+          <a href="#tools" className="text-muted-foreground hover:text-foreground">Tools</a>
+        </div>
+      </nav>
       <div className="shell space-y-10 py-10">
-        <section>
+        <section id="checks" className="scroll-mt-32">
           <h2 className="text-3xl">What to check next</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {(DOMAIN_CHECKS[domain.slug] || []).map((check) => (
@@ -67,15 +71,15 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
         </section>
         <section className="grid gap-4 md:grid-cols-3">
           <div className="panel p-5">
-            <p className="font-mono text-xs uppercase text-muted-foreground">Frame convention</p>
+            <p className="text-xs font-medium text-muted-foreground">Frame convention</p>
             <p className="mt-2 text-sm leading-6">{domain.frameConvention}</p>
           </div>
           <div className="panel p-5">
-            <p className="font-mono text-xs uppercase text-muted-foreground">Control rates</p>
+            <p className="text-xs font-medium text-muted-foreground">Control rates</p>
             <p className="mt-2 text-sm leading-6">{domain.controlRates}</p>
           </div>
           <div className="panel p-5">
-            <p className="font-mono text-xs uppercase text-muted-foreground">Outside ROS</p>
+            <p className="text-xs font-medium text-muted-foreground">Outside ROS</p>
             <p className="mt-2 text-sm leading-6">{domain.nonRosReality}</p>
           </div>
         </section>
@@ -90,28 +94,28 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
           </ul>
         </section>
 
-        <section>
+        <section id="failures" className="scroll-mt-32">
           <h2 className="text-3xl">Failure modes</h2>
           <div className="mt-4 grid gap-4">
             {domain.failureModes.map((mode) => (
               <article key={mode.title} className="panel p-5">
                 <h3 className="text-2xl">{mode.title}</h3>
                 <dl className="mt-4 grid gap-3 md:grid-cols-3">
-                  <div><dt className="font-mono text-xs uppercase text-brass">Symptom</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.symptom}</dd></div>
-                  <div><dt className="font-mono text-xs uppercase text-brass">Root cause</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.rootCause}</dd></div>
-                  <div><dt className="font-mono text-xs uppercase text-brass">Mitigation</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.mitigation}</dd></div>
+                  <div><dt className="text-xs font-medium text-primary">Symptom</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.symptom}</dd></div>
+                  <div><dt className="text-xs font-medium text-primary">Root cause</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.rootCause}</dd></div>
+                  <div><dt className="text-xs font-medium text-primary">Mitigation</dt><dd className="mt-1 text-sm leading-6 text-muted-foreground">{mode.mitigation}</dd></div>
                 </dl>
               </article>
             ))}
           </div>
         </section>
 
-        <section>
+        <section id="learning" className="scroll-mt-32">
           <h2 className="text-3xl">Books</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {domain.books.map((book) => (
               <article key={book.title} className="panel p-5">
-                <p className="font-mono text-xs uppercase text-brass">{book.accessType}</p>
+                <p className="text-xs font-medium text-primary">{book.accessType}</p>
                 <h3 className="mt-2 text-2xl">{book.title}</h3>
                 <p className="text-sm text-muted-foreground">{book.authors}</p>
                 <p className="mt-3 text-sm leading-6">{book.note}</p>
@@ -121,10 +125,10 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
           </div>
         </section>
 
-        <section>
+        <section id="stacks" className="scroll-mt-32">
           <div className="flex items-end justify-between gap-3">
             <h2 className="text-3xl">Native stacks</h2>
-            <Link href={`/explore?group=${domain.slug}`} className="text-sm text-brass">Filter explorer</Link>
+            <Link href={`/explore?group=${domain.slug}`} className="text-sm font-medium text-primary">Open in the catalog</Link>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {native.map((resource) => <ResourceCard key={resource.slug} resource={resource} />)}
@@ -173,7 +177,7 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
           </div>
         </section>
 
-        <section>
+        <section id="tools" className="scroll-mt-32">
           <h2 className="text-3xl">3D bay for this robot</h2>
           <Link href={`/labs/${domain.slug}`} className="panel mt-4 block p-4">
             <div className="font-medium">Open the {domain.shortLabel.toLowerCase()} 3D bay</div>

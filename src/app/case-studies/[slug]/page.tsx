@@ -20,7 +20,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">{item.code}</p>
+      <p className="text-sm font-medium text-primary">{item.code}</p>
       <h1 className="mt-2 max-w-4xl text-4xl sm:text-5xl">{item.title}</h1>
       <section className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="panel p-5"><h2 className="text-xl">Symptom</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.symptom}</p></div>

@@ -24,7 +24,7 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">{path.difficulty_level} · {path.estimated_hours} hours</p>
+      <p className="text-sm font-medium text-primary">{path.difficulty_level} · {path.estimated_hours} hours</p>
       <h1 className="mt-2 text-4xl sm:text-5xl">{path.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{path.description}</p>
       <p className="mt-3 text-sm text-muted-foreground">For {path.target_audience}</p>
@@ -34,7 +34,7 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
       </section>
       {path.capstone ? (
         <section className="panel mt-8 p-6">
-          <p className="font-mono text-xs uppercase text-brass">Capstone</p>
+          <p className="text-sm font-medium text-primary">Capstone</p>
           <h2 className="mt-2 text-2xl">{path.capstone.title}</h2>
           <p className="mt-3 leading-7 text-muted-foreground">{path.capstone.deliverable}</p>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">

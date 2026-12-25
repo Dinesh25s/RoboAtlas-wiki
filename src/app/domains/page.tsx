@@ -8,8 +8,8 @@ export const metadata = { title: "Physical domains" };
 export default function DomainsPage() {
   return (
     <div className="shell py-10">
-      <PageIntro kicker="Chapter · Five physical domains" title="One briefing for every place a robot has to work.">
-        Each hub covers physics, failure modes, books, catalog stacks, courses, and reported deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
+      <PageIntro kicker="Physical domains" title="Start from the place the robot has to work.">
+        Each domain covers physics, failure modes, books, catalog stacks, courses, and reported deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
       </PageIntro>
       <div className="mt-8 grid gap-5">
         {domains.map((domain, index) => (
@@ -18,10 +18,10 @@ export default function DomainsPage() {
               <Image src={DOMAIN_IMAGES[domain.slug]} alt="" fill className="object-cover" sizes="280px" priority={index === 0} />
             </div>
             <div className="p-6">
-              <p className="font-mono text-xs uppercase tracking-wide text-brass">{domain.code}</p>
-              <h2 className="mt-2 text-3xl">{domain.name}</h2>
+              <p className="text-sm font-medium text-primary">{domain.shortLabel}</p>
+              <h2 className="mt-2 text-2xl">{domain.name}</h2>
               <p className="mt-3 max-w-2xl text-muted-foreground">{domain.deck}</p>
-              <p className="mt-4 font-mono text-xs text-muted-foreground">
+              <p className="mt-4 text-sm text-muted-foreground">
                 {domain.nativeResourceSlugs.length} native stacks · {domain.failureModes.length} failure modes · {domain.deployments.length} deployments
               </p>
             </div>

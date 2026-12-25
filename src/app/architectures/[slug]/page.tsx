@@ -20,13 +20,13 @@ export default async function ArchitecturePage({ params }: { params: Promise<{ s
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">{item.code}</p>
+      <p className="text-sm font-medium text-primary">{item.code}</p>
       <h1 className="mt-2 text-4xl sm:text-5xl">{item.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{item.summary}</p>
       <dl className="mt-6 grid gap-3 md:grid-cols-3">
-        <div className="panel p-4"><dt className="font-mono text-xs uppercase text-muted-foreground">ROS</dt><dd className="mt-1">{item.ros_distro}</dd></div>
-        <div className="panel p-4"><dt className="font-mono text-xs uppercase text-muted-foreground">Frames</dt><dd className="mt-1 text-sm">{item.frame_chain}</dd></div>
-        <div className="panel p-4"><dt className="font-mono text-xs uppercase text-muted-foreground">Compute</dt><dd className="mt-1 text-sm">{item.compute_profile}</dd></div>
+        <div className="panel p-4"><dt className="text-xs font-medium text-muted-foreground">ROS</dt><dd className="mt-1">{item.ros_distro}</dd></div>
+        <div className="panel p-4"><dt className="text-xs font-medium text-muted-foreground">Frames</dt><dd className="mt-1 text-sm">{item.frame_chain}</dd></div>
+        <div className="panel p-4"><dt className="text-xs font-medium text-muted-foreground">Compute</dt><dd className="mt-1 text-sm">{item.compute_profile}</dd></div>
       </dl>
       <section className="mt-8 space-y-3">
         {item.layers.map((layer) => (

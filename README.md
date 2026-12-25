@@ -1,12 +1,10 @@
 # SARISA Robotics
 
-Field console for open robotics across Ground, Air, Water, Space, and Humanoid systems. A first visit asks which robot you are working on, then shows the failure that usually bites, the stacks that fit, and the numbers to check before hardware moves.
+A robotics catalog for Ground, Air, Water, Space, and Humanoid systems. A first visit asks which robot you are working on, then shows the failure that usually bites, the stacks that fit, and the numbers to check before hardware moves.
 
-The catalog covers 98 stacks imported from the SARISA source catalog, with license class, ROS support, and upstream activity. Domain hubs, stack pages, guides, case studies, the workbench, and the 3D bays link into that same path.
+The catalog covers 98 stacks imported from the SARISA source catalog, with license class, ROS support, and upstream activity. Domain pages, stack pages, guides, case studies, the workbench, and the 3D bays link into that same path.
 
-Sound stays off until you choose Power the console. It can be muted from the header, and reduced-motion settings stop the scan animation.
-
-Curated by Sarisa Sai Dinesh.
+Interface sound stays off until you turn it on from the header.
 
 ## Run locally
 
@@ -24,7 +22,7 @@ npm start
 
 ## What is in the catalog
 
-- Physical domain hubs with books, courses, reported deployments, and failure modes
+- Physical domain pages with books, courses, reported deployments, and failure modes
 - Searchable stack pages with license class, ROS support, and upstream activity
 - Learning paths and engineering guides
 - Side-by-side stack comparison

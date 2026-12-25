@@ -14,7 +14,7 @@ export function MilestoneList({ slug, outcomes }: { slug: string; outcomes: stri
 
   return (
     <div className="mt-4 space-y-2">
-      <p className="font-mono text-xs uppercase text-muted-foreground">{done.length}/{outcomes.length} saved in this browser</p>
+      <p className="text-xs font-medium text-muted-foreground">{done.length}/{outcomes.length} saved in this browser</p>
       {outcomes.map((item) => (
         <label key={item} className="panel flex cursor-pointer items-start gap-3 p-4">
           <input type="checkbox" className="mt-1" checked={done.includes(item)} onChange={() => toggle(item)} />

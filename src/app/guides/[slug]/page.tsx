@@ -22,7 +22,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <article className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">{guide.difficulty_level} · {guide.estimated_minutes} minutes</p>
+      <p className="text-sm font-medium text-primary">{guide.difficulty_level} · {guide.estimated_minutes} minutes</p>
       <h1 className="mt-2 max-w-4xl text-4xl sm:text-5xl">{guide.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{guide.summary}</p>
       <p className="mt-6 text-sm font-medium">Prerequisites</p>

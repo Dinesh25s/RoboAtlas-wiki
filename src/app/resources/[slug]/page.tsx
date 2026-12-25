@@ -51,8 +51,8 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">
-        Stack file · {TYPE_LABELS[resource.resource_type]} · {DOMAIN_LABELS[resource.primary_domain]}
+      <p className="text-sm font-medium text-primary">
+        {TYPE_LABELS[resource.resource_type]} · {DOMAIN_LABELS[resource.primary_domain]}
       </p>
       <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
@@ -90,7 +90,7 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
           ["Human check", resource.human_verified_at ? formatDate(resource.human_verified_at) : "Not human-verified"],
         ].map(([label, value]) => (
           <div key={label} className="panel p-4">
-            <dt className="font-mono text-xs uppercase text-muted-foreground">{label}</dt>
+            <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-lg">{value}</dd>
           </div>
         ))}
@@ -106,7 +106,7 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
             {resource.license_breakdown ? (
               <ul className="mt-3 space-y-1 text-sm">
                 {Object.entries(resource.license_breakdown).map(([key, value]) => (
-                  <li key={key}><span className="font-mono text-xs uppercase text-brass">{key}</span> {String(value)}</li>
+                  <li key={key}><span className="text-xs font-medium text-primary">{key}</span> {String(value)}</li>
                 ))}
               </ul>
             ) : null}
