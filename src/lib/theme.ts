@@ -1,12 +1,12 @@
 export type ThemeName = "light" | "dark";
 
-const KEY = "wepidi_theme";
-const LEGACY_KEY = "sarisa_theme";
-export const THEME_EVENT = "wepidi-theme";
+const KEY = "roboatlas_theme";
+const LEGACY_KEYS = ["wepidi_theme", "sarisa_theme"];
+export const THEME_EVENT = "roboatlas-theme";
 
 export function readStoredTheme(): ThemeName | null {
   try {
-    const value = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+    const value = localStorage.getItem(KEY) || LEGACY_KEYS.map((item) => localStorage.getItem(item)).find(Boolean) || null;
     return value === "light" || value === "dark" ? value : null;
   } catch {
     return null;

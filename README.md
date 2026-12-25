@@ -1,6 +1,6 @@
-# Wepidi Robotics
+# RoboAtlas
 
-All robotics in one place. Wepidi Robotics is an open wiki for Ground, Air, Water, Space, and Humanoid systems. Use it to read a checked stack, follow a domain article, scan recent `cs.RO` papers, size hardware, and keep files in the browser.
+All robotics in one place. RoboAtlas is an open wiki for Ground, Air, Water, Space, and Humanoid systems. Use it to read a checked stack, follow a domain article, scan recent `cs.RO` papers, size hardware, and keep files in the browser.
 
 The catalog keeps 98 stacks. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
 

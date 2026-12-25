@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { readJson, useLocalJson, writeJson } from "@/lib/local-store";
 
-const KEY = "wepidi_saved";
+const KEY = "roboatlas_saved";
 
 export function readSaved(): string[] {
   return readJson<string[]>(KEY, []);

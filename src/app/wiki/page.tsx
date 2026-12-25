@@ -13,7 +13,7 @@ export default function WikiPage() {
   return (
     <div className="shell py-8">
       <PageIntro kicker={`Open wiki · feeds checked ${FEEDS_CHECKED}`} title="Robotics encyclopedia">
-        Wepidi Robotics keeps the catalog, domain plates, library, papers, and GitHub records in one index. Each article points at a source that was checked. Paper abstracts and repository code stay on the original site.
+        RoboAtlas keeps the catalog, domain plates, library, papers, and GitHub records in one index. Each article points at a source that was checked. Paper abstracts and repository code stay on the original site.
       </PageIntro>
 
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">

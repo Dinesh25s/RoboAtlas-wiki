@@ -390,7 +390,7 @@ export function generateWorkbenchCardYaml(input: RoboticsCardYamlInput): string 
     'simulators:',
     listBlock(input.simulators, 'Gazebo'),
     `source_url: "${escYaml(input.sourceUrl)}"`,
-    'schema: "wepidi-robotics-card/v1"',
+    'schema: "roboatlas-card/v1"',
     '---'
   ].join('\n');
 }

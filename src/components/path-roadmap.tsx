@@ -22,8 +22,8 @@ export function PathRoadmap({
   simNote: string;
   hardwareNote: string;
 }) {
-  const statusKey = `wepidi_path_status_${slug}`;
-  const modeKey = `wepidi_path_mode_${slug}`;
+  const statusKey = `roboatlas_path_status_${slug}`;
+  const modeKey = `roboatlas_path_mode_${slug}`;
   const stored = JSON.parse(useLocalJson(statusKey, {} as Record<string, Status>)) as Record<string, Status>;
   const mode = JSON.parse(useLocalJson(modeKey, "sim" as "sim" | "hardware")) as "sim" | "hardware";
   const [open, setOpen] = useState(0);

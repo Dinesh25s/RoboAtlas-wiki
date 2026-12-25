@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-export const STORE_EVENT = "wepidi-store";
+export const STORE_EVENT = "roboatlas-store";
 
 function subscribe(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
@@ -13,20 +13,22 @@ function subscribe(onStoreChange: () => void) {
   };
 }
 
-function legacyKey(key: string) {
-  if (key.startsWith("wepidi")) return `sarisa${key.slice("wepidi".length)}`;
-  return null;
+function legacyKeys(key: string) {
+  if (!key.startsWith("roboatlas")) return [];
+  const suffix = key.slice("roboatlas".length);
+  return [`wepidi${suffix}`, `sarisa${suffix}`];
 }
 
 export function readJson<T>(key: string, fallback: T): T {
   try {
     const current = localStorage.getItem(key);
     if (current) return JSON.parse(current) as T;
-    const previous = legacyKey(key);
-    const raw = previous ? localStorage.getItem(previous) : null;
-    if (raw) {
-      localStorage.setItem(key, raw);
-      return JSON.parse(raw) as T;
+    for (const previous of legacyKeys(key)) {
+      const raw = localStorage.getItem(previous);
+      if (raw) {
+        localStorage.setItem(key, raw);
+        return JSON.parse(raw) as T;
+      }
     }
     return fallback;
   } catch {

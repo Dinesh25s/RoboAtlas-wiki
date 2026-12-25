@@ -1,6 +1,6 @@
-# Contributing to Wepidi Robotics
+# Contributing to RoboAtlas
 
-Wepidi Robotics is an open wiki for robotics stacks, domains, papers, and tools. Corrections are welcome when a recorded fact is wrong.
+RoboAtlas is an open wiki for robotics stacks, domains, papers, and tools. Corrections are welcome when a recorded fact is wrong.
 
 ## What belongs here
 

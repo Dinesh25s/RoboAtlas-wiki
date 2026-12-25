@@ -19,7 +19,7 @@ export function RobotBay({ kind, params }: { kind: RobotKind; params: BayParams 
     if (!canvas) return;
     const bay = mountRobotBay(canvas, kind, currentTheme(), experience.reducedMotion);
     const syncTheme = () => bay.setTheme(currentTheme());
-    window.addEventListener("wepidi-theme", syncTheme);
+    window.addEventListener("roboatlas-theme", syncTheme);
     let raf = 0;
     const pump = () => {
       bay.setParams(paramsRef.current);
@@ -28,7 +28,7 @@ export function RobotBay({ kind, params }: { kind: RobotKind; params: BayParams 
     pump();
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("wepidi-theme", syncTheme);
+      window.removeEventListener("roboatlas-theme", syncTheme);
       bay.dispose();
     };
   }, [kind, experience.reducedMotion]);

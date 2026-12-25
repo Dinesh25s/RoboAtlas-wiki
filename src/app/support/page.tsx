@@ -8,7 +8,7 @@ export default function SupportPage() {
   return (
     <div className="shell py-8">
       <PageIntro kicker="Support" title="Keep the wiki free">
-        Wepidi Robotics is free, open source, and ad-free. Catalog checks, paper indexing, and the workbench stay available without an account.
+        RoboAtlas is free, open source, and ad-free. Catalog checks, paper indexing, and the workbench stay available without an account.
       </PageIntro>
       <section className="float-card mt-6 max-w-2xl p-5">
         <h2 className="text-base">Buy Me a Coffee</h2>

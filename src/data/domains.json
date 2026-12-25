@@ -210,7 +210,7 @@
           "audience": "both",
           "symptom": "Companion computer commands a climb or forward move, and the drone immediately flips or accelerates downward into the ground.",
           "rootCause": "Sending ROS ENU (+Z up, East-North-Up) vectors raw into PX4/MAVLink NED (+Z down, North-East-Down) without frame conversion or uXRCE-DDS FrameTransformer.",
-          "mitigation": "Verify exact roll=180 deg, yaw=+90 deg quaternion mapping before field flight using the Wepidi Robotics workbench and always dry-run in Gazebo SITL first."
+          "mitigation": "Verify exact roll=180 deg, yaw=+90 deg quaternion mapping before field flight using the RoboAtlas workbench and always dry-run in Gazebo SITL first."
         },
         {
           "title": "GPL-3.0 vs. BSD-3-Clause license contamination in commercial UAVs",

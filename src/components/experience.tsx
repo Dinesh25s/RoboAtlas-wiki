@@ -39,7 +39,7 @@ function subscribeMotion(onStoreChange: () => void) {
 }
 
 export function ExperienceProvider({ children }: { children: ReactNode }) {
-  const stored = JSON.parse(useLocalJson("wepidi_sound", false)) as boolean;
+  const stored = JSON.parse(useLocalJson("roboatlas_sound", false)) as boolean;
   const [armed, setArmed] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeMotion,
@@ -56,24 +56,24 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
       async powerOn() {
         const ok = await unlockSound();
         if (!ok) return;
-        writeJson("wepidi_sound", true);
+        writeJson("roboatlas_sound", true);
         setArmed(true);
         setSoundMuted(false);
         playCue("boot");
         startAmbient("ground");
       },
       powerOff() {
-        writeJson("wepidi_sound", false);
+        writeJson("roboatlas_sound", false);
         setArmed(false);
         setSoundMuted(true);
         stopAmbient();
       },
       cue(name, domain) {
-        if (!readJson("wepidi_sound", false) || !armed) return;
+        if (!readJson("roboatlas_sound", false) || !armed) return;
         playCue(name, domain);
       },
       setDomainTone(domain) {
-        if (!readJson("wepidi_sound", false) || !armed) return;
+        if (!readJson("roboatlas_sound", false) || !armed) return;
         retuneAmbient(domain);
         playCue("select", domain);
       },

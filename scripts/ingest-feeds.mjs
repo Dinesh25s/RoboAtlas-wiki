@@ -4,7 +4,7 @@ const CHECKED = "2026-12-25";
 
 async function get(url, headers = {}) {
   const response = await fetch(url, {
-    headers: { "User-Agent": "wepidirobotics-ingest", Accept: "application/json, application/atom+xml, text/xml", ...headers },
+    headers: { "User-Agent": "roboatlas-ingest", Accept: "application/json, application/atom+xml, text/xml", ...headers },
     redirect: "follow",
   });
   if (!response.ok) throw new Error(`${response.status} ${url}`);
@@ -63,7 +63,7 @@ async function catalogRepositories() {
 
 async function verify(url) {
   try {
-    const response = await fetch(url, { method: "GET", redirect: "follow", headers: { "User-Agent": "wepidirobotics-ingest" } });
+    const response = await fetch(url, { method: "GET", redirect: "follow", headers: { "User-Agent": "roboatlas-ingest" } });
     return response.status >= 200 && response.status < 400;
   } catch {
     return false;

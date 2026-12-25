@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("roboatlas_theme")||localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
           }}
         />
       </head>

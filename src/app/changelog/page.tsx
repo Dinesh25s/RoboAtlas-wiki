@@ -10,9 +10,9 @@ export const metadata = { title: "Changelog" };
 const ENTRIES = [
   {
     date: "2026-12-25",
-    title: "Wepidi Robotics open wiki",
+    title: "RoboAtlas open wiki",
     items: [
-      "Renamed the site to Wepidi Robotics, with the tagline all robotics in one place.",
+      "Renamed the site to RoboAtlas, with the tagline all robotics in one place.",
       "Added /wiki, /wiki/papers, and /wiki/projects. Papers come from the public arXiv cs.RO feed. Project rows keep the catalog GitHub records.",
       "Added MIT and CC BY-SA 4.0 licenses, contributing notes, /open-source, and /support.",
       "The 98 catalog stacks, workbench tools, compare page, and learning paths stay in place.",
@@ -48,7 +48,7 @@ export default function ChangelogPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "TechArticle",
-          headline: "Wepidi Robotics changelog",
+          headline: "RoboAtlas changelog",
           dateModified: MATRIX_SYNC,
           url: absoluteUrl("/changelog"),
         }}

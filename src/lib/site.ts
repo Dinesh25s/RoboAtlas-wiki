@@ -1,5 +1,5 @@
-export const SITE_NAME = "Wepidi Robotics";
-export const SITE_WORDMARK = "wepidirobotics";
+export const SITE_NAME = "RoboAtlas";
+export const SITE_WORDMARK = "RoboAtlas";
 export const SITE_TAGLINE = "all robotics in one place";
 export const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "http://127.0.0.1:43127";
 export const CATALOG_CHECKED = "2026-12-25";

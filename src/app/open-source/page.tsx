@@ -6,7 +6,7 @@ export const metadata = { title: "Open source" };
 export default function OpenSourcePage() {
   return (
     <div className="shell py-8">
-      <PageIntro kicker="Open source" title="How Wepidi Robotics is licensed">
+      <PageIntro kicker="Open source" title="How RoboAtlas is licensed">
         The site is free to read. Code and curated catalog data use two licenses, the same split used by open wikis and open-source software.
       </PageIntro>
 
@@ -20,7 +20,7 @@ export default function OpenSourcePage() {
         <article className="float-card p-5">
           <h2 className="text-base">Catalog: CC BY-SA 4.0</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Wiki articles and the structured dataset are CC BY-SA 4.0. Republish or train on that catalog only with attribution to Wepidi Robotics, and share adaptations under the same license.
+            Wiki articles and the structured dataset are CC BY-SA 4.0. Republish or train on that catalog only with attribution to RoboAtlas, and share adaptations under the same license.
           </p>
         </article>
       </section>
