@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ExperienceProvider } from "@/components/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SARISA Robotics — Choose a stack that can survive the robot",
+    default: "SARISA Robotics",
     template: "%s — SARISA Robotics",
   },
   description:
@@ -38,8 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <ExperienceProvider>
           <SiteHeader />
-          <main className="relative flex-1">{children}</main>
-          <SiteFooter />
+          <div className="flex flex-1">
+            <SiteNav />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <main className="relative flex-1">{children}</main>
+              <SiteFooter />
+            </div>
+          </div>
         </ExperienceProvider>
       </body>
     </html>

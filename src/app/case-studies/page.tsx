@@ -1,21 +1,37 @@
 import Link from "next/link";
-import { caseStudies } from "@/lib/catalog";
+import { PageIntro } from "@/components/page-intro";
+import { caseGroup, caseStudies } from "@/lib/catalog";
 
 export const metadata = { title: "Case studies" };
 
 export default function CaseStudiesPage() {
   return (
-    <div className="shell py-10">
-      <p className="text-sm font-medium text-primary">Case studies</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">The failure, written down before the next flight.</h1>
-      <div className="mt-8 grid gap-4">
-        {caseStudies.map((item) => (
-          <Link key={item.slug} href={`/case-studies/${item.slug}`} className="panel p-6">
-            <p className="text-sm text-muted-foreground">{item.code}</p>
-            <h2 className="mt-2 text-2xl">{item.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.symptom}</p>
-          </Link>
-        ))}
+    <div className="shell py-8">
+      <PageIntro kicker="Field cases" title="Case studies">
+        Each case records the symptom, the root cause, and the checks to run before the next flight, drive, or dive.
+      </PageIntro>
+      <div className="mt-6 overflow-x-auto border border-border">
+        <table className="data-table min-w-[760px]">
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Robot</th>
+              <th>Symptom</th>
+            </tr>
+          </thead>
+          <tbody>
+            {caseStudies.map((item) => (
+              <tr key={item.slug}>
+                <td>
+                  <Link href={`/case-studies/${item.slug}`}>{item.title}</Link>
+                  <div className="text-xs text-muted-foreground">{item.code}</div>
+                </td>
+                <td className="capitalize">{caseGroup(item.domain)}</td>
+                <td>{item.symptom}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

@@ -13,10 +13,10 @@ export function MilestoneList({ slug, outcomes }: { slug: string; outcomes: stri
   }
 
   return (
-    <div className="mt-4 space-y-2">
-      <p className="text-xs font-medium text-muted-foreground">{done.length}/{outcomes.length} saved in this browser</p>
+    <div className="mt-3 border border-border">
+      <p className="border-b border-border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground">{done.length}/{outcomes.length} saved in this browser</p>
       {outcomes.map((item) => (
-        <label key={item} className="panel flex cursor-pointer items-start gap-3 p-4">
+        <label key={item} className="flex cursor-pointer items-start gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
           <input type="checkbox" className="mt-1" checked={done.includes(item)} onChange={() => toggle(item)} />
           <span className="text-sm leading-6">{item}</span>
         </label>

@@ -33,11 +33,11 @@ function cyl(r: number, h: number, color: string, segments = 20) {
 
 function buildGround() {
   const root = new THREE.Group();
-  const chassis = box(1.5, 0.28, 0.9, "#2a3844");
+  const chassis = box(1.5, 0.28, 0.9, "#1b2833");
   chassis.position.y = 0.38;
-  const bumper = box(1.56, 0.08, 0.96, "#2c3944");
+  const bumper = box(1.56, 0.08, 0.96, "#243240");
   bumper.position.y = 0.28;
-  const deck = box(1.18, 0.07, 0.68, "#e7eef2");
+  const deck = box(1.18, 0.07, 0.68, "#c5d0d8");
   deck.position.y = 0.56;
   const lidarBase = cyl(0.18, 0.05, "#243140");
   lidarBase.position.y = 0.62;
@@ -45,7 +45,7 @@ function buildGround() {
   lidar.position.y = 0.7;
   const wheels: THREE.Mesh[] = [];
   for (const [x, z] of [[-0.48, 0.52], [0.48, 0.52], [-0.48, -0.52], [0.48, -0.52]] as const) {
-    const wheel = cyl(0.22, 0.16, "#6b7782");
+    const wheel = cyl(0.22, 0.16, "#3d474f");
     wheel.rotation.z = Math.PI / 2;
     wheel.position.set(x, 0.22, z);
     const hub = cyl(0.08, 0.18, "#d5dee4");
@@ -181,7 +181,7 @@ export function mountRobotBay(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x2a343d, 1.05);
@@ -206,7 +206,7 @@ export function mountRobotBay(
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-  const grid = new THREE.GridHelper(8, 16, theme === "dark" ? 0x3dbe9a : 0x0f5f56, theme === "dark" ? 0x243038 : 0xc5d0d6);
+  const grid = new THREE.GridHelper(8, 16, theme === "dark" ? 0x8cb4e0 : 0x1a4f8b, theme === "dark" ? 0x243038 : 0xc5d0d6);
   grid.position.y = 0.01;
   scene.add(grid);
 
@@ -235,8 +235,8 @@ export function mountRobotBay(
     scene.background = new THREE.Color(next === "dark" ? "#10161c" : "#e7eef0");
     scene.fog = new THREE.Fog(next === "dark" ? "#10161c" : "#e7eef0", 8, 16);
     (floor.material as THREE.MeshStandardMaterial).color.set(next === "dark" ? "#1c262e" : "#e4ecef");
-    hemi.intensity = next === "dark" ? 1.4 : 1.05;
-    key.intensity = next === "dark" ? 1.9 : 1.45;
+    hemi.intensity = next === "dark" ? 1.15 : 0.85;
+    key.intensity = next === "dark" ? 1.55 : 1.15;
   };
   applyTheme(theme);
 

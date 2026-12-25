@@ -1,21 +1,36 @@
 import Link from "next/link";
+import { PageIntro } from "@/components/page-intro";
 import { architectures } from "@/lib/catalog";
 
 export const metadata = { title: "Architectures" };
 
 export default function ArchitecturesPage() {
   return (
-    <div className="shell py-10">
-      <p className="text-sm font-medium text-primary">Reference designs</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Six stack blueprints</h1>
-      <div className="mt-8 grid gap-4">
-        {architectures.map((item) => (
-          <Link key={item.slug} href={`/architectures/${item.slug}`} className="panel p-6">
-            <p className="font-mono text-xs text-brass">{item.code} · {item.ros_distro}</p>
-            <h2 className="mt-2 text-2xl">{item.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.summary}</p>
-          </Link>
-        ))}
+    <div className="shell py-8">
+      <PageIntro kicker="Reference designs" title="Architectures">
+        Six stack blueprints with ROS release, frame chain, and compute profile.
+      </PageIntro>
+      <div className="mt-6 overflow-x-auto border border-border">
+        <table className="data-table min-w-[720px]">
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th>Code</th>
+              <th>ROS</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {architectures.map((item) => (
+              <tr key={item.slug}>
+                <td><Link href={`/architectures/${item.slug}`}>{item.title}</Link></td>
+                <td>{item.code}</td>
+                <td>{item.ros_distro}</td>
+                <td>{item.summary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

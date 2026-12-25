@@ -1,6 +1,6 @@
 # SARISA Robotics
 
-A robotics catalog for Ground, Air, Water, Space, and Humanoid systems. A first visit asks which robot you are working on, then shows the failure that usually bites, the stacks that fit, and the numbers to check before hardware moves.
+A robotics catalog for Ground, Air, Water, Space, and Humanoid systems. The overview lists the robot types, then the failure cases, matching stacks, and the numbers to check before hardware moves.
 
 The catalog covers 98 stacks imported from the SARISA source catalog, with license class, ROS support, and upstream activity. Domain pages, stack pages, guides, case studies, the workbench, and the 3D bays link into that same path.
 

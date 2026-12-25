@@ -1,42 +1,49 @@
-import Image from "next/image";
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
-import { DOMAIN_IMAGES, coreStackSlugs, domains, resourcesBySlugs } from "@/lib/catalog";
+import { ResourceTable } from "@/components/resource-table";
+import { coreStackSlugs, domains, resourcesBySlugs } from "@/lib/catalog";
 
-export const metadata = { title: "Physical domains" };
+export const metadata = { title: "Domains" };
 
 export default function DomainsPage() {
   return (
-    <div className="shell py-10">
-      <PageIntro kicker="Physical domains" title="Start from the place the robot has to work.">
-        Each domain covers physics, failure modes, books, catalog stacks, courses, and reported deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
+    <div className="shell py-8">
+      <PageIntro kicker="Physical domains" title="Robot types">
+        Each domain covers physics, failure modes, books, catalog stacks, courses, and reported deployments. Shared libraries stay on the core stack.
       </PageIntro>
-      <div className="mt-8 grid gap-5">
-        {domains.map((domain, index) => (
-          <Link key={domain.slug} href={`/domains/${domain.slug}`} className="panel grid overflow-hidden md:grid-cols-[280px_1fr]">
-            <div className="relative min-h-48">
-              <Image src={DOMAIN_IMAGES[domain.slug]} alt="" fill className="object-cover" sizes="280px" priority={index === 0} />
-            </div>
-            <div className="p-6">
-              <p className="text-sm font-medium text-primary">{domain.shortLabel}</p>
-              <h2 className="mt-2 text-2xl">{domain.name}</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">{domain.deck}</p>
-              <p className="mt-4 text-sm text-muted-foreground">
-                {domain.nativeResourceSlugs.length} native stacks · {domain.failureModes.length} failure modes · {domain.deployments.length} deployments
-              </p>
-            </div>
-          </Link>
-        ))}
+      <div className="mt-6 overflow-x-auto border border-border">
+        <table className="data-table min-w-[760px]">
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Vehicles</th>
+              <th>Frame</th>
+              <th>Stacks</th>
+              <th>Failures</th>
+              <th>Deployments</th>
+            </tr>
+          </thead>
+          <tbody>
+            {domains.map((domain) => (
+              <tr key={domain.slug}>
+                <td>
+                  <Link href={`/domains/${domain.slug}`}>{domain.name}</Link>
+                  <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{domain.tagline}</div>
+                </td>
+                <td>{domain.code}</td>
+                <td>{domain.frameConvention}</td>
+                <td className="tabular-nums">{domain.nativeResourceSlugs.length}</td>
+                <td className="tabular-nums">{domain.failureModes.length}</td>
+                <td className="tabular-nums">{domain.deployments.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <section className="mt-10">
-        <h2 className="text-3xl">Cross-cutting core stack</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {resourcesBySlugs(coreStackSlugs).map((resource) => (
-            <Link key={resource.slug} href={`/resources/${resource.slug}`} className="panel p-4">
-              <div className="font-medium">{resource.title}</div>
-              <p className="mt-1 text-sm text-muted-foreground">{resource.short_description}</p>
-            </Link>
-          ))}
+        <h2 className="text-lg">Cross-cutting core stack</h2>
+        <div className="mt-3">
+          <ResourceTable resources={resourcesBySlugs(coreStackSlugs)} />
         </div>
       </section>
     </div>

@@ -91,10 +91,10 @@ export function CompareClient() {
   ];
 
   return (
-    <div className="shell py-10">
-      <p className="text-sm font-medium text-primary">Side by side · up to four stacks</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Compare before you commit.</h1>
-      <p className="mt-3 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot. The address bar keeps the selection so the comparison can be shared.</p>
+    <div className="shell py-8">
+      <p className="text-xs font-medium text-muted-foreground">Side by side · up to four stacks</p>
+      <h1 className="mt-1 text-[1.75rem] leading-tight">Compare stacks</h1>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot. The address bar keeps the selection so the comparison can be shared.</p>
       {limitNote ? <p className="mt-3 text-sm text-brass" role="alert">{limitNote}</p> : null}
       <label className="mt-6 block text-sm">
         <span className="mb-1 block text-muted-foreground">Find a stack</span>
@@ -107,7 +107,7 @@ export function CompareClient() {
             type="button"
             onClick={() => toggle(resource.slug)}
             aria-pressed={selected.includes(resource.slug)}
-            className={`rounded-full px-3 py-1.5 text-sm ${selected.includes(resource.slug) ? "bg-primary text-primary-foreground" : "border border-border"}`}
+            className={`rounded-sm border px-2.5 py-1 text-sm ${selected.includes(resource.slug) ? "border-foreground bg-muted font-medium" : "border-border"}`}
           >
             {resource.title}
           </button>

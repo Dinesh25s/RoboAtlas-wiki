@@ -173,25 +173,25 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
     : params;
 
   return (
-    <div className="shell py-10">
-      <p className="text-sm font-medium text-primary">3D bays · one tool for each robot</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">{bay.tool}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">{bay.story} Drag the model to orbit it. The readout uses the numbers for this robot type. Calculations stay in this browser.</p>
+    <div className="shell py-8">
+      <p className="text-xs font-medium text-muted-foreground">3D bays</p>
+      <h1 className="mt-1 text-[1.75rem] leading-tight">{bay.tool}</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{bay.story} Drag the model to orbit it. The readout uses the numbers for this robot type. Calculations stay in this browser.</p>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
-        <Link href={`/domains/${bay.kind}`} className="text-brass">Open the {bay.label.toLowerCase()} briefing</Link>
-        <Link href={bay.workbench} className="text-brass">Open the matching workbench tool</Link>
+        <Link href={`/domains/${bay.kind}`} className="text-primary hover:underline">Open the {bay.label.toLowerCase()} briefing</Link>
+        <Link href={bay.workbench} className="text-primary hover:underline">Open the matching workbench tool</Link>
         {(DOMAIN_CHECKS[bay.kind] || []).slice(2, 3).map((check) => (
-          <Link key={check.href} href={check.href} className="text-brass">{check.label}</Link>
+          <Link key={check.href} href={check.href} className="text-primary hover:underline">{check.label}</Link>
         ))}
       </div>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap border border-border">
         {BAYS.map((item) => (
           <Link
             key={item.kind}
             href={`/labs/${item.kind}`}
             aria-current={item.kind === bay.kind ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-medium ${
-              item.kind === bay.kind ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:text-foreground"
+            className={`border-r border-border px-3 py-1.5 text-sm last:border-r-0 ${
+              item.kind === bay.kind ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {item.label}

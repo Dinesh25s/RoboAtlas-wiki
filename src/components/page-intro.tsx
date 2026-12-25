@@ -3,15 +3,15 @@ export function PageIntro({
   title,
   children,
 }: {
-  kicker: string;
+  kicker?: string;
   title: string;
   children?: React.ReactNode;
 }) {
   return (
-    <header className="max-w-3xl">
-      <p className="text-sm font-medium text-primary">{kicker}</p>
-      <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">{title}</h1>
-      {children ? <div className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">{children}</div> : null}
+    <header className="border-b border-border pb-5">
+      {kicker ? <p className="text-xs font-medium text-muted-foreground">{kicker}</p> : null}
+      <h1 className="mt-1 text-[1.75rem] leading-tight">{title}</h1>
+      {children ? <div className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{children}</div> : null}
     </header>
   );
 }

@@ -37,7 +37,7 @@ export function GuideMarkdown({ source }: { source: string }) {
       }
       if (index < lines.length) index += 1;
       nodes.push(
-        <pre key={`fence-${index}`} className="overflow-x-auto rounded-xl bg-muted p-4 font-mono text-xs leading-6 text-foreground">
+        <pre key={`fence-${index}`} className="overflow-x-auto border border-border bg-muted p-4 font-mono text-xs leading-6 text-foreground">
           {fence.join("\n")}
         </pre>,
       );
@@ -45,7 +45,7 @@ export function GuideMarkdown({ source }: { source: string }) {
     }
     if (line.startsWith("### ")) {
       nodes.push(
-        <h3 key={index} className="pt-2 text-xl text-foreground">
+        <h3 key={index} className="pt-2 text-base text-foreground">
           {inline(line.slice(4))}
         </h3>,
       );
@@ -54,7 +54,7 @@ export function GuideMarkdown({ source }: { source: string }) {
     }
     if (line.startsWith("## ")) {
       nodes.push(
-        <h2 key={index} className="pt-3 text-2xl text-foreground">
+        <h2 key={index} className="pt-3 text-lg text-foreground">
           {inline(line.slice(3))}
         </h2>,
       );

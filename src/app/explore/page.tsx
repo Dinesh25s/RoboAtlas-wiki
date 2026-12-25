@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ExploreClient } from "@/components/explore-client";
 
-export const metadata = { title: "Explore" };
+export const metadata = { title: "Catalog" };
 
 export default function ExplorePage() {
   return (

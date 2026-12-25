@@ -61,18 +61,18 @@ export function WorkbenchClient() {
   }
 
   return (
-    <div className="shell py-10">
-      <p className="text-sm font-medium text-primary">Workbench · nine local instruments</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Measure it before the robot moves.</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Invalid inputs hide the result instead of inventing one. Nothing is uploaded.</p>
-      <Link href="/labs/ground" className="mt-4 inline-block text-sm text-brass">Open the 3D bays for ground, air, water, space, and humanoids</Link>
-      <div className="mt-6 flex flex-wrap gap-2">
+    <div className="shell py-8">
+      <p className="text-xs font-medium text-muted-foreground">Workbench · nine local instruments</p>
+      <h1 className="mt-1 text-[1.75rem] leading-tight">Workbench</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Invalid inputs hide the result instead of inventing one. Nothing is uploaded.</p>
+      <Link href="/labs/ground" className="mt-3 inline-block text-sm text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
+      <div className="mt-5 flex flex-wrap border border-border">
         {TOOLS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => select(id)}
-            className={`rounded-full px-3 py-1.5 text-sm ${tool === id ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
+            className={`border-r border-border px-3 py-1.5 text-sm last:border-r-0 ${tool === id ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}
           </button>
@@ -130,7 +130,7 @@ function PoseTool({ preset }: { preset: string | null }) {
     <div className="grid gap-4 lg:grid-cols-2">
       {preset === "ned-enu" ? (
         <div className="panel space-y-3 p-5 lg:col-span-2">
-          <h2 className="text-2xl">PX4 NED to ROS ENU</h2>
+          <h2 className="text-lg">PX4 NED to ROS ENU</h2>
           <p className="text-sm leading-6 text-muted-foreground">
             PX4 attitude is FRD in NED. ROS wants FLU in ENU. PX4&apos;s frame_transforms library applies the same world quaternion both ways: roll 180°, pitch 0°, yaw 90°. A full vehicle conversion also rotates the body by 180° about X. Source: PX4 ROS 2 user guide and px4_ros_com frame_transforms.
           </p>
@@ -139,7 +139,7 @@ function PoseTool({ preset }: { preset: string | null }) {
         </div>
       ) : null}
       <div className="panel space-y-3 p-5">
-        <h2 className="text-2xl">Quaternion to RPY</h2>
+        <h2 className="text-lg">Quaternion to RPY</h2>
         <div className="grid grid-cols-2 gap-3">
           {(["x", "y", "z", "w"] as const).map((key) => (
             <Field key={key} label={`q.${key}`} value={q[key]} onChange={(value) => setQ({ ...q, [key]: value })} />
@@ -156,7 +156,7 @@ function PoseTool({ preset }: { preset: string | null }) {
         ) : null}
       </div>
       <div className="panel space-y-3 p-5">
-        <h2 className="text-2xl">RPY to quaternion</h2>
+        <h2 className="text-lg">RPY to quaternion</h2>
         <div className="grid grid-cols-3 gap-3">
           <Field label="Roll" value={euler.roll} onChange={(value) => setEuler({ ...euler, roll: value })} />
           <Field label="Pitch" value={euler.pitch} onChange={(value) => setEuler({ ...euler, pitch: value })} />
@@ -195,10 +195,10 @@ function InertiaTool() {
   });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">URDF inertia</h2>
+      <h2 className="text-lg">URDF inertia</h2>
       <div className="flex gap-2">
         {(["box", "cylinder", "sphere"] as const).map((item) => (
-          <button key={item} type="button" onClick={() => setShape(item)} className={`rounded-full px-3 py-1 text-sm ${shape === item ? "bg-primary text-primary-foreground" : "border border-border"}`}>{item}</button>
+          <button key={item} type="button" onClick={() => setShape(item)} className={`rounded-sm border px-3 py-1 text-sm ${shape === item ? "border-foreground bg-muted font-medium" : "border-border"}`}>{item}</button>
         ))}
       </div>
       <div className="grid gap-3 md:grid-cols-3">
@@ -236,10 +236,10 @@ function BandwidthTool() {
     : { mode, lidarPointsPerSec: parseNumber(points)!, bytesPerPoint: 16 });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">Sensor bandwidth</h2>
+      <h2 className="text-lg">Sensor bandwidth</h2>
       <div className="flex gap-2">
-        <button type="button" className={`rounded-full px-3 py-1 text-sm ${mode === "camera" ? "bg-primary text-primary-foreground" : "border border-border"}`} onClick={() => setMode("camera")}>Camera</button>
-        <button type="button" className={`rounded-full px-3 py-1 text-sm ${mode === "lidar" ? "bg-primary text-primary-foreground" : "border border-border"}`} onClick={() => setMode("lidar")}>LiDAR</button>
+        <button type="button" className={`rounded-sm border px-3 py-1 text-sm ${mode === "camera" ? "border-foreground bg-muted font-medium" : "border-border"}`} onClick={() => setMode("camera")}>Camera</button>
+        <button type="button" className={`rounded-sm border px-3 py-1 text-sm ${mode === "lidar" ? "border-foreground bg-muted font-medium" : "border-border"}`} onClick={() => setMode("lidar")}>LiDAR</button>
       </div>
       {mode === "camera" ? (
         <div className="grid gap-3 md:grid-cols-3">
@@ -279,7 +279,7 @@ function DiffTool() {
   });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">Differential drive</h2>
+      <h2 className="text-lg">Differential drive</h2>
       <div className="grid gap-3 md:grid-cols-3">
         <Field label="Wheel radius m" value={radius} onChange={setRadius} />
         <Field label="Track width m" value={track} onChange={setTrack} />
@@ -330,7 +330,7 @@ function UavTool() {
   });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">UAV thrust and hover</h2>
+      <h2 className="text-lg">UAV thrust and hover</h2>
       <div className="grid gap-3 md:grid-cols-3">
         <Field label="All-up kg" value={mass} onChange={setMass} />
         <Field label="Rotors" value={rotors} onChange={setRotors} />
@@ -370,7 +370,7 @@ function CostmapTool() {
   });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">Nav2 costmap</h2>
+      <h2 className="text-lg">Nav2 costmap</h2>
       <div className="grid gap-3 md:grid-cols-4">
         <Field label="Robot radius m" value={radius} onChange={setRadius} />
         <Field label="Inflation m" value={inflation} onChange={setInflation} />
@@ -393,7 +393,7 @@ function TfTool() {
   const result = generateTfTreePreset(preset);
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">TF tree</h2>
+      <h2 className="text-lg">TF tree</h2>
       <select className="h-9 rounded-lg border border-input bg-background px-3 text-sm" value={preset} onChange={(event) => setPreset(event.target.value as TfTreePresetKey)}>
         <option value="mobile_amr">Ground AMR</option>
         <option value="aerial_px4">PX4 aerial</option>
@@ -426,7 +426,7 @@ function YamlTool() {
   });
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">Card YAML</h2>
+      <h2 className="text-lg">Card YAML</h2>
       <select className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" value={slug} onChange={(event) => setSlug(event.target.value)}>
         {resources.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
       </select>
@@ -440,7 +440,7 @@ function InspectorTool() {
   const hits = resources.filter((item) => `${item.title} ${item.slug} ${item.github_id || ""}`.toLowerCase().includes(query.toLowerCase())).slice(0, 6);
   return (
     <div className="panel space-y-3 p-5">
-      <h2 className="text-2xl">Stack inspector</h2>
+      <h2 className="text-lg">Stack inspector</h2>
       <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a stack" />
       {query.trim() === "" ? <p className="text-sm text-muted-foreground">Type a stack name to inspect license and ROS support.</p> : null}
       {query.trim() !== "" && hits.length === 0 ? <p className="text-sm text-muted-foreground">No stack matches.</p> : hits.map((item) => (
