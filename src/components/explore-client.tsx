@@ -45,7 +45,7 @@ function FilterSelect({
     <label className="text-sm">
       <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
       <select
-        className="h-8 w-full rounded-sm border border-input bg-background px-2 text-sm"
+        className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
@@ -151,7 +151,7 @@ export function ExploreClient() {
         Filter by robot type, license class, and upstream activity. Restricted runtimes and datasets stay labeled. Ended ROS releases are marked on each stack page.
       </PageIntro>
 
-      <div className="mt-6 grid gap-3 border border-border bg-muted/40 p-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="float-card mt-6 grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="text-sm md:col-span-2 xl:col-span-2">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">Search</span>
           <Input value={query} onChange={(event) => update({ q: event.target.value })} placeholder="Title, repo, ROS, or tag" />
@@ -218,7 +218,7 @@ export function ExploreClient() {
         <label className="text-sm">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">Sort</span>
           <select
-            className="h-8 w-full rounded-sm border border-input bg-background px-2 text-sm"
+            className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm"
             value={sort}
             onChange={(event) => update({ sort: event.target.value })}
           >

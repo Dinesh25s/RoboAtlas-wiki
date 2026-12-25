@@ -184,14 +184,14 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
           <Link key={check.href} href={check.href} className="text-primary hover:underline">{check.label}</Link>
         ))}
       </div>
-      <div className="mt-5 flex flex-wrap border border-border">
+      <div className="mt-5 flex flex-wrap gap-2">
         {BAYS.map((item) => (
           <Link
             key={item.kind}
             href={`/labs/${item.kind}`}
             aria-current={item.kind === bay.kind ? "page" : undefined}
-            className={`border-r border-border px-3 py-1.5 text-sm last:border-r-0 ${
-              item.kind === bay.kind ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+            className={`rounded-full border px-3 py-1.5 text-sm ${
+              item.kind === bay.kind ? "border-[#1b49ed] bg-[linear-gradient(180deg,#a9d2ff_0%,#4a9bff_55%,#1b49ed_100%)] font-medium text-white" : "border-black/15 bg-card text-muted-foreground hover:text-foreground dark:border-white/15"
             }`}
           >
             {item.label}

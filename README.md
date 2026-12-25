@@ -30,7 +30,7 @@ npm start
 - `/changelog` — matrix and tool updates
 - `/llms.txt` and `/hub-index.json` — machine-readable index generated from the catalog
 
-Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
+The interface uses a light desktop canvas with a faint dot grid, white floating cards, and a dark mode toggle. Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
 
 ## Data notes
 

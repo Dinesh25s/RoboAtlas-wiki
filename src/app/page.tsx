@@ -26,30 +26,32 @@ export default function HomePage() {
         }}
       />
 
-      <section className="border-b border-border pb-8">
-        <p className="font-mono text-xs text-muted-foreground">Decision hub · matrix sync {MATRIX_SYNC}</p>
-        <h1 className="mt-2 max-w-3xl text-[1.85rem] leading-tight">
-          Pick a verified robotics stack, size the hardware, and move from sim to real without version hell.
+      <section className="pb-10 pt-6 text-center">
+        <p className="text-sm text-muted-foreground">decision hub · matrix sync {MATRIX_SYNC}</p>
+        <h1 className="mx-auto mt-3 max-w-3xl text-[2.4rem] leading-[1.1] md:text-[3.4rem]">
+          pick a verified robotics stack, size the hardware, and move from sim to real.
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
           SARISA Robotics keeps {resources.length} stacks, five robot domains, and local calculators in one place. Each stack shows license class, ROS support, last check, and the gotcha that wastes a bring-up day.
         </p>
-        <HomeSearch />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/learn" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Start Learning</Link>
-          <Link href="/workbench?tool=compat" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Check Stack Compatibility</Link>
-          <Link href="/workbench" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Open Workbench</Link>
+        <div className="mx-auto mt-2 max-w-xl">
+          <HomeSearch />
         </div>
-        <dl className="mt-6 grid gap-3 font-mono text-xs sm:grid-cols-3">
-          <div className="border border-border px-3 py-2">
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Link href="/learn" className="inline-flex h-10 items-center rounded-full border border-[#1b49ed] bg-[linear-gradient(180deg,#a9d2ff_0%,#4a9bff_55%,#1b49ed_100%)] px-5 text-sm font-medium text-white shadow-[0_8px_20px_rgba(0,0,0,0.12)]">start learning</Link>
+          <Link href="/workbench?tool=compat" className="inline-flex h-10 items-center rounded-full border border-black/20 bg-[linear-gradient(180deg,#ffffff_0%,#eef0f2_100%)] px-5 text-sm font-medium text-[#111111] shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:border-white/20 dark:bg-card dark:text-foreground dark:bg-none">check stack compatibility</Link>
+          <Link href="/workbench" className="inline-flex h-10 items-center rounded-full border border-black/20 bg-[linear-gradient(180deg,#ffffff_0%,#eef0f2_100%)] px-5 text-sm font-medium text-[#111111] shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:border-white/20 dark:bg-card dark:text-foreground dark:bg-none">open workbench</Link>
+        </div>
+        <dl className="mx-auto mt-8 grid max-w-3xl gap-3 text-left font-mono text-xs sm:grid-cols-3">
+          <div className="float-card px-4 py-3">
             <dt className="text-muted-foreground">Verified stacks</dt>
             <dd className="mt-1 text-sm tabular-nums">{resources.length} · L1 doc-checked</dd>
           </div>
-          <div className="border border-border px-3 py-2">
+          <div className="float-card px-4 py-3">
             <dt className="text-muted-foreground">Browser-local tools</dt>
             <dd className="mt-1 text-sm tabular-nums">13 · files never leave your browser</dd>
           </div>
-          <div className="border border-border px-3 py-2">
+          <div className="float-card px-4 py-3">
             <dt className="text-muted-foreground">Last matrix sync</dt>
             <dd className="mt-1 text-sm tabular-nums">{MATRIX_SYNC}</dd>
           </div>
@@ -65,7 +67,7 @@ export default function HomePage() {
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {domains.map((domain) => (
-            <Link key={domain.slug} href={`/domains/${domain.slug}`} className="border border-border bg-card p-4 hover:border-primary">
+            <Link key={domain.slug} href={`/domains/${domain.slug}`} className="float-card p-5 hover:-translate-y-0.5">
               <p className="font-mono text-[11px] text-muted-foreground">{domain.code} · {DOMAIN_DEPTH[domain.slug]}</p>
               <h3 className="mt-1 text-base">{domain.shortLabel}</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{domain.tagline}</p>
@@ -73,7 +75,7 @@ export default function HomePage() {
               <p className="mt-2 text-xs text-muted-foreground">{domain.nativeResourceSlugs.length} native stacks · {domain.failureModes[0]?.title}</p>
             </Link>
           ))}
-          <Link href="/domains" className="border border-border bg-card p-4 hover:border-primary">
+          <Link href="/domains" className="float-card p-5 hover:-translate-y-0.5">
             <p className="font-mono text-[11px] text-muted-foreground">Cross-cutting</p>
             <h3 className="mt-1 text-base">Core Stack</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Shared middleware, simulation, and perception packages used across robot types.</p>
@@ -85,11 +87,11 @@ export default function HomePage() {
       <section className="mt-12">
         <div className="flex items-end justify-between gap-3">
           <h2 className="text-lg">Browser-local workbench</h2>
-          <span className="border border-border px-2 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">100% Local · No Login · Zero Upload</span>
+          <span className="rounded-full border border-black/20 px-3 py-1 font-mono text-[11px]">100% Local · No Login · Zero Upload</span>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {TOOLS.map((tool) => (
-            <Link key={tool.href} href={tool.href} className="border border-border bg-card p-4 hover:border-primary">
+            <Link key={tool.href} href={tool.href} className="float-card p-5 hover:-translate-y-0.5">
               <h3 className="text-base">{tool.title}</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{tool.detail}</p>
             </Link>

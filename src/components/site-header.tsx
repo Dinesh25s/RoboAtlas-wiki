@@ -50,10 +50,10 @@ export function SiteHeader() {
   const hits = useMemo(() => searchHub(query), [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="flex h-14 items-center justify-between gap-3 px-4">
+    <header className="sticky top-0 z-40 border-b border-black/5 bg-background/85 backdrop-blur-md">
+      <div className="flex h-[53px] items-center justify-between gap-3 px-5">
         <Link href="/" className="flex items-center gap-2" onClick={() => experience.cue("page")}>
-          <span className="text-sm font-semibold tracking-[0.08em]">SARISA ROBOTICS</span>
+          <span className="text-[15px] font-medium tracking-[-0.03em]">sarisa robotics</span>
         </Link>
         <nav className="hidden items-center gap-4 lg:flex" aria-label="Primary">
           {NAV.map((item) => (
@@ -68,7 +68,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-2.5 text-muted-foreground sm:inline-flex" onClick={() => setOpen(true)}>
+          <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-3 text-muted-foreground sm:inline-flex" onClick={() => setOpen(true)}>
             <span className="flex items-center gap-2">
               <Search className="size-3.5" />
               Search

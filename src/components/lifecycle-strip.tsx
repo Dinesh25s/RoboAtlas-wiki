@@ -62,8 +62,8 @@ export function LifecycleStrip() {
             type="button"
             onClick={() => setActive(item.id)}
             aria-pressed={active === item.id}
-            className={`border px-3 py-3 text-left transition-colors duration-150 ${
-              active === item.id ? "border-primary bg-muted" : "border-border hover:border-foreground/40"
+            className={`float-card px-3 py-3 text-left transition-colors duration-150 ${
+              active === item.id ? "ring-2 ring-primary/40" : "hover:-translate-y-0.5"
             }`}
           >
             <p className="font-mono text-[11px] text-muted-foreground">{item.label} · {item.years}</p>
@@ -71,7 +71,7 @@ export function LifecycleStrip() {
           </button>
         ))}
       </div>
-      <div className="mt-3 border border-border">
+      <div className="mt-3 overflow-x-auto border border-border">
         <table className="data-table">
           <tbody>
             <tr><th className="w-36">Hardware</th><td>{era.hardware}</td></tr>

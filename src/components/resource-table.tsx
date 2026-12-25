@@ -17,7 +17,7 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
     <div>
       <p className="mb-2 text-xs text-muted-foreground md:hidden">Swipe the table sideways for license, ROS, activity, and dates.</p>
       <div className="overflow-x-auto border border-border">
-        <table className="data-table min-w-[760px]">
+        <table className="data-table min-w-[980px] md:min-w-0">
         <thead>
           <tr>
             <th>Stack</th>
@@ -38,10 +38,10 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
               </td>
               <td>
                 <div className="whitespace-nowrap font-mono text-xs text-emerald-700 dark:text-emerald-400">{TIER_LABEL[verificationTier(resource)]}</div>
-                {eolWarnings(resource)[0] ? <div className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">{eolWarnings(resource)[0]}</div> : null}
+                {eolWarnings(resource)[0] ? <div className="mt-0.5 max-w-40 text-xs text-amber-700 dark:text-amber-400">EOL listed</div> : null}
               </td>
               <td>
-                <div className="whitespace-nowrap">{resource.license_spdx || "SPDX not declared"}</div>
+                <div className="max-w-44">{resource.license_spdx || "SPDX not declared"}</div>
                 <div className="text-xs text-muted-foreground">{USE_LABELS[resource.use_class || "unverified"]}</div>
               </td>
               <td className="whitespace-nowrap">{(resource.current_ros_distributions || []).slice(0, 3).join(", ") || "Not listed"}</td>

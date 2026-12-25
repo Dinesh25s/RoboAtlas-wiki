@@ -73,7 +73,7 @@ export function CompatTool({ initialDistro }: { initialDistro?: string | null })
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <label className="text-sm">
           <span className="mb-1 block text-muted-foreground">Target OS / hardware</span>
-          <select className="h-9 w-full border border-input bg-background px-2" value={distro} onChange={(event) => setDistro(event.target.value)}>
+          <select className="h-9 w-full rounded-full border border-input bg-card px-3" value={distro} onChange={(event) => setDistro(event.target.value)}>
             {COMPAT_ROWS.map((item) => (
               <option key={item.id} value={item.id}>{item.ros} · {item.ubuntu}</option>
             ))}
@@ -81,7 +81,7 @@ export function CompatTool({ initialDistro }: { initialDistro?: string | null })
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-muted-foreground">Goal</span>
-          <select className="h-9 w-full border border-input bg-background px-2" value={goal} onChange={(event) => setGoal(event.target.value as typeof goal)}>
+          <select className="h-9 w-full rounded-full border border-input bg-card px-3" value={goal} onChange={(event) => setGoal(event.target.value as typeof goal)}>
             <option value="robot">Robot computer, ROS base</option>
             <option value="sim">Desktop simulation</option>
             <option value="jetson">Jetson companion computer</option>
@@ -129,10 +129,10 @@ export function UrdfTool() {
         />
       </label>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="border border-border px-3 py-1.5 text-sm" onClick={() => setRan(true)}>
+        <button type="button" className="rounded-full border border-black/20 bg-[linear-gradient(180deg,#ffffff_0%,#eef0f2_100%)] px-3 py-1.5 text-sm text-[#111111] shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:border-white/20 dark:bg-card dark:bg-none dark:text-foreground" onClick={() => setRan(true)}>
           Run sanity check
         </button>
-        <label className="border border-border px-3 py-1.5 text-sm">
+        <label className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">
           Drop or choose a file
           <input
             type="file"
@@ -179,7 +179,7 @@ export function QosTool() {
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <label className="text-sm">
           <span className="mb-1 block text-muted-foreground">Middleware</span>
-          <select className="h-9 w-full border border-input bg-background px-2" value={middleware} onChange={(event) => setMiddleware(event.target.value as Middleware)}>
+          <select className="h-9 w-full rounded-full border border-input bg-card px-3" value={middleware} onChange={(event) => setMiddleware(event.target.value as Middleware)}>
             <option value="cyclonedds">CycloneDDS</option>
             <option value="fastdds">Fast DDS</option>
             <option value="zenoh">rmw_zenoh_cpp</option>
@@ -187,7 +187,7 @@ export function QosTool() {
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-muted-foreground">Preset</span>
-          <select className="h-9 w-full border border-input bg-background px-2" value={preset} onChange={(event) => setPreset(event.target.value as QosPreset)}>
+          <select className="h-9 w-full rounded-full border border-input bg-card px-3" value={preset} onChange={(event) => setPreset(event.target.value as QosPreset)}>
             <option value="wifi">Wi-Fi robot link</option>
             <option value="lidar">High-rate LiDAR</option>
             <option value="fleet">Multi-robot fleet</option>
@@ -287,8 +287,8 @@ export function DriveTool() {
         First-principles sizing for a wheeled drive. Battery capacity uses 85% depth of discharge. Invalid inputs hide the result.
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="button" className={`border px-3 py-1.5 text-sm ${units === "metric" ? "border-primary bg-muted" : "border-border"}`} onClick={() => switchUnits("metric")}>Metric</button>
-        <button type="button" className={`border px-3 py-1.5 text-sm ${units === "imperial" ? "border-primary bg-muted" : "border-border"}`} onClick={() => switchUnits("imperial")}>Imperial</button>
+        <button type="button" className={`rounded-full border px-3 py-1.5 text-sm ${units === "metric" ? "border-primary bg-muted" : "border-border bg-card"}`} onClick={() => switchUnits("metric")}>Metric</button>
+        <button type="button" className={`rounded-full border px-3 py-1.5 text-sm ${units === "imperial" ? "border-primary bg-muted" : "border-border bg-card"}`} onClick={() => switchUnits("imperial")}>Imperial</button>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <Field label={massLabel} value={mass} onChange={setMass} />

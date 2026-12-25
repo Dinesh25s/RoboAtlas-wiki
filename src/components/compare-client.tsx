@@ -119,7 +119,7 @@ export function CompareClient() {
             type="button"
             onClick={() => toggle(resource.slug)}
             aria-pressed={selected.includes(resource.slug)}
-            className={`rounded-sm border px-2.5 py-1 text-sm ${selected.includes(resource.slug) ? "border-foreground bg-muted font-medium" : "border-border"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${selected.includes(resource.slug) ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}
           >
             {resource.title}
           </button>

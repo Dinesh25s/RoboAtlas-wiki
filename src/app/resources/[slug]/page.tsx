@@ -82,7 +82,7 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
         </div>
         <div className="flex flex-wrap gap-2">
           <SaveButton slug={resource.slug} />
-          <Link href={`/compare?ids=${resource.slug}`} className="inline-flex h-8 items-center rounded-sm border border-border px-2.5 text-sm">Compare</Link>
+          <Link href={`/compare?ids=${resource.slug}`} className="inline-flex h-8 items-center rounded-full border border-black/20 bg-[linear-gradient(180deg,#ffffff_0%,#eef0f2_100%)] px-3 text-sm text-[#111111] shadow-[0_4px_12px_rgba(0,0,0,0.08)] dark:border-white/20 dark:bg-card dark:bg-none dark:text-foreground">Compare</Link>
         </div>
       </div>
 

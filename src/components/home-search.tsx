@@ -11,7 +11,7 @@ export function HomeSearch() {
 
   return (
     <form
-      className="mt-5 flex max-w-xl gap-2"
+      className="mt-5 flex w-full gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         const q = query.trim();

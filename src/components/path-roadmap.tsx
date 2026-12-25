@@ -44,7 +44,7 @@ export function PathRoadmap({
           type="button"
           onClick={() => writeJson(modeKey, "sim")}
           aria-pressed={mode === "sim"}
-          className={`border px-3 py-1.5 text-sm ${mode === "sim" ? "border-primary bg-muted font-medium" : "border-border"}`}
+          className={`rounded-full border px-3 py-1.5 text-sm ${mode === "sim" ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}
         >
           Sim-only
         </button>
@@ -52,7 +52,7 @@ export function PathRoadmap({
           type="button"
           onClick={() => writeJson(modeKey, "hardware")}
           aria-pressed={mode === "hardware"}
-          className={`border px-3 py-1.5 text-sm ${mode === "hardware" ? "border-primary bg-muted font-medium" : "border-border"}`}
+          className={`rounded-full border px-3 py-1.5 text-sm ${mode === "hardware" ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}
         >
           With hardware
         </button>

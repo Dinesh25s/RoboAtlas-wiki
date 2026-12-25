@@ -73,13 +73,13 @@ export function WorkbenchClient() {
       <h1 className="mt-1 text-[1.75rem] leading-tight">Workbench</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Compatibility, URDF checks, QoS configs, drive sizing, pose, inertia, and the rest of the local instruments stay in this browser. Invalid inputs hide the result. Files never leave the machine.</p>
       <Link href="/labs/ground" className="mt-3 inline-block text-sm text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
-      <div className="mt-5 flex flex-wrap border border-border">
+      <div className="mt-5 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => select(id)}
-            className={`border-r border-border px-3 py-1.5 text-sm last:border-r-0 ${tool === id ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`rounded-full border px-3 py-1.5 text-sm ${tool === id ? "border-[#1b49ed] bg-[linear-gradient(180deg,#a9d2ff_0%,#4a9bff_55%,#1b49ed_100%)] font-medium text-white" : "border-black/15 bg-card text-muted-foreground hover:text-foreground dark:border-white/15"}`}
           >
             {label}
           </button>
@@ -209,7 +209,7 @@ function InertiaTool() {
       <h2 className="text-lg">URDF inertia</h2>
       <div className="flex gap-2">
         {(["box", "cylinder", "sphere"] as const).map((item) => (
-          <button key={item} type="button" onClick={() => setShape(item)} className={`rounded-sm border px-3 py-1 text-sm ${shape === item ? "border-foreground bg-muted font-medium" : "border-border"}`}>{item}</button>
+          <button key={item} type="button" onClick={() => setShape(item)} className={`rounded-full border px-3 py-1 text-sm ${shape === item ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>{item}</button>
         ))}
       </div>
       <div className="grid gap-3 md:grid-cols-3">
@@ -249,8 +249,8 @@ function BandwidthTool() {
     <div className="panel space-y-3 p-5">
       <h2 className="text-lg">Sensor bandwidth</h2>
       <div className="flex gap-2">
-        <button type="button" className={`rounded-sm border px-3 py-1 text-sm ${mode === "camera" ? "border-foreground bg-muted font-medium" : "border-border"}`} onClick={() => setMode("camera")}>Camera</button>
-        <button type="button" className={`rounded-sm border px-3 py-1 text-sm ${mode === "lidar" ? "border-foreground bg-muted font-medium" : "border-border"}`} onClick={() => setMode("lidar")}>LiDAR</button>
+        <button type="button" className={`rounded-full border px-3 py-1 text-sm ${mode === "camera" ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`} onClick={() => setMode("camera")}>Camera</button>
+        <button type="button" className={`rounded-full border px-3 py-1 text-sm ${mode === "lidar" ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`} onClick={() => setMode("lidar")}>LiDAR</button>
       </div>
       {mode === "camera" ? (
         <div className="grid gap-3 md:grid-cols-3">

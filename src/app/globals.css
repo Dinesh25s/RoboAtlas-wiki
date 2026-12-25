@@ -51,77 +51,83 @@
 }
 
 :root {
-  --background: #f6f7f9;
-  --foreground: #12151b;
+  --background: #f5f5f5;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-foreground: #12151b;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #12151b;
-  --primary: #0e7490;
+  --popover-foreground: #111111;
+  --primary: #1b49ed;
   --primary-foreground: #ffffff;
-  --secondary: #eef1f4;
-  --secondary-foreground: #12151b;
-  --muted: #eef1f4;
-  --muted-foreground: #526070;
-  --accent: #e7f6f9;
-  --accent-foreground: #12151b;
-  --destructive: #dc2626;
-  --border: #d5dbe3;
-  --input: #c5ced8;
-  --ring: #0e7490;
-  --brass: #b45309;
-  --signal: #0e7490;
-  --radius: 0.25rem;
-  --sidebar: #f7f8f9;
-  --sidebar-foreground: #1b1f23;
-  --sidebar-primary: #1a4f8b;
+  --secondary: #eef0f2;
+  --secondary-foreground: #111111;
+  --muted: #eef0f2;
+  --muted-foreground: #626262;
+  --accent: #feea3d;
+  --accent-foreground: #111111;
+  --destructive: #ed1b26;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.14);
+  --ring: #65a8ef;
+  --brass: #8a6a00;
+  --signal: #1b49ed;
+  --radius: 0.75rem;
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #1b49ed;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8eef4;
-  --sidebar-accent-foreground: #1b1f23;
-  --sidebar-border: #d8dde2;
-  --sidebar-ring: #1a4f8b;
-  --chart-1: #1a4f8b;
+  --sidebar-accent: #eef0f2;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-ring: #65a8ef;
+  --chart-1: #1b49ed;
   --chart-2: #0f5f56;
-  --chart-3: #8a5a12;
-  --chart-4: #b42318;
-  --chart-5: #5b4b8a;
+  --chart-3: #8a6a00;
+  --chart-4: #ed1b26;
+  --chart-5: #65a8ef;
+  --dot: rgba(0, 0, 0, 0.09);
+  --float: 0 12px 28px rgba(0, 0, 0, 0.12);
+  --float-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .dark {
-  --background: #090b10;
-  --foreground: #f3f5f8;
-  --card: #11151e;
-  --card-foreground: #f3f5f8;
-  --popover: #11151e;
-  --popover-foreground: #f3f5f8;
-  --primary: #06b6d4;
-  --primary-foreground: #041016;
-  --secondary: #1d2433;
-  --secondary-foreground: #f3f5f8;
-  --muted: #1d2433;
-  --muted-foreground: #94a3b8;
-  --accent: #1d2433;
-  --accent-foreground: #f3f5f8;
-  --destructive: #ef4444;
-  --border: #1d2433;
-  --input: #2a3344;
-  --ring: #06b6d4;
-  --brass: #f59e0b;
-  --signal: #06b6d4;
-  --radius: 0.25rem;
-  --sidebar: #0e1114;
-  --sidebar-foreground: #e6e8eb;
-  --sidebar-primary: #8cb4e0;
-  --sidebar-primary-foreground: #0b1520;
-  --sidebar-accent: #1c2833;
-  --sidebar-accent-foreground: #e6e8eb;
-  --sidebar-border: #2c333a;
-  --sidebar-ring: #8cb4e0;
-  --chart-1: #8cb4e0;
+  --background: #1a1a1a;
+  --foreground: #f5f5f5;
+  --card: #242424;
+  --card-foreground: #f5f5f5;
+  --popover: #242424;
+  --popover-foreground: #f5f5f5;
+  --primary: #65a8ef;
+  --primary-foreground: #0b1220;
+  --secondary: #2c2c2c;
+  --secondary-foreground: #f5f5f5;
+  --muted: #2c2c2c;
+  --muted-foreground: #b0b0b0;
+  --accent: #3a3420;
+  --accent-foreground: #feea3d;
+  --destructive: #ff6b73;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #65a8ef;
+  --brass: #feea3d;
+  --signal: #65a8ef;
+  --radius: 0.75rem;
+  --sidebar: #1a1a1a;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #65a8ef;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #2c2c2c;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #65a8ef;
+  --chart-1: #65a8ef;
   --chart-2: #3dbe9a;
-  --chart-3: #e4c48a;
-  --chart-4: #ff8a7a;
-  --chart-5: #c4b5fd;
+  --chart-3: #feea3d;
+  --chart-4: #ff6b73;
+  --chart-5: #a2c7ff;
+  --dot: rgba(255, 255, 255, 0.08);
+  --float: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --float-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 @layer base {
@@ -132,36 +138,50 @@
     @apply font-sans scroll-smooth;
   }
   body {
-    @apply bg-background text-foreground;
-    font-size: 15px;
+    @apply text-foreground;
+    background-color: var(--background);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-attachment: fixed;
+    font-size: 16px;
     line-height: 1.55;
+    letter-spacing: -0.02em;
     overflow-x: clip;
   }
   h1, h2, h3, .font-heading {
     font-family: var(--font-inter), ui-sans-serif, sans-serif;
-    letter-spacing: -0.015em;
-    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-weight: 500;
   }
   code, kbd, pre, .font-mono {
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
   a {
     text-underline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in oklab, var(--primary) 22%, transparent);
+    background: color-mix(in oklab, var(--accent) 70%, transparent);
   }
 }
 
 @utility shell {
   margin-inline: auto;
-  width: min(1180px, calc(100% - 2rem));
+  width: min(1280px, calc(100% - 2rem));
 }
 
 @utility panel {
   border: 1px solid var(--border);
   background: var(--card);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  box-shadow: var(--float-sm);
+}
+
+@utility float-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--float-sm);
 }
 
 @utility data-table {
@@ -169,12 +189,13 @@
   border-collapse: collapse;
   font-size: 13.5px;
   line-height: 1.45;
+  letter-spacing: -0.01em;
 }
 
 .data-table th,
 .data-table td {
   border-bottom: 1px solid var(--border);
-  padding: 0.55rem 0.7rem;
+  padding: 0.6rem 0.65rem;
   text-align: left;
   vertical-align: top;
 }
@@ -183,6 +204,8 @@
 .data-table td:first-child {
   position: sticky;
   left: 0;
+  z-index: 1;
+  overflow: hidden;
   background: var(--card);
 }
 
@@ -190,7 +213,7 @@
   background: var(--muted);
   color: var(--muted-foreground);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -206,6 +229,24 @@
 .data-table a:hover {
   color: var(--primary);
   text-decoration: underline;
+}
+
+.overflow-x-auto.border,
+.border.bg-muted,
+.border.p-5,
+.flex.flex-wrap.border,
+.border.border-border.mt-3,
+.border.border-border.mt-4,
+.border.border-border.mt-6 {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--float-sm);
+}
+
+select {
+  border-radius: 999px;
+  background-color: var(--card);
+  color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

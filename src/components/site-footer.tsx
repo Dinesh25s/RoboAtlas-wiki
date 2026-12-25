@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border">
+    <footer className="mt-auto border-t border-black/5">
       <div className="shell flex flex-col gap-3 py-5 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
         <p>SARISA Robotics · Catalog checked 25 Dec 2026 · Planning tools stay in this browser</p>
         <div className="flex flex-wrap gap-4">

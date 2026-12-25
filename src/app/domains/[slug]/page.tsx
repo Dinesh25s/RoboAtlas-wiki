@@ -68,7 +68,7 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
         </div>
       </header>
 
-      <nav className="sticky top-14 z-20 -mx-1 border-b border-border bg-background py-2" aria-label="On this page">
+      <nav className="sticky top-14 z-20 border-b border-border bg-background/90 py-2 backdrop-blur-sm" aria-label="On this page">
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <a href="#spec" className="text-muted-foreground hover:text-foreground">Specification</a>
           <a href="#checks" className="text-muted-foreground hover:text-foreground">Checks</a>

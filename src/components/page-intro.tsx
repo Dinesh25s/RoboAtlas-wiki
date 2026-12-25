@@ -8,10 +8,10 @@ export function PageIntro({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="border-b border-border pb-5">
-      {kicker ? <p className="text-xs font-medium text-muted-foreground">{kicker}</p> : null}
-      <h1 className="mt-1 text-[1.75rem] leading-tight">{title}</h1>
-      {children ? <div className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{children}</div> : null}
+    <header className="pb-6">
+      {kicker ? <p className="text-sm text-muted-foreground">{kicker}</p> : null}
+      <h1 className="mt-1 text-[2rem] leading-tight md:text-[2.4rem]">{title}</h1>
+      {children ? <div className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground">{children}</div> : null}
     </header>
   );
 }
