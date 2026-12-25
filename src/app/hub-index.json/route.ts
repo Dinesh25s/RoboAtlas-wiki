@@ -20,6 +20,8 @@ export function GET() {
       ros: resource.current_ros_distributions,
     })),
     compatibility: COMPAT_ROWS,
+    start: "/start",
+    library: "/library",
     paths: learningPaths.map((path) => ({ slug: path.slug, title: path.title, href: `/learn/${path.slug}` })),
     tools: [
       "/workbench?tool=compat",

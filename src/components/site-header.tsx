@@ -13,12 +13,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { searchHub } from "@/lib/search-index";
 
 const NAV = [
+  { href: "/start", label: "Start" },
+  { href: "/library", label: "Library" },
   { href: "/domains", label: "Domains" },
   { href: "/explore", label: "Stacks" },
   { href: "/workbench", label: "Workbench" },
   { href: "/compare", label: "Compare" },
   { href: "/learn", label: "Paths" },
-  { href: "/changelog", label: "Changelog" },
 ];
 
 export function SiteHeader() {
@@ -36,10 +37,14 @@ export function SiteHeader() {
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setQuery("");
+        setActive(0);
         setOpen(true);
       }
       if (!typing && event.key === "/") {
         event.preventDefault();
+        setQuery("");
+        setActive(0);
         setOpen(true);
       }
     };
@@ -48,6 +53,12 @@ export function SiteHeader() {
   }, []);
 
   const hits = useMemo(() => searchHub(query), [query]);
+
+  function openSearch() {
+    setQuery("");
+    setActive(0);
+    setOpen(true);
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-background/85 backdrop-blur-md">
@@ -68,7 +79,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-3 text-muted-foreground sm:inline-flex" onClick={() => setOpen(true)}>
+          <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-3 text-muted-foreground sm:inline-flex" onClick={openSearch}>
             <span className="flex items-center gap-2">
               <Search className="size-3.5" />
               Search
@@ -88,7 +99,7 @@ export function SiteHeader() {
           >
             {experience.soundOn ? <Volume2 /> : <VolumeX />}
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={() => setOpen(true)}>
+          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={openSearch}>
             <Search />
           </Button>
           <Link href="/saved" aria-label="Saved stacks" className={buttonVariants({ variant: "ghost", size: "icon" })}>
@@ -116,6 +127,12 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
+                <Link href="/compare" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Compare
+                </Link>
+                <Link href="/changelog" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Changelog
+                </Link>
                 <Link href="/saved" onClick={() => setMenu(false)} className="px-2 py-2.5 text-sm">
                   Saved stacks
                 </Link>
@@ -124,10 +141,16 @@ export function SiteHeader() {
           </Sheet>
         </div>
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (next) openSearch();
+          else setOpen(false);
+        }}
+      >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search stacks, domains, tools, and paths</DialogTitle>
+            <DialogTitle>Search stacks, library, domains, tools, and paths</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -159,7 +182,7 @@ export function SiteHeader() {
             ) : (
               hits.map((hit, index) => (
                 <Link
-                  key={`${hit.kind}-${hit.href}`}
+                  key={`${hit.kind}-${hit.href}-${hit.title}`}
                   href={hit.href}
                   onClick={() => setOpen(false)}
                   className={`block border-b border-border px-1 py-2.5 hover:bg-muted ${index === active ? "bg-muted" : ""}`}

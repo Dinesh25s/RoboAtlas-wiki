@@ -20,7 +20,9 @@ npm start
 
 ## What to open
 
-- `/` — domain atlas, lifecycle eras, and the local workbench
+- `/` — start path, domain atlas, lifecycle eras, and the local workbench
+- `/start` — beginner sequence from software tools to one documented demo
+- `/library` — foundations, courses, official docs, simulators, books, and starter projects
 - `/domains/[slug]` — envelope, stacks, architecture, books, courses, and reported deployments
 - `/explore` — filterable stack catalog
 - `/resources/[slug]` — license, ROS, trust badge, and known gotchas

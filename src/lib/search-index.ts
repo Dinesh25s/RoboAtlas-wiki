@@ -1,5 +1,6 @@
 import { COMPAT_ROWS } from "@/lib/compat";
 import { domains, learningPaths, resources, searchResources } from "@/lib/catalog";
+import { libraryItems } from "@/lib/library";
 
 export type SearchHit = {
   href: string;
@@ -20,6 +21,8 @@ const TOOLS: SearchHit[] = [
   { href: "/workbench?tool=uav", title: "UAV thrust and hover", detail: "Thrust-to-weight and hover time", kind: "Tool" },
   { href: "/workbench?tool=costmap", title: "Nav2 costmap", detail: "Inflation against the footprint", kind: "Tool" },
   { href: "/compare", title: "Compare stacks", detail: "License, ROS, hardware notes, and activity", kind: "Tool" },
+  { href: "/start", title: "Start path", detail: "Foundations, simulator, ROS 2, one demo, then a domain", kind: "Page" },
+  { href: "/library", title: "Resource library", detail: "Courses, official docs, simulators, books, and starter projects", kind: "Page" },
   { href: "/changelog", title: "Changelog", detail: "Verified stacks, EOL matrix, and workbench tools", kind: "Page" },
 ];
 
@@ -50,6 +53,15 @@ export function searchHub(query: string): SearchHit[] {
       kind: "Path",
     }));
   const toolHits = TOOLS.filter((item) => `${item.title} ${item.detail}`.toLowerCase().includes(q));
+  const libraryHits = libraryItems()
+    .filter((item) => `${item.title} ${item.provider} ${item.note}`.toLowerCase().includes(q))
+    .slice(0, 4)
+    .map((item) => ({
+      href: item.href || `/library?q=${encodeURIComponent(item.title)}#${item.topic}`,
+      title: item.title,
+      detail: item.note,
+      kind: "Library",
+    }));
   const compatHits = COMPAT_ROWS.filter((row) => `${row.ros} ${row.ubuntu} ${row.gazebo} ${row.jetson} ${row.eol}`.toLowerCase().includes(q)).map((row) => ({
     href: `/workbench?tool=compat&distro=${row.id}`,
     title: row.ros,
@@ -57,7 +69,7 @@ export function searchHub(query: string): SearchHit[] {
     kind: "Matrix",
   }));
 
-  return [...domainHits, ...toolHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
+  return [...domainHits, ...toolHits, ...libraryHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
 }
 
 export const STACK_COUNT = resources.length;

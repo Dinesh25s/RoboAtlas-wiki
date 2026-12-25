@@ -10,6 +10,15 @@ export const metadata = { title: "Changelog" };
 const ENTRIES = [
   {
     date: "2026-12-25",
+    title: "Start path and resource library",
+    items: [
+      "Added /start: foundations, math, compatibility, simulator, ROS 2, one course and demo, then a domain.",
+      "Added /library with foundations, math, courses, official docs, simulators, starter projects, books, directories, and labeled paid training.",
+      "Library links were checked on 25 Dec 2026. Publisher pages that blocked an automated check stay marked. Paid courses are labeled and are not SARISA courses.",
+    ],
+  },
+  {
+    date: "2026-12-25",
     title: "Decision hub edition",
     items: [
       `${resources.length} catalog stacks kept, each marked L1 · Doc-Checked. No stack in this edition has a recorded sim, CI, or hardware trial.`,

@@ -19,6 +19,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/workbench",
     "/compare",
     "/learn",
+    "/start",
+    "/library",
     "/changelog",
     "/about",
     "/architectures",
