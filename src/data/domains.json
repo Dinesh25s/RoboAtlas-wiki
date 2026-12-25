@@ -715,13 +715,13 @@
       "shortLabel": "Humanoids",
       "code": "Bipeds · Whole-Body · VLA",
       "tagline": "Bipedal locomotion, whole-body MPC, GPU sim-to-real RL, and generalist dexterous manipulation.",
-      "deck": "NVIDIA Isaac Lab and DeepMind MuJoCo stacks, Unitree SDK2 / CycloneDDS drivers, LeRobot VLA policies, sim-to-real failure modes, and audited deployment clarity.",
+      "deck": "NVIDIA Isaac Lab and DeepMind MuJoCo stacks, Unitree SDK2 / CycloneDDS drivers, LeRobot VLA policies, sim-to-real failure modes, and reported deployment notes.",
       "nonRosReality": "High-rate 500–1,000 Hz whole-body joint torque control and GPU reinforcement learning run directly over CycloneDDS (unitree_sdk2), Pinocchio RBDL, and PyTorch/JAX (IsaacLab, MuJoCo, LeRobot) rather than heavyweight ROS nodelets.",
       "frameConvention": "Pinocchio / MuJoCo Floating-Base World-to-Pelvis SE(3) Frames",
       "controlRates": "500–1,000 Hz joint PD/torque inner loop · 50–100 Hz RL/MPC policy",
       "exploreFilterHref": "/explore/?domain=humanoids",
       "primer": {
-        "overview": "Humanoids and dynamic legged systems sit at the frontier of underactuated control, high-DOF rigid-body dynamics, and Vision-Language-Action (VLA) foundation models. Bridging the 90-minute battery window and hardware fragility gap requires accurate actuator friction identification, GPU-parallel domain randomization in Isaac Lab or MuJoCo, and transparent scrutiny between staged demo clips and audited industrial throughput.",
+        "overview": "Humanoids and dynamic legged systems sit at the frontier of underactuated control, high-DOF rigid-body dynamics, and Vision-Language-Action (VLA) foundation models. Bridging the 90-minute battery window and hardware fragility gap requires accurate actuator friction identification, GPU-parallel domain randomization in Isaac Lab or MuJoCo, and transparent scrutiny between staged demo clips and reported industrial throughput.",
         "physicsFocus": [
           "Floating-base rigid-body dynamics, Zero-Moment Point (ZMP), Centroidal Momentum MPC, and Contact Implicit Trajectory Optimization.",
           "Sim-to-real actuator modeling: motor rotor reflected inertia, gearbox backlash, joint torque saturation, and latency randomization.",
@@ -730,11 +730,11 @@
       },
       "failureModes": [
         {
-          "title": "Vendor demo hype vs. audited production revenue & throughput",
+          "title": "Vendor demo hype vs. reported production revenue and throughput",
           "audience": "production_ref",
           "symptom": "Marketing reels suggest factories run autonomous humanoid fleets today, misleading procurement and curriculum priorities.",
           "rootCause": "Cherry-picked 1x-speed teleoperated or tightly scripted clips omit intervention intervals and human supervision ratios.",
-          "mitigation": "Separate audited disclosures (for example, Unitree's audited filing noting industrial humanoid tasks were 9.01% of humanoid revenue) and logged hours (Agility Digit 65k+ hrs) from unverified vendor claims."
+          "mitigation": "Separate catalog-reported disclosures (for example, a Unitree filing note that industrial humanoid tasks were 9.01% of humanoid revenue) and logged hours (Agility Digit 65k+ hrs) from unverified vendor claims. Those figures have no source URL on this page."
         },
         {
           "title": "Actuator thermal runaway, hand fragility & 90 min–4 hr battery walls",
@@ -832,10 +832,10 @@
           "organization": "Unitree Robotics",
           "system": "Unitree G1 & H1 Platforms",
           "environment": "Research labs, teleop data collection & pilot industrial trials",
-          "specs": "Audited disclosure cited 9.01% industrial task share of humanoid revenue",
+          "specs": "Catalog note cites 9.01% industrial task share of humanoid revenue; source URL not recorded",
           "evidenceLabel": "Audited Disclosure",
           "audience": "both",
-          "note": "Crucial reminder to separate viral parkour demos from audited commercial task mix; widely adopted as an affordable SDK2 RL research chassis."
+          "note": "Separate viral parkour demos from the reported commercial task mix. Widely used as an SDK2 RL research chassis. The revenue split is a catalog note without a source URL here."
         },
         {
           "organization": "Boston Dynamics, Figure AI & Apptronik Pilots",
@@ -882,8 +882,8 @@
           "purpose": "Inspect floating pelvis and end-effector frames"
         },
         {
-          "label": "3D Frame Viewer",
-          "href": "/workbench/?tool=inspector",
+          "label": "Humanoid 3D bay",
+          "href": "/labs/humanoids",
           "purpose": "Explore interactive 3D kinematic joint axes locally"
         }
       ]

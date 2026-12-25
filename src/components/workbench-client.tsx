@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { resources } from "@/lib/catalog";
 import {
@@ -13,6 +14,8 @@ import {
   eulerDegToQuaternion,
   generateTfTreePreset,
   generateWorkbenchCardYaml,
+  nedEnuWorldQuaternion,
+  px4ToRosOrientation,
   quaternionToEuler,
   type InertiaShape,
   type TfTreePresetKey,
@@ -32,28 +35,43 @@ const TOOLS = [
 
 type ToolId = (typeof TOOLS)[number][0];
 
-function num(value: string, fallback = 0) {
+function parseNumber(value: string) {
+  if (value.trim() === "") return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function ErrorNote({ message }: { message: string }) {
+  return <p className="text-sm text-destructive" role="alert">{message}</p>;
 }
 
 export function WorkbenchClient() {
   const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const initial = (params.get("tool") as ToolId) || "quaternion";
-  const [tool, setTool] = useState<ToolId>(TOOLS.some(([id]) => id === initial) ? initial : "quaternion");
+  const tool = TOOLS.some(([id]) => id === initial) ? initial : "quaternion";
+  const preset = params.get("preset");
+
+  function select(id: ToolId) {
+    const search = new URLSearchParams();
+    search.set("tool", id);
+    if (id === "quaternion" && preset === "ned-enu") search.set("preset", "ned-enu");
+    router.replace(`${pathname}?${search.toString()}`, { scroll: false });
+  }
 
   return (
     <div className="shell py-10">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Bench · nine local instruments</p>
       <h1 className="mt-2 text-4xl sm:text-6xl">Measure it before the robot moves.</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Nothing is uploaded.</p>
-      <a href="/labs/ground" className="mt-4 inline-block text-sm text-brass">Open the 3D bays for ground, air, water, space, and humanoids</a>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Invalid inputs hide the result instead of inventing one. Nothing is uploaded.</p>
+      <Link href="/labs/ground" className="mt-4 inline-block text-sm text-brass">Open the 3D bays for ground, air, water, space, and humanoids</Link>
       <div className="mt-6 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button
             key={id}
             type="button"
-            onClick={() => setTool(id)}
+            onClick={() => select(id)}
             className={`rounded-full px-3 py-1.5 text-sm ${tool === id ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
           >
             {label}
@@ -61,7 +79,7 @@ export function WorkbenchClient() {
         ))}
       </div>
       <div className="mt-6">
-        {tool === "quaternion" ? <PoseTool /> : null}
+        {tool === "quaternion" ? <PoseTool preset={preset} /> : null}
         {tool === "inertia" ? <InertiaTool /> : null}
         {tool === "bandwidth" ? <BandwidthTool /> : null}
         {tool === "diffdrive" ? <DiffTool /> : null}
@@ -84,14 +102,42 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
   );
 }
 
-function PoseTool() {
+function PoseTool({ preset }: { preset: string | null }) {
   const [q, setQ] = useState({ x: "0", y: "0", z: "0.707107", w: "0.707107" });
-  const result = useMemo(() => quaternionToEuler({ x: num(q.x), y: num(q.y), z: num(q.z), w: num(q.w) }), [q]);
+  const parsed = {
+    x: parseNumber(q.x),
+    y: parseNumber(q.y),
+    z: parseNumber(q.z),
+    w: parseNumber(q.w),
+  };
+  const incomplete = Object.values(parsed).some((value) => value === null);
+  const quaternion = incomplete ? null : { x: parsed.x!, y: parsed.y!, z: parsed.z!, w: parsed.w! };
+  const norm = quaternion ? Math.hypot(quaternion.x, quaternion.y, quaternion.z, quaternion.w) : 0;
+  const result = quaternion && norm >= 1e-12 ? quaternionToEuler(quaternion) : null;
   const [euler, setEuler] = useState({ roll: "0", pitch: "0", yaw: "90" });
-  const converted = eulerDegToQuaternion(num(euler.roll), num(euler.pitch), num(euler.yaw));
+  const eulerParsed = {
+    roll: parseNumber(euler.roll),
+    pitch: parseNumber(euler.pitch),
+    yaw: parseNumber(euler.yaw),
+  };
+  const eulerInvalid = Object.values(eulerParsed).some((value) => value === null);
+  const converted = eulerInvalid ? null : eulerDegToQuaternion(eulerParsed.roll!, eulerParsed.pitch!, eulerParsed.yaw!);
+  const sampleNed = { x: 0, y: 0, z: 0, w: 1 };
+  const worldOnly = nedEnuWorldQuaternion();
+  const rosFromPx4 = px4ToRosOrientation(sampleNed);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      {preset === "ned-enu" ? (
+        <div className="panel space-y-3 p-5 lg:col-span-2">
+          <h2 className="text-2xl">PX4 NED to ROS ENU</h2>
+          <p className="text-sm leading-6 text-muted-foreground">
+            PX4 attitude is FRD in NED. ROS wants FLU in ENU. PX4&apos;s frame_transforms library applies the same world quaternion both ways: roll 180°, pitch 0°, yaw 90°. A full vehicle conversion also rotates the body by 180° about X. Source: PX4 ROS 2 user guide and px4_ros_com frame_transforms.
+          </p>
+          <p className="font-mono text-sm">World NED↔ENU q · x {worldOnly.x.toFixed(5)} · y {worldOnly.y.toFixed(5)} · z {worldOnly.z.toFixed(5)} · w {worldOnly.w.toFixed(5)}</p>
+          <p className="font-mono text-sm">Identity PX4 attitude to ROS · x {rosFromPx4.x.toFixed(5)} · y {rosFromPx4.y.toFixed(5)} · z {rosFromPx4.z.toFixed(5)} · w {rosFromPx4.w.toFixed(5)}</p>
+        </div>
+      ) : null}
       <div className="panel space-y-3 p-5">
         <h2 className="text-2xl">Quaternion to RPY</h2>
         <div className="grid grid-cols-2 gap-3">
@@ -99,9 +145,15 @@ function PoseTool() {
             <Field key={key} label={`q.${key}`} value={q[key]} onChange={(value) => setQ({ ...q, [key]: value })} />
           ))}
         </div>
-        <p className="font-mono text-sm">Roll {result.rollDeg.toFixed(2)}° · Pitch {result.pitchDeg.toFixed(2)}° · Yaw {result.yawDeg.toFixed(2)}°</p>
-        <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.rotationMatrix.map((row) => row.map((cell) => cell.toFixed(5).padStart(9)).join(" ")).join("\n")}</pre>
-        <p className="text-xs text-muted-foreground">Norm {result.norm.toFixed(4)}. Convention matches ROS REP-103 ZYX.</p>
+        {incomplete ? <ErrorNote message="Each quaternion component must be a finite number." /> : null}
+        {!incomplete && norm < 1e-12 ? <ErrorNote message="A zero quaternion is not a pose. The identity readout stays hidden." /> : null}
+        {result ? (
+          <>
+            <p className="font-mono text-sm">Roll {result.rollDeg.toFixed(2)}° · Pitch {result.pitchDeg.toFixed(2)}° · Yaw {result.yawDeg.toFixed(2)}°</p>
+            <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.rotationMatrix.map((row) => row.map((cell) => cell.toFixed(5).padStart(9)).join(" ")).join("\n")}</pre>
+            <p className="text-xs text-muted-foreground">Norm {result.norm.toFixed(4)}. Convention matches ROS REP-103 ZYX.</p>
+          </>
+        ) : null}
       </div>
       <div className="panel space-y-3 p-5">
         <h2 className="text-2xl">RPY to quaternion</h2>
@@ -110,7 +162,8 @@ function PoseTool() {
           <Field label="Pitch" value={euler.pitch} onChange={(value) => setEuler({ ...euler, pitch: value })} />
           <Field label="Yaw" value={euler.yaw} onChange={(value) => setEuler({ ...euler, yaw: value })} />
         </div>
-        <p className="font-mono text-sm">x {converted.x.toFixed(5)} · y {converted.y.toFixed(5)} · z {converted.z.toFixed(5)} · w {converted.w.toFixed(5)}</p>
+        {eulerInvalid ? <ErrorNote message="Roll, pitch, and yaw must be finite numbers." /> : null}
+        {converted ? <p className="font-mono text-sm">x {converted.x.toFixed(5)} · y {converted.y.toFixed(5)} · z {converted.z.toFixed(5)} · w {converted.w.toFixed(5)}</p> : null}
       </div>
     </div>
   );
@@ -124,7 +177,22 @@ function InertiaTool() {
   const [z, setZ] = useState("0.15");
   const [radius, setRadius] = useState("0.1");
   const [length, setLength] = useState("0.25");
-  const result = computeUrdfInertia({ shape, massKg: num(mass), x: num(x), y: num(y), z: num(z), radius: num(radius), length: num(length) });
+  const massValue = parseNumber(mass);
+  const dims = shape === "box"
+    ? [parseNumber(x), parseNumber(y), parseNumber(z)]
+    : shape === "cylinder"
+      ? [parseNumber(radius), parseNumber(length)]
+      : [parseNumber(radius)];
+  const invalid = massValue === null || massValue <= 0 || dims.some((value) => value === null || value <= 0);
+  const result = invalid ? null : computeUrdfInertia({
+    shape,
+    massKg: massValue,
+    x: parseNumber(x) || 0,
+    y: parseNumber(y) || 0,
+    z: parseNumber(z) || 0,
+    radius: parseNumber(radius) || 0,
+    length: parseNumber(length) || 0,
+  });
   return (
     <div className="panel space-y-3 p-5">
       <h2 className="text-2xl">URDF inertia</h2>
@@ -148,7 +216,8 @@ function InertiaTool() {
           </>
         )}
       </div>
-      <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.urdfXml}</pre>
+      {invalid ? <ErrorNote message="Mass and every dimension must be greater than zero. A zero-mass URDF is not shown." /> : null}
+      {result ? <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.urdfXml}</pre> : null}
     </div>
   );
 }
@@ -159,9 +228,12 @@ function BandwidthTool() {
   const [height, setHeight] = useState("720");
   const [fps, setFps] = useState("30");
   const [points, setPoints] = useState("1310720");
-  const result = estimateSensorBandwidth(mode === "camera"
-    ? { mode, width: num(width), height: num(height), fps: num(fps), bytesPerPixel: 3 }
-    : { mode, lidarPointsPerSec: num(points), bytesPerPoint: 16 });
+  const cameraInvalid = [parseNumber(width), parseNumber(height), parseNumber(fps)].some((value) => value === null || value <= 0);
+  const lidarInvalid = parseNumber(points) === null || (parseNumber(points) || 0) <= 0;
+  const invalid = mode === "camera" ? cameraInvalid : lidarInvalid;
+  const result = invalid ? null : estimateSensorBandwidth(mode === "camera"
+    ? { mode, width: parseNumber(width)!, height: parseNumber(height)!, fps: parseNumber(fps)!, bytesPerPixel: 3 }
+    : { mode, lidarPointsPerSec: parseNumber(points)!, bytesPerPoint: 16 });
   return (
     <div className="panel space-y-3 p-5">
       <h2 className="text-2xl">Sensor bandwidth</h2>
@@ -178,7 +250,8 @@ function BandwidthTool() {
       ) : (
         <Field label="Points per second" value={points} onChange={setPoints} />
       )}
-      <p className="font-mono text-sm">{result.megabitsPerSec.toFixed(1)} Mbit/s · {result.gbPerHour.toFixed(2)} GB/hour uncompressed</p>
+      {invalid ? <ErrorNote message="Width, height, frame rate, and point rate must be greater than zero." /> : null}
+      {result ? <p className="font-mono text-sm">{result.megabitsPerSec.toFixed(1)} Mbit/s · {result.gbPerHour.toFixed(2)} GB/hour uncompressed</p> : null}
     </div>
   );
 }
@@ -189,12 +262,20 @@ function DiffTool() {
   const [rpm, setRpm] = useState("180");
   const [linear, setLinear] = useState("0.4");
   const [angular, setAngular] = useState("0.3");
-  const result = computeDiffDriveKinematics({
-    wheelRadiusM: num(radius, 0.05),
-    trackWidthM: num(track, 0.32),
-    maxWheelRpm: num(rpm, 180),
-    targetLinearMs: num(linear),
-    targetAngularRadS: num(angular),
+  const values = {
+    radius: parseNumber(radius),
+    track: parseNumber(track),
+    rpm: parseNumber(rpm),
+    linear: parseNumber(linear),
+    angular: parseNumber(angular),
+  };
+  const invalid = values.radius === null || values.radius <= 0 || values.track === null || values.track <= 0 || values.rpm === null || values.rpm <= 0 || values.linear === null || values.angular === null;
+  const result = invalid ? null : computeDiffDriveKinematics({
+    wheelRadiusM: values.radius!,
+    trackWidthM: values.track!,
+    maxWheelRpm: values.rpm!,
+    targetLinearMs: values.linear!,
+    targetAngularRadS: values.angular!,
   });
   return (
     <div className="panel space-y-3 p-5">
@@ -206,8 +287,14 @@ function DiffTool() {
         <Field label="Target linear m/s" value={linear} onChange={setLinear} />
         <Field label="Target yaw rad/s" value={angular} onChange={setAngular} />
       </div>
-      <p className="font-mono text-sm">Left {result.leftWheelRpm.toFixed(1)} RPM · Right {result.rightWheelRpm.toFixed(1)} RPM · Saturation {result.wheelSaturationPct.toFixed(0)}%</p>
-      <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.ros2ControllerYaml}</pre>
+      {invalid ? <ErrorNote message="Wheel radius, track width, and motor limit must be greater than zero. Linear and yaw targets must be finite numbers." /> : null}
+      {result ? (
+        <>
+          <p className="font-mono text-sm">Left {result.leftWheelRpm.toFixed(1)} RPM · Right {result.rightWheelRpm.toFixed(1)} RPM · Saturation {result.wheelSaturationPct.toFixed(0)}%</p>
+          {result.wheelSaturationPct > 100 ? <p className="text-sm text-brass">The commanded wheel speed exceeds the motor limit.</p> : null}
+          <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.ros2ControllerYaml}</pre>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -219,15 +306,27 @@ function UavTool() {
   const [wh, setWh] = useState("180");
   const [hover, setHover] = useState("280");
   const [avionics, setAvionics] = useState("25");
-  const massValue = Number(mass);
-  const massInvalid = !Number.isFinite(massValue) || massValue <= 0;
-  const result = estimateUavFlight({
-    auwKg: massInvalid ? 2.4 : massValue,
-    rotorCount: num(rotors, 4),
-    maxThrustPerRotorKg: num(thrust, 1.4),
-    batteryWh: num(wh, 180),
-    hoverPowerW: num(hover, 280),
-    avionicsW: num(avionics, 25),
+  const values = {
+    mass: parseNumber(mass),
+    rotors: parseNumber(rotors),
+    thrust: parseNumber(thrust),
+    wh: parseNumber(wh),
+    hover: parseNumber(hover),
+    avionics: parseNumber(avionics),
+  };
+  const invalid = values.mass === null || values.mass <= 0
+    || values.rotors === null || values.rotors < 1
+    || values.thrust === null || values.thrust <= 0
+    || values.wh === null || values.wh <= 0
+    || values.hover === null || values.hover <= 0
+    || values.avionics === null || values.avionics < 0;
+  const result = invalid ? null : estimateUavFlight({
+    auwKg: values.mass!,
+    rotorCount: values.rotors!,
+    maxThrustPerRotorKg: values.thrust!,
+    batteryWh: values.wh!,
+    hoverPowerW: values.hover!,
+    avionicsW: values.avionics!,
   });
   return (
     <div className="panel space-y-3 p-5">
@@ -240,8 +339,10 @@ function UavTool() {
         <Field label="Hover power W" value={hover} onChange={setHover} />
         <Field label="Avionics W" value={avionics} onChange={setAvionics} />
       </div>
-      {massInvalid ? <p className="text-sm text-brass" role="alert">Enter an all-up mass greater than zero. The readout stays hidden until the mass is valid.</p> : <p className="font-mono text-sm">T/W {result.thrustToWeight.toFixed(2)} · Hover throttle {result.estimatedHoverThrottlePct.toFixed(0)}% · Hover {result.estimatedHoverMinutes.toFixed(1)} min · {result.regime.replaceAll("_", " ")}</p>}
-      <p className="text-xs text-muted-foreground">Hover time uses the hover power and avionics fields. Change those when a heavier aircraft draws more power.</p>
+      {invalid ? <ErrorNote message="Mass, rotor count, thrust, battery, and hover power must be greater than zero. Avionics power cannot be negative." /> : null}
+      {result ? <p className="font-mono text-sm">T/W {result.thrustToWeight.toFixed(2)} · Hover throttle {result.estimatedHoverThrottlePct.toFixed(0)}% · Hover {result.estimatedHoverMinutes.toFixed(1)} min · {result.regime.replaceAll("_", " ")}</p> : null}
+      {result && result.thrustToWeight < 1.6 ? <p className="text-sm text-brass">Thrust-to-weight below 1.6 is underpowered for gusts.</p> : null}
+      <p className="text-xs text-muted-foreground">Hover time uses the hover power and avionics fields. These are planning numbers, not a flight log.</p>
     </div>
   );
 }
@@ -251,14 +352,21 @@ function CostmapTool() {
   const [inflation, setInflation] = useState("0.55");
   const [scale, setScale] = useState("3");
   const [resolution, setResolution] = useState("0.05");
-  const result = calculateNav2CostmapParams({
+  const values = {
+    radius: parseNumber(radius),
+    inflation: parseNumber(inflation),
+    scale: parseNumber(scale),
+    resolution: parseNumber(resolution),
+  };
+  const invalid = Object.values(values).some((value) => value === null || value <= 0);
+  const result = invalid ? null : calculateNav2CostmapParams({
     footprintMode: "circular",
-    robotRadiusM: num(radius, 0.22),
+    robotRadiusM: values.radius!,
     lengthM: 0.6,
     widthM: 0.45,
-    inflationRadiusM: num(inflation, 0.55),
-    costScalingFactor: num(scale, 3),
-    resolutionM: num(resolution, 0.05),
+    inflationRadiusM: values.inflation!,
+    costScalingFactor: values.scale!,
+    resolutionM: values.resolution!,
   });
   return (
     <div className="panel space-y-3 p-5">
@@ -269,8 +377,13 @@ function CostmapTool() {
         <Field label="Cost scaling" value={scale} onChange={setScale} />
         <Field label="Resolution m" value={resolution} onChange={setResolution} />
       </div>
-      <p className="font-mono text-sm">Inflation {result.isInflationValid ? "clears the circumscribed radius" : "is too tight for this footprint"} · padding {result.paddingMarginM.toFixed(3)} m</p>
-      <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.nav2Yaml}</pre>
+      {invalid ? <ErrorNote message="Robot radius, inflation, cost scaling, and resolution must be greater than zero." /> : null}
+      {result ? (
+        <>
+          <p className="font-mono text-sm">Inflation {result.isInflationValid ? "clears the circumscribed radius" : "is too tight for this footprint"} · padding {result.paddingMarginM.toFixed(3)} m</p>
+          <pre className="overflow-x-auto rounded-xl bg-muted p-3 font-mono text-xs">{result.nav2Yaml}</pre>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -329,7 +442,8 @@ function InspectorTool() {
     <div className="panel space-y-3 p-5">
       <h2 className="text-2xl">Stack inspector</h2>
       <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a stack" />
-      {hits.length === 0 ? <p className="text-sm text-muted-foreground">No stack matches.</p> : hits.map((item) => (
+      {query.trim() === "" ? <p className="text-sm text-muted-foreground">Type a stack name to inspect license and ROS support.</p> : null}
+      {query.trim() !== "" && hits.length === 0 ? <p className="text-sm text-muted-foreground">No stack matches.</p> : hits.map((item) => (
         <a key={item.slug} href={`/resources/${item.slug}`} className="block rounded-xl bg-muted px-3 py-3">
           <div className="font-medium">{item.title}</div>
           <div className="font-mono text-xs text-muted-foreground">{item.license_spdx || "Not verified"} · {(item.current_ros_distributions || []).join(", ") || "ROS not applicable"}</div>

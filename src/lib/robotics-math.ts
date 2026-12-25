@@ -84,6 +84,33 @@ export function quaternionToEuler(input: Quaternion): EulerAngles {
   };
 }
 
+export function multiplyQuaternions(a: Quaternion, b: Quaternion): Quaternion {
+  return {
+    w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+    y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+    z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+  };
+}
+
+/** PX4 px4_ros_com: NED_ENU_Q = quaternion_from_euler(pi, 0, pi/2). Same transform both ways. */
+export function nedEnuWorldQuaternion() {
+  return eulerDegToQuaternion(180, 0, 90);
+}
+
+/** PX4 px4_ros_com: AIRCRAFT_BASELINK_Q = quaternion_from_euler(pi, 0, 0). */
+export function aircraftBaselinkQuaternion() {
+  return eulerDegToQuaternion(180, 0, 0);
+}
+
+export function nedToEnuOrientation(q: Quaternion) {
+  return multiplyQuaternions(nedEnuWorldQuaternion(), q);
+}
+
+export function px4ToRosOrientation(q: Quaternion) {
+  return multiplyQuaternions(nedToEnuOrientation(q), aircraftBaselinkQuaternion());
+}
+
 export function eulerDegToQuaternion(rollDeg: number, pitchDeg: number, yawDeg: number): Quaternion {
   const cr = Math.cos((rollDeg * DEG_TO_RAD) * 0.5);
   const sr = Math.sin((rollDeg * DEG_TO_RAD) * 0.5);

@@ -51,7 +51,7 @@ export function SiteHeader() {
           </span>
           <span className="hidden text-sm font-semibold tracking-tight sm:inline">SARISA Console</span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/explore" && pathname.startsWith("/resources")) || (item.href === "/labs/ground" && pathname.startsWith("/labs"));
             return (
@@ -90,7 +90,7 @@ export function SiteHeader() {
             <Bookmark />
           </Button>
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />}>
+            <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" />}>
               <Menu />
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">
@@ -109,6 +109,9 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
+                <Link href="/case-studies" onClick={() => setMenu(false)} className="px-3 py-3 text-lg">
+                  Case studies
+                </Link>
                 <Link href="/saved" onClick={() => setMenu(false)} className="px-3 py-3 text-lg">
                   Saved stacks
                 </Link>
@@ -120,7 +123,7 @@ export function SiteHeader() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search {resources.length} verified stacks</DialogTitle>
+            <DialogTitle>Search {resources.length} catalog stacks</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus

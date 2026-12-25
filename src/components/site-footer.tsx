@@ -10,6 +10,8 @@ export function SiteFooter() {
           <Link href="/architectures" className="hover:text-foreground">Architectures</Link>
           <Link href="/collections" className="hover:text-foreground">Collections</Link>
           <Link href="/case-studies" className="hover:text-foreground">Case studies</Link>
+          <Link href="/labs/ground" className="hover:text-foreground">3D bays</Link>
+          <Link href="/workbench" className="hover:text-foreground">Workbench</Link>
           <a href="https://github.com/sarisarobotics" className="hover:text-foreground">GitHub</a>
         </div>
       </div>

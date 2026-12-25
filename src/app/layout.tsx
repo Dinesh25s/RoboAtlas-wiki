@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s — SARISA Robotics",
   },
   description:
-    "A story-driven briefing for Ground, Air, Water, Space, and Humanoid robotics: failure modes, verified stacks, learning paths, and local engineering tools.",
+    "A field console for Ground, Air, Water, Space, and Humanoid robotics: failure modes, catalog stacks, learning paths, and local engineering tools.",
   icons: { icon: "/favicon.svg" },
 };
 

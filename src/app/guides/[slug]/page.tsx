@@ -25,7 +25,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">{guide.difficulty_level} · {guide.estimated_minutes} minutes</p>
       <h1 className="mt-2 max-w-4xl text-4xl sm:text-5xl">{guide.title}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{guide.summary}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <p className="mt-6 text-sm font-medium">Prerequisites</p>
+      <div className="mt-2 flex flex-wrap gap-2">
         {guide.prerequisites.map((item) => (
           <span key={item} className="rounded-full border border-border px-3 py-1 text-xs">{item}</span>
         ))}
@@ -36,6 +37,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {guide.learning_path_slug ? (
         <Link href={`/learn/${guide.learning_path_slug}`} className="mt-6 inline-block text-sm text-brass">Back to the learning path</Link>
       ) : null}
+      <section className="mt-8">
+        <h2 className="text-2xl">Check next</h2>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/workbench" className="text-sm text-brass">Open the workbench</Link>
+          <Link href="/labs/ground" className="text-sm text-brass">Open the 3D bays</Link>
+          <Link href="/case-studies" className="text-sm text-brass">Read a field case</Link>
+        </div>
+      </section>
       <section className="mt-8">
         <h2 className="text-2xl">Related stacks</h2>
         <div className="mt-4 flex flex-wrap gap-2">

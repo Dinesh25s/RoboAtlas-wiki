@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MilestoneList } from "@/components/milestone-list";
 import { ResourceCard } from "@/components/resource-card";
-import { guides, learningPaths, resourcesBySlugs } from "@/lib/catalog";
+import { activityLabel, guides, learningPaths, resourcesBySlugs, rosTierLabel } from "@/lib/catalog";
 
 export const instant = false;
 
@@ -40,6 +40,11 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm">
             {path.capstone.verification_criteria.map((item) => <li key={item}>{item}</li>)}
           </ul>
+          <div className="mt-4 flex flex-wrap gap-4">
+            <Link href="/workbench?tool=inertia" className="text-sm text-brass">Check inertia on the workbench</Link>
+            <Link href="/workbench?tool=tftree" className="text-sm text-brass">Inspect a TF tree</Link>
+            <Link href="/labs/ground" className="text-sm text-brass">Open a 3D bay</Link>
+          </div>
         </section>
       ) : null}
       <section className="mt-8">
@@ -56,7 +61,16 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
       <section className="mt-8">
         <h2 className="text-2xl">Packages on this track</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {pathResources.map((resource) => <ResourceCard key={resource.slug} resource={resource} />)}
+          {pathResources.map((resource) => (
+            <div key={resource.slug} className="space-y-2">
+              <ResourceCard resource={resource} />
+              {resource.ros_support_tier === "ros1_only" || resource.activity === "quiet" || resource.use_class === "unverified" ? (
+                <p className="px-1 text-sm text-brass">
+                  {rosTierLabel(resource.ros_support_tier)} · {activityLabel(resource)}. Check this before you treat it as the default package on the track.
+                </p>
+              ) : null}
+            </div>
+          ))}
         </div>
       </section>
     </div>

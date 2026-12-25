@@ -47,7 +47,12 @@ export default async function ArchitecturePage({ params }: { params: Promise<{ s
         <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-6">
           {item.reproducible_steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
-        <Link href={item.workbench_tool_href.replace("/workbench/?", "/workbench?")} className="mt-4 inline-block text-sm text-brass">{item.workbench_tool_label}</Link>
+        <div className="mt-4 flex flex-wrap gap-4">
+          <Link href={item.workbench_tool_href.replace("/workbench/?", "/workbench?")} className="text-sm text-brass">{item.workbench_tool_label}</Link>
+          {item.compare_slugs?.length ? (
+            <Link href={`/compare?ids=${item.compare_slugs.join(",")}`} className="text-sm text-brass">Compare the stacks in this architecture</Link>
+          ) : null}
+        </div>
       </section>
     </div>
   );

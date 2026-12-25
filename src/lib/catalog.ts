@@ -132,6 +132,84 @@ export function activityLabel(resource: Resource) {
   return "Status unknown";
 }
 
+export function licenseLinkLabel(url: string | null | undefined) {
+  if (!url) return "License source";
+  return /license|licence|copying/i.test(url) ? "License file" : "Upstream page, not a license file";
+}
+
+export function rosTierLabel(tier: string | null | undefined) {
+  if (tier === "official") return "Official ROS support";
+  if (tier === "community") return "Community ROS support";
+  if (tier === "ros1_only") return "ROS 1 only";
+  if (tier === "not_applicable") return "Not a ROS package";
+  return tier ? tier.replaceAll("_", " ") : "ROS support not recorded";
+}
+
+export function tracksForResource(slug: string) {
+  return learningPaths.filter((path) => path.recommended_resource_slugs.includes(slug));
+}
+
+export function guidesForResource(slug: string) {
+  return guides.filter((guide) => guide.related_resource_slugs.includes(slug));
+}
+
+export function casesForResource(slug: string) {
+  return caseStudies.filter((item) => item.related_resource_slugs.includes(slug));
+}
+
+export function domainForGroup(group: string | null | undefined) {
+  if (!group || group === "core-stack") return undefined;
+  return getDomain(group);
+}
+
+export function deploymentEvidenceLabel(label: string) {
+  if (/vendor claim/i.test(label)) return "Vendor claim, not independently checked here";
+  if (/verified|audited/i.test(label)) return "Reported in the catalog, no source URL recorded";
+  return label;
+}
+
+export function caseGroup(domain: string) {
+  if (domain === "mobile_robotics") return "ground";
+  if (domain === "aerial_robotics") return "air";
+  if (domain === "underwater_robotics") return "water";
+  if (domain === "space_robotics") return "space";
+  if (domain === "humanoids") return "humanoids";
+  return "shared";
+}
+
+export const DOMAIN_CHECKS: Record<string, Array<{ href: string; label: string }>> = {
+  ground: [
+    { href: "/labs/ground", label: "Check wheel radius, track, and saturation in the ground bay" },
+    { href: "/workbench?tool=diffdrive", label: "Size differential-drive limits before the controller YAML" },
+    { href: "/workbench?tool=costmap", label: "Check Nav2 inflation against the footprint" },
+    { href: "/case-studies/nav2-odometry-drift-wheel-slip", label: "Read the wheel-slip case" },
+  ],
+  air: [
+    { href: "/labs/air", label: "Check thrust-to-weight and hover time in the air bay" },
+    { href: "/workbench?tool=uav", label: "Size UAV thrust and hover" },
+    { href: "/workbench?tool=quaternion&preset=ned-enu", label: "Convert PX4 NED attitude into ROS ENU" },
+    { href: "/case-studies/px4-offboard-ned-enu-attitude-hazard", label: "Read the NED/ENU takeoff case" },
+  ],
+  water: [
+    { href: "/labs/water", label: "Check hull volume and buoyancy margin in the water bay" },
+    { href: "/workbench?tool=inertia", label: "Check link inertia before the vehicle model" },
+    { href: "/workbench?tool=tftree", label: "Inspect the BlueROV2 TF tree" },
+    { href: "/domains/water", label: "Read the water failure modes" },
+  ],
+  space: [
+    { href: "/labs/space", label: "Check slope, speed, and command delay in the space bay" },
+    { href: "/workbench?tool=quaternion", label: "Check the pose convention before a delayed command" },
+    { href: "/domains/space", label: "Read the space failure modes" },
+    { href: "/learn/underwater-and-space-autonomy", label: "Open the underwater and space track" },
+  ],
+  humanoids: [
+    { href: "/labs/humanoids", label: "Check lean against stance width in the humanoid bay" },
+    { href: "/workbench?tool=inertia", label: "Check torso and limb inertia" },
+    { href: "/workbench?tool=tftree", label: "Inspect a floating-base TF tree" },
+    { href: "/case-studies/urdf-contact-explosion-manipulator-sim", label: "Read the URDF contact case" },
+  ],
+};
+
 export function searchResources(query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return resources;

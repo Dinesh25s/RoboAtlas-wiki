@@ -27,6 +27,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
         <span>{resource.license_spdx || "License not verified"}</span>
         <span>{formatStars(resource.repository_stars)}</span>
         <span>{activityLabel(resource)}</span>
+        <span>{(resource.current_ros_distributions || []).slice(0, 3).join(", ") || "ROS not listed"}</span>
       </div>
     </Link>
   );

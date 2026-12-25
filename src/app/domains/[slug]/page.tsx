@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ResourceCard } from "@/components/resource-card";
-import { DOMAIN_IMAGES, domains, getDomain, resourcesBySlugs } from "@/lib/catalog";
+import { DOMAIN_CHECKS, DOMAIN_IMAGES, deploymentEvidenceLabel, domains, getDomain, resourcesBySlugs } from "@/lib/catalog";
 
 export const instant = false;
 
@@ -48,9 +48,23 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
           <h1 className="mt-2 text-5xl sm:text-7xl">{domain.name}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{domain.deck}</p>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-foreground/90">{domain.failureModes[0]?.symptom}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={`/labs/${domain.slug}`} className="inline-flex h-9 items-center border border-border px-3 text-sm hover:bg-muted">Open the {domain.shortLabel.toLowerCase()} 3D bay</Link>
+            <Link href={`/explore?group=${domain.slug}`} className="inline-flex h-9 items-center border border-border px-3 text-sm hover:bg-muted">Filter {domain.nativeResourceSlugs.length} native stacks</Link>
+          </div>
         </div>
       </section>
       <div className="shell space-y-10 py-10">
+        <section>
+          <h2 className="text-3xl">What to check next</h2>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {(DOMAIN_CHECKS[domain.slug] || []).map((check) => (
+              <Link key={check.href} href={check.href} className="panel p-4">
+                <div className="font-medium">{check.label}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
         <section className="grid gap-4 md:grid-cols-3">
           <div className="panel p-5">
             <p className="font-mono text-xs uppercase text-muted-foreground">Frame convention</p>
@@ -144,10 +158,11 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
           </div>
           <div>
             <h2 className="text-3xl">Deployments</h2>
+            <p className="mt-2 text-sm text-muted-foreground">These are catalog reports. None of the cards on this page include a source URL, so treat the figures as unverified here.</p>
             <div className="mt-4 space-y-3">
               {domain.deployments.map((item) => (
                 <article key={item.organization} className="panel p-4">
-                  <p className="font-mono text-xs text-brass">{item.evidenceLabel}</p>
+                  <p className="font-mono text-xs text-brass">{deploymentEvidenceLabel(item.evidenceLabel)}</p>
                   <h3 className="mt-1 text-xl">{item.organization}</h3>
                   <p className="text-sm text-muted-foreground">{item.system}</p>
                   <p className="mt-2 text-sm leading-6">{item.note}</p>

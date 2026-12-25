@@ -9,7 +9,10 @@ export function RobotBay({ kind, params }: { kind: RobotKind; params: BayParams 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const paramsRef = useRef(params);
   const experience = useExperience();
-  paramsRef.current = params;
+
+  useEffect(() => {
+    paramsRef.current = params;
+  }, [params]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

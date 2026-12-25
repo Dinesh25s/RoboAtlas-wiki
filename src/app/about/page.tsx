@@ -1,4 +1,4 @@
-import { catalogFixes, licenseCounts, resources, rosReleases } from "@/lib/catalog";
+import { USE_LABELS, catalogFixes, licenseCounts, resources, rosReleases } from "@/lib/catalog";
 
 export const metadata = { title: "About" };
 
@@ -14,7 +14,7 @@ export default function AboutPage() {
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(counts).map(([key, value]) => (
           <div key={key} className="panel p-4">
-            <p className="font-mono text-xs uppercase text-muted-foreground">{key.replaceAll("_", " ")}</p>
+            <p className="font-mono text-xs uppercase text-muted-foreground">{USE_LABELS[key] || key.replaceAll("_", " ")}</p>
             <p className="mt-1 font-heading text-3xl">{value}</p>
           </div>
         ))}
@@ -31,7 +31,7 @@ export default function AboutPage() {
           <li>Kilted, Iron, Foxy, and ROS 1 entries are marked as ended releases. New work is pointed at Jazzy or Lyrical.</li>
           <li>Repositories with no recent push are labeled quiet upstream instead of being left as unknown.</li>
         </ul>
-        <p className="mt-4 text-sm text-muted-foreground">{catalogFixes.fixes.length} catalog fields were rewritten during import. Star counts and push dates are the values recorded in the source catalog on 25 Dec 2026.</p>
+        <p className="mt-4 text-sm text-muted-foreground">{catalogFixes.fixes.length} catalog fields were rewritten during import. Star counts and push dates are the values recorded in the source catalog on 25 Dec 2026. Human verification dates are empty on these records, so the catalog check is an upstream metadata check, not a field trial. Deployment notes on the domain pages have no source URL, so they are labeled as reported rather than audited here.</p>
       </section>
       <section className="mt-10">
         <h2 className="text-3xl">ROS 2 release status</h2>

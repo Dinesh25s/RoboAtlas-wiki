@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { caseStudies, resourcesBySlugs } from "@/lib/catalog";
+import { caseGroup, caseStudies, resourcesBySlugs } from "@/lib/catalog";
 
 export const instant = false;
 
@@ -32,7 +32,19 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           {item.resolution_steps.map((step) => <li key={step}>{step}</li>)}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">{item.metrics_verified}</p>
-        <Link href={item.workbench_tool_href.replace("/workbench/?", "/workbench?")} className="mt-4 inline-block text-sm text-brass">{item.workbench_tool_label}</Link>
+        <div className="mt-4 flex flex-wrap gap-4">
+          <Link href={item.workbench_tool_href.replace("/workbench/?", "/workbench?")} className="text-sm text-brass">{item.workbench_tool_label}</Link>
+          {caseGroup(item.domain) !== "shared" ? (
+            <Link href={`/labs/${caseGroup(item.domain)}`} className="text-sm text-brass">Open the matching 3D bay</Link>
+          ) : (
+            <Link href="/labs/humanoids" className="text-sm text-brass">Open the humanoid 3D bay</Link>
+          )}
+          {caseGroup(item.domain) !== "shared" ? (
+            <Link href={`/domains/${caseGroup(item.domain)}`} className="text-sm text-brass">Open the domain briefing</Link>
+          ) : (
+            <Link href="/domains" className="text-sm text-brass">Open the domain briefings</Link>
+          )}
+        </div>
       </section>
       <div className="mt-6 flex flex-wrap gap-2">
         {resourcesBySlugs(item.related_resource_slugs).map((resource) => (

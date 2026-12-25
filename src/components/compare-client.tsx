@@ -1,34 +1,79 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { USE_LABELS, activityLabel, formatStars, resources } from "@/lib/catalog";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Input } from "@/components/ui/input";
+import { USE_LABELS, activityLabel, formatStars, resources, rosTierLabel } from "@/lib/catalog";
 
 export function CompareClient() {
   const params = useSearchParams();
-  const initial = (params.get("ids") || "nav2,px4-autopilot").split(",").filter(Boolean).slice(0, 4);
-  const [selected, setSelected] = useState<string[]>(initial.length ? initial : ["nav2"]);
-  const [limitNote, setLimitNote] = useState("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const rawIds = (params.get("ids") || "nav2,px4-autopilot").split(",").filter(Boolean);
+  const knownIds = rawIds.filter((slug) => resources.some((item) => item.slug === slug));
+  const initial = knownIds.slice(0, 4);
+  const fallback = ["nav2", "px4-autopilot"];
+  const dropped = rawIds.length > 0 && (knownIds.length !== rawIds.length || knownIds.length > 4);
+  const [selected, setSelected] = useState<string[]>(initial.length ? initial : fallback);
+  const [limitNote, setLimitNote] = useState(
+    dropped ? "Compare keeps the first four known stacks from the link. Extra or unknown ids were dropped." : "",
+  );
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (dropped) sync(selected);
+    // Rewrite a bad compare link once, after the first paint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const chosen = useMemo(
     () => selected.map((slug) => resources.find((item) => item.slug === slug)).filter(Boolean),
     [selected],
   );
 
+  const chips = useMemo(() => {
+    const selectedResources = selected
+      .map((slug) => resources.find((item) => item.slug === slug))
+      .filter((item): item is (typeof resources)[number] => Boolean(item));
+    const rest = resources.filter((item) => !selected.includes(item.slug));
+    const filtered = query.trim()
+      ? rest.filter((item) => `${item.title} ${item.slug}`.toLowerCase().includes(query.trim().toLowerCase()))
+      : rest.slice(0, 16);
+    return [...selectedResources, ...filtered];
+  }, [query, selected]);
+
+  function sync(next: string[]) {
+    const search = new URLSearchParams();
+    if (next.length) search.set("ids", next.join(","));
+    const qs = search.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
   function toggle(slug: string) {
-    setSelected((current) => {
-      if (current.includes(slug)) {
-        setLimitNote("");
-        return current.filter((item) => item !== slug);
-      }
-      if (current.length >= 4) {
-        setLimitNote("Compare holds four stacks. Remove one before adding another.");
-        return current;
-      }
+    if (selected.includes(slug)) {
+      const next = selected.filter((item) => item !== slug);
       setLimitNote("");
-      return [...current, slug];
-    });
+      setSelected(next);
+      sync(next);
+      return;
+    }
+    if (selected.length >= 4) {
+      setLimitNote("Compare holds four stacks. Remove one before adding another.");
+      return;
+    }
+    const next = [...selected, slug];
+    setLimitNote("");
+    setSelected(next);
+    sync(next);
+  }
+
+  function add(slug: string) {
+    if (selected.includes(slug)) {
+      setLimitNote("That stack is already in the comparison.");
+      return;
+    }
+    toggle(slug);
   }
 
   const rows: Array<[string, (slug: string) => string]> = [
@@ -39,6 +84,7 @@ export function CompareClient() {
       const resource = resources.find((item) => item.slug === slug);
       return resource ? activityLabel(resource) : "—";
     }],
+    ["ROS support", (slug) => rosTierLabel(resources.find((item) => item.slug === slug)?.ros_support_tier)],
     ["Current ROS", (slug) => (resources.find((item) => item.slug === slug)?.current_ros_distributions || []).join(", ") || "Not ROS-specific"],
     ["Ended ROS", (slug) => (resources.find((item) => item.slug === slug)?.eol_ros_distributions || []).join(", ") || "None listed"],
     ["Simulators", (slug) => (resources.find((item) => item.slug === slug)?.simulators || []).join(", ") || "None recorded"],
@@ -48,27 +94,33 @@ export function CompareClient() {
     <div className="shell py-10">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Side by side · up to four stacks</p>
       <h1 className="mt-2 text-4xl sm:text-6xl">Compare before you commit.</h1>
-      <p className="mt-3 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot.</p>
+      <p className="mt-3 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot. The address bar keeps the selection so the comparison can be shared.</p>
       {limitNote ? <p className="mt-3 text-sm text-brass" role="alert">{limitNote}</p> : null}
-      <div className="mt-6 flex flex-wrap gap-2">
-        {resources.slice(0, 24).map((resource) => (
+      <label className="mt-6 block text-sm">
+        <span className="mb-1 block text-muted-foreground">Find a stack</span>
+        <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nav2, PX4, BlueOS…" />
+      </label>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {chips.map((resource) => (
           <button
             key={resource.slug}
             type="button"
             onClick={() => toggle(resource.slug)}
+            aria-pressed={selected.includes(resource.slug)}
             className={`rounded-full px-3 py-1.5 text-sm ${selected.includes(resource.slug) ? "bg-primary text-primary-foreground" : "border border-border"}`}
           >
             {resource.title}
           </button>
         ))}
       </div>
+      {query.trim() && chips.length === selected.length ? <p className="mt-3 text-sm text-muted-foreground">No other stack matches that search.</p> : null}
       <label className="mt-4 block text-sm text-muted-foreground">
         Add any stack
         <select
           className="mt-1 h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
           value=""
           onChange={(event) => {
-            if (event.target.value) toggle(event.target.value);
+            if (event.target.value) add(event.target.value);
           }}
         >
           <option value="">Choose a stack</option>

@@ -9,7 +9,7 @@ export default function DomainsPage() {
   return (
     <div className="shell py-10">
       <PageIntro kicker="Chapter · Five physical domains" title="One briefing for every place a robot has to work.">
-        Each hub covers physics, failure modes, books, verified stacks, courses, and deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
+        Each hub covers physics, failure modes, books, catalog stacks, courses, and reported deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
       </PageIntro>
       <div className="mt-8 grid gap-5">
         {domains.map((domain, index) => (

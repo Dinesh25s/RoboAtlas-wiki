@@ -94,9 +94,21 @@ export function ExploreClient() {
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-muted-foreground">Domain</span>
-          <select className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" value={domain} onChange={(event) => update({ domain: event.target.value, group: "" })}>
-            <option value="">All domains</option>
+          <span className="mb-1 block text-muted-foreground">Robot type</span>
+          <select className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" value={group} onChange={(event) => update({ group: event.target.value })}>
+            <option value="">All robot types</option>
+            <option value="ground">Ground</option>
+            <option value="air">Air</option>
+            <option value="water">Water</option>
+            <option value="space">Space</option>
+            <option value="humanoids">Humanoids</option>
+            <option value="core-stack">Shared core stack</option>
+          </select>
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block text-muted-foreground">Catalog domain</span>
+          <select className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" value={domain} onChange={(event) => update({ domain: event.target.value })}>
+            <option value="">All catalog domains</option>
             {domains.map((item) => <option key={item} value={item}>{DOMAIN_LABELS[item] || item}</option>)}
           </select>
         </label>
@@ -126,19 +138,6 @@ export function ExploreClient() {
           </select>
         </label>
       </div>
-      {group ? (
-        <label className="mt-3 block max-w-xs text-sm">
-          <span className="mb-1 block text-muted-foreground">Physical domain</span>
-          <select className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm" value={group} onChange={(event) => update({ group: event.target.value })}>
-            <option value="ground">Ground</option>
-            <option value="air">Air</option>
-            <option value="water">Water</option>
-            <option value="space">Space</option>
-            <option value="humanoids">Humanoids</option>
-            <option value="core-stack">Core stack</option>
-          </select>
-        </label>
-      ) : null}
       <div className="mt-5 flex items-center justify-between gap-3">
         <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{results.length} matching stacks</p>
         {filtered ? <Button variant="outline" onClick={() => { setQuery(""); setType(""); setDomain(""); setGroup(""); setLicense(""); setActivity(""); setSort("stars"); router.replace(pathname, { scroll: false }); }}>Clear filters</Button> : null}
