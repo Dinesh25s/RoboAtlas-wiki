@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
-import { MilestoneList } from "@/components/milestone-list";
+import { PathRoadmap } from "@/components/path-roadmap";
 import { ResourceTable } from "@/components/resource-table";
 import { activityLabel, guides, learningPaths, resourcesBySlugs, rosTierLabel } from "@/lib/catalog";
 
@@ -34,8 +34,15 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
         <p className="mt-2 text-sm text-muted-foreground">For {path.target_audience}</p>
       </header>
       <section className="mt-8">
-        <h2 className="text-lg">Milestones</h2>
-        <MilestoneList slug={path.slug} outcomes={path.outcomes} />
+        <h2 className="text-lg">Roadmap</h2>
+        <div className="mt-3">
+          <PathRoadmap
+            slug={path.slug}
+            outcomes={path.outcomes}
+            simNote="Sim-only: run each node in the recorded simulator before any actuator is enabled."
+            hardwareNote="With hardware: repeat the node on the robot only after the sim check matches the frames, limits, and failure notes."
+          />
+        </div>
       </section>
       {path.capstone ? (
         <section className="mt-8 border border-border p-5">

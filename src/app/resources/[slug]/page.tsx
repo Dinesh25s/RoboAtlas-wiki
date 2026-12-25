@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { JsonLd } from "@/components/json-ld";
 import { ResourceTable } from "@/components/resource-table";
 import { SaveButton } from "@/components/save-button";
+import { TrustBadges } from "@/components/trust-badges";
 import { Badge } from "@/components/ui/badge";
 import {
   DOMAIN_CHECKS,
@@ -21,6 +23,8 @@ import {
   rosTierLabel,
   tracksForResource,
 } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/site";
+import { stackGotchas } from "@/lib/trust";
 
 export const instant = false;
 
@@ -53,6 +57,15 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="shell py-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: resource.title,
+          description: resource.short_description,
+          url: absoluteUrl(`/resources/${resource.slug}`),
+        }}
+      />
       <Breadcrumb
         items={[
           { href: "/explore", label: "Catalog" },
@@ -73,7 +86,10 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4">
+        <TrustBadges resource={resource} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
         <Badge>{USE_LABELS[resource.use_class || "unverified"]}</Badge>
         <Badge variant="outline">{resource.license_spdx || "SPDX not declared"}</Badge>
         <Badge variant="secondary">{activityLabel(resource)}</Badge>
@@ -118,6 +134,13 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
             ))}
           </ul>
         ) : null}
+      </section>
+
+      <section className="mt-8 border border-amber-500/40 bg-muted/40 px-4 py-3">
+        <h2 className="text-base">What breaks / known gotchas</h2>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6">
+          {stackGotchas(resource).map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </section>
 
       <section className="mt-8">

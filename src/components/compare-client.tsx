@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { USE_LABELS, activityLabel, formatStars, resources, rosTierLabel } from "@/lib/catalog";
+import { TIER_LABEL, lastVerifiedLabel, verificationTier } from "@/lib/trust";
 
 export function CompareClient() {
   const params = useSearchParams();
@@ -77,6 +78,14 @@ export function CompareClient() {
   }
 
   const rows: Array<[string, (slug: string) => string]> = [
+    ["Verification", (slug) => {
+      const resource = resources.find((item) => item.slug === slug);
+      return resource ? TIER_LABEL[verificationTier(resource)] : "—";
+    }],
+    ["Last verified", (slug) => {
+      const resource = resources.find((item) => item.slug === slug);
+      return resource ? lastVerifiedLabel(resource) : "—";
+    }],
     ["License class", (slug) => USE_LABELS[resources.find((item) => item.slug === slug)?.use_class || "unverified"]],
     ["SPDX", (slug) => resources.find((item) => item.slug === slug)?.license_spdx || "Not verified"],
     ["Stars", (slug) => formatStars(resources.find((item) => item.slug === slug)?.repository_stars)],
@@ -88,13 +97,16 @@ export function CompareClient() {
     ["Current ROS", (slug) => (resources.find((item) => item.slug === slug)?.current_ros_distributions || []).join(", ") || "Not ROS-specific"],
     ["Ended ROS", (slug) => (resources.find((item) => item.slug === slug)?.eol_ros_distributions || []).join(", ") || "None listed"],
     ["Simulators", (slug) => (resources.find((item) => item.slug === slug)?.simulators || []).join(", ") || "None recorded"],
+    ["Hardware notes", (slug) => (resources.find((item) => item.slug === slug)?.hardware_requirements || []).join("; ") || "None recorded"],
+    ["Languages", (slug) => (resources.find((item) => item.slug === slug)?.programming_languages || []).join(", ") || "Not recorded"],
+    ["Difficulty", (slug) => resources.find((item) => item.slug === slug)?.difficulty_level || "Not recorded"],
   ];
 
   return (
     <div className="shell py-8">
       <p className="text-xs font-medium text-muted-foreground">Side by side · up to four stacks</p>
       <h1 className="mt-1 text-[1.75rem] leading-tight">Compare stacks</h1>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">Line up license, ROS support, and upstream activity before a stack goes on the robot. The address bar keeps the selection so the comparison can be shared.</p>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">Line up license, ROS support, recorded hardware notes, and upstream activity. Specs that are not in the catalog, such as gyro bias or street price, stay off this table. The address bar keeps the selection.</p>
       {limitNote ? <p className="mt-3 text-sm text-brass" role="alert">{limitNote}</p> : null}
       <label className="mt-6 block text-sm">
         <span className="mb-1 block text-muted-foreground">Find a stack</span>

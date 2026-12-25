@@ -6,6 +6,7 @@ import {
   formatStars,
   type Resource,
 } from "@/lib/catalog";
+import { TIER_LABEL, eolWarnings, verificationTier } from "@/lib/trust";
 
 export function ResourceTable({ resources }: { resources: Resource[] }) {
   if (resources.length === 0) {
@@ -20,6 +21,7 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
         <thead>
           <tr>
             <th>Stack</th>
+            <th>Trust</th>
             <th>License</th>
             <th>ROS</th>
             <th>Activity</th>
@@ -33,6 +35,10 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
               <td className="min-w-48">
                 <Link href={`/resources/${resource.slug}`}>{resource.title}</Link>
                 <div className="mt-0.5 text-xs text-muted-foreground">{resource.github_id || "No public repository"}</div>
+              </td>
+              <td>
+                <div className="whitespace-nowrap font-mono text-xs text-emerald-700 dark:text-emerald-400">{TIER_LABEL[verificationTier(resource)]}</div>
+                {eolWarnings(resource)[0] ? <div className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">{eolWarnings(resource)[0]}</div> : null}
               </td>
               <td>
                 <div className="whitespace-nowrap">{resource.license_spdx || "SPDX not declared"}</div>

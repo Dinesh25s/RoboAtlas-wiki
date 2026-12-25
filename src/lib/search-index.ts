@@ -1,0 +1,63 @@
+import { COMPAT_ROWS } from "@/lib/compat";
+import { domains, learningPaths, resources, searchResources } from "@/lib/catalog";
+
+export type SearchHit = {
+  href: string;
+  title: string;
+  detail: string;
+  kind: string;
+};
+
+const TOOLS: SearchHit[] = [
+  { href: "/workbench?tool=compat", title: "ROS 2 compatibility matrix", detail: "Ubuntu, Gazebo, JetPack, and a Dockerfile", kind: "Tool" },
+  { href: "/workbench?tool=urdf", title: "URDF / Xacro sanity check", detail: "Inertia, mesh scale, and joint-tree checks in the browser", kind: "Tool" },
+  { href: "/workbench?tool=qos", title: "DDS / QoS config generator", detail: "CycloneDDS, Fast DDS, and Zenoh presets", kind: "Tool" },
+  { href: "/workbench?tool=drive", title: "Drive, torque, and battery sizing", detail: "Slope, rolling resistance, gearbox, and 85% depth of discharge", kind: "Tool" },
+  { href: "/workbench?tool=quaternion", title: "Pose converter", detail: "Quaternion and NED/ENU conversion", kind: "Tool" },
+  { href: "/workbench?tool=inertia", title: "Inertia calculator", detail: "Box, cylinder, and sphere inertia", kind: "Tool" },
+  { href: "/workbench?tool=bandwidth", title: "Sensor bandwidth", detail: "Topic rate against link capacity", kind: "Tool" },
+  { href: "/workbench?tool=diffdrive", title: "Differential drive", detail: "Wheel speed and saturation", kind: "Tool" },
+  { href: "/workbench?tool=uav", title: "UAV thrust and hover", detail: "Thrust-to-weight and hover time", kind: "Tool" },
+  { href: "/workbench?tool=costmap", title: "Nav2 costmap", detail: "Inflation against the footprint", kind: "Tool" },
+  { href: "/compare", title: "Compare stacks", detail: "License, ROS, hardware notes, and activity", kind: "Tool" },
+  { href: "/changelog", title: "Changelog", detail: "Verified stacks, EOL matrix, and workbench tools", kind: "Page" },
+];
+
+export function searchHub(query: string): SearchHit[] {
+  const q = query.trim().toLowerCase();
+  const stacks = searchResources(query).slice(0, q ? 8 : 6).map((resource) => ({
+    href: `/resources/${resource.slug}`,
+    title: resource.title,
+    detail: resource.short_description,
+    kind: "Stack",
+  }));
+  if (!q) return [...TOOLS.slice(0, 4), ...stacks];
+
+  const domainHits = domains
+    .filter((domain) => `${domain.name} ${domain.shortLabel} ${domain.tagline} ${domain.deck}`.toLowerCase().includes(q))
+    .map((domain) => ({
+      href: `/domains/${domain.slug}`,
+      title: domain.name,
+      detail: domain.tagline,
+      kind: "Domain",
+    }));
+  const pathHits = learningPaths
+    .filter((path) => `${path.title} ${path.description} ${path.target_audience}`.toLowerCase().includes(q))
+    .map((path) => ({
+      href: `/learn/${path.slug}`,
+      title: path.title,
+      detail: path.description,
+      kind: "Path",
+    }));
+  const toolHits = TOOLS.filter((item) => `${item.title} ${item.detail}`.toLowerCase().includes(q));
+  const compatHits = COMPAT_ROWS.filter((row) => `${row.ros} ${row.ubuntu} ${row.gazebo} ${row.jetson} ${row.eol}`.toLowerCase().includes(q)).map((row) => ({
+    href: `/workbench?tool=compat&distro=${row.id}`,
+    title: row.ros,
+    detail: `${row.ubuntu} · ${row.gazebo} · EOL ${row.eol}`,
+    kind: "Matrix",
+  }));
+
+  return [...domainHits, ...toolHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
+}
+
+export const STACK_COUNT = resources.length;

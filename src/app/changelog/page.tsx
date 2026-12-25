@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
+import { PageIntro } from "@/components/page-intro";
+import { resources } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/site";
+import { MATRIX_SYNC } from "@/lib/trust";
+
+export const metadata = { title: "Changelog" };
+
+const ENTRIES = [
+  {
+    date: "2026-12-25",
+    title: "Decision hub edition",
+    items: [
+      `${resources.length} catalog stacks kept, each marked L1 · Doc-Checked. No stack in this edition has a recorded sim, CI, or hardware trial.`,
+      "ROS 2 Lyrical, Jazzy, Humble, Kilted, and ROS 1 Noetic rows added to the compatibility matrix, with Gazebo and JetPack pairings.",
+      "EOL flags: ROS 1 Noetic May 2025, Gazebo Classic 11 29 Jan 2025, ROS 2 Kilted 30 Nov 2026, Gazebo Ionic December 2026.",
+      "Workbench gained the compatibility Dockerfile generator, URDF/Xacro sanity check, DDS/QoS generator, and drive/battery sizing calculator.",
+      "Learning paths now keep Not started / In progress / Done in this browser, with a sim-only or hardware toggle.",
+      "Changelog, sitemap, robots.txt, llms.txt, and hub-index.json added for this edition.",
+    ],
+  },
+];
+
+export default function ChangelogPage() {
+  return (
+    <div className="shell py-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: "SARISA Robotics changelog",
+          dateModified: MATRIX_SYNC,
+          url: absoluteUrl("/changelog"),
+        }}
+      />
+      <PageIntro kicker={`Matrix sync ${MATRIX_SYNC}`} title="Changelog">
+        Newly checked stacks, EOL matrix updates, and workbench tools. Dates are the catalog check, not a hardware trial.
+      </PageIntro>
+      {ENTRIES.map((entry) => (
+        <section key={entry.date} className="mt-8">
+          <p className="font-mono text-xs text-muted-foreground">{entry.date}</p>
+          <h2 className="mt-1 text-lg">{entry.title}</h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6">
+            {entry.items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+      ))}
+      <p className="mt-8 pb-6 text-sm">
+        <Link href="/about" className="text-primary hover:underline">Read the verification notes</Link>
+      </p>
+    </div>
+  );
+}

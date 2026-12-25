@@ -1,0 +1,45 @@
+import type { MetadataRoute } from "next";
+import {
+  architectures,
+  caseStudies,
+  collections,
+  domains,
+  guides,
+  learningPaths,
+  resources,
+} from "@/lib/catalog";
+import { absoluteUrl, CATALOG_CHECKED } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date(`${CATALOG_CHECKED}T00:00:00Z`);
+  const staticPaths = [
+    "/",
+    "/domains",
+    "/explore",
+    "/workbench",
+    "/compare",
+    "/learn",
+    "/changelog",
+    "/about",
+    "/architectures",
+    "/collections",
+    "/case-studies",
+    "/labs/ground",
+    "/labs/air",
+    "/labs/water",
+    "/labs/space",
+    "/labs/humanoids",
+    "/saved",
+  ];
+
+  return [
+    ...staticPaths.map((path) => ({ url: absoluteUrl(path), lastModified })),
+    ...domains.map((domain) => ({ url: absoluteUrl(`/domains/${domain.slug}`), lastModified })),
+    ...resources.map((resource) => ({ url: absoluteUrl(`/resources/${resource.slug}`), lastModified })),
+    ...learningPaths.map((path) => ({ url: absoluteUrl(`/learn/${path.slug}`), lastModified })),
+    ...guides.map((guide) => ({ url: absoluteUrl(`/guides/${guide.slug}`), lastModified })),
+    ...architectures.map((item) => ({ url: absoluteUrl(`/architectures/${item.slug}`), lastModified })),
+    ...collections.map((item) => ({ url: absoluteUrl(`/collections/${item.slug}`), lastModified })),
+    ...caseStudies.map((item) => ({ url: absoluteUrl(`/case-studies/${item.slug}`), lastModified })),
+  ];
+}

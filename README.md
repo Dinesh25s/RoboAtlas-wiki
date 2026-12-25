@@ -1,10 +1,8 @@
 # SARISA Robotics
 
-A robotics catalog for Ground, Air, Water, Space, and Humanoid systems. The overview lists the robot types, then the failure cases, matching stacks, and the numbers to check before hardware moves.
+A robotics decision hub for Ground, Air, Water, Space, and Humanoid systems. Use it to pick a checked stack, read the failure mode, size the hardware, and keep the files in the browser.
 
-The catalog covers 98 stacks imported from the SARISA source catalog, with license class, ROS support, and upstream activity. Domain pages, stack pages, guides, case studies, the workbench, and the 3D bays link into that same path.
-
-Interface sound stays off until you turn it on from the header.
+The catalog keeps 98 stacks from the SARISA source catalog. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
 
 ## Run locally
 
@@ -20,18 +18,20 @@ npm run build
 npm start
 ```
 
-## What is in the catalog
+## What to open
 
-- Physical domain pages with books, courses, reported deployments, and failure modes
-- Searchable stack pages with license class, ROS support, and upstream activity
-- Learning paths and engineering guides
-- Side-by-side stack comparison
-- Workbench calculators for pose, URDF inertia, bandwidth, differential drive, UAV thrust, Nav2 costmaps, TF trees, card YAML, and stack lookup
-- A 3D bay for each robot type: ground cart, quadrotor, ROV, space rover, and humanoid, with live readouts
-- Light and dark mode, switchable from the header
+- `/` — domain atlas, lifecycle eras, and the local workbench
+- `/domains/[slug]` — envelope, stacks, architecture, books, courses, and reported deployments
+- `/explore` — filterable stack catalog
+- `/resources/[slug]` — license, ROS, trust badge, and known gotchas
+- `/workbench` — compatibility matrix, URDF check, QoS generator, drive sizing, and the earlier calculators
+- `/compare` — side-by-side recorded fields
+- `/learn` — eight paths with local progress
+- `/changelog` — matrix and tool updates
+- `/llms.txt` and `/hub-index.json` — machine-readable index generated from the catalog
 
-Saved stacks, learning milestones, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
+Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
 
 ## Data notes
 
-Stack facts were imported from the SARISA source catalog. This edition corrects license badges that disagreed with their notes, strips raw backticks from install instructions, marks ended ROS releases, and labels quiet upstream repositories from their recorded push dates. Star counts and push dates are the values checked on 25 Dec 2026. Human verification dates are empty, so a catalog check is an upstream metadata check. Domain deployment notes have no source URL and are labeled as reported. Workbench and 3D bay figures are planning estimates, not flight or dive logs.
+Stack facts were imported from the SARISA source catalog. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import { CompatTool, DriveTool, QosTool, UrdfTool } from "@/components/workbench-extra";
 import { resources } from "@/lib/catalog";
 import {
   calculateNav2CostmapParams,
@@ -22,6 +23,10 @@ import {
 } from "@/lib/robotics-math";
 
 const TOOLS = [
+  ["compat", "ROS matrix"],
+  ["urdf", "URDF check"],
+  ["qos", "DDS / QoS"],
+  ["drive", "Drive sizing"],
   ["quaternion", "Pose"],
   ["inertia", "Inertia"],
   ["bandwidth", "Bandwidth"],
@@ -49,22 +54,24 @@ export function WorkbenchClient() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const initial = (params.get("tool") as ToolId) || "quaternion";
-  const tool = TOOLS.some(([id]) => id === initial) ? initial : "quaternion";
+  const initial = (params.get("tool") as ToolId) || "compat";
+  const tool = TOOLS.some(([id]) => id === initial) ? initial : "compat";
   const preset = params.get("preset");
+  const distro = params.get("distro");
 
   function select(id: ToolId) {
     const search = new URLSearchParams();
     search.set("tool", id);
     if (id === "quaternion" && preset === "ned-enu") search.set("preset", "ned-enu");
+    if (id === "compat" && distro) search.set("distro", distro);
     router.replace(`${pathname}?${search.toString()}`, { scroll: false });
   }
 
   return (
     <div className="shell py-8">
-      <p className="text-xs font-medium text-muted-foreground">Workbench · nine local instruments</p>
+      <p className="text-xs font-medium text-muted-foreground">Workbench · 100% local · no login · zero upload</p>
       <h1 className="mt-1 text-[1.75rem] leading-tight">Workbench</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Invalid inputs hide the result instead of inventing one. Nothing is uploaded.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Compatibility, URDF checks, QoS configs, drive sizing, pose, inertia, and the rest of the local instruments stay in this browser. Invalid inputs hide the result. Files never leave the machine.</p>
       <Link href="/labs/ground" className="mt-3 inline-block text-sm text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
       <div className="mt-5 flex flex-wrap border border-border">
         {TOOLS.map(([id, label]) => (
@@ -79,6 +86,10 @@ export function WorkbenchClient() {
         ))}
       </div>
       <div className="mt-6">
+        {tool === "compat" ? <CompatTool initialDistro={distro} /> : null}
+        {tool === "urdf" ? <UrdfTool /> : null}
+        {tool === "qos" ? <QosTool /> : null}
+        {tool === "drive" ? <DriveTool /> : null}
         {tool === "quaternion" ? <PoseTool preset={preset} /> : null}
         {tool === "inertia" ? <InertiaTool /> : null}
         {tool === "bandwidth" ? <BandwidthTool /> : null}

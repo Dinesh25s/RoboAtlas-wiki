@@ -70,6 +70,10 @@ export function ExploreClient() {
   const [group, setGroup] = useState(params.get("group") || "");
   const [license, setLicense] = useState(params.get("license") || "");
   const [activity, setActivity] = useState(params.get("activity") || "");
+  const [difficulty, setDifficulty] = useState(params.get("difficulty") || "");
+  const [simulator, setSimulator] = useState(params.get("simulator") || "");
+  const [status, setStatus] = useState(params.get("status") || "");
+  const [middleware, setMiddleware] = useState(params.get("middleware") || "");
   const [sort, setSort] = useState(params.get("sort") || "stars");
 
   function sync(next: Record<string, string>) {
@@ -81,7 +85,7 @@ export function ExploreClient() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  function update(patch: Partial<Record<"q" | "type" | "domain" | "group" | "license" | "activity" | "sort", string>>) {
+  function update(patch: Partial<Record<"q" | "type" | "domain" | "group" | "license" | "activity" | "difficulty" | "simulator" | "status" | "middleware" | "sort", string>>) {
     const next = {
       q: patch.q ?? query,
       type: patch.type ?? type,
@@ -89,6 +93,10 @@ export function ExploreClient() {
       group: patch.group ?? group,
       license: patch.license ?? license,
       activity: patch.activity ?? activity,
+      difficulty: patch.difficulty ?? difficulty,
+      simulator: patch.simulator ?? simulator,
+      status: patch.status ?? status,
+      middleware: patch.middleware ?? middleware,
       sort: patch.sort ?? sort,
     };
     if (patch.q !== undefined) setQuery(patch.q);
@@ -97,6 +105,10 @@ export function ExploreClient() {
     if (patch.group !== undefined) setGroup(patch.group);
     if (patch.license !== undefined) setLicense(patch.license);
     if (patch.activity !== undefined) setActivity(patch.activity);
+    if (patch.difficulty !== undefined) setDifficulty(patch.difficulty);
+    if (patch.simulator !== undefined) setSimulator(patch.simulator);
+    if (patch.status !== undefined) setStatus(patch.status);
+    if (patch.middleware !== undefined) setMiddleware(patch.middleware);
     if (patch.sort !== undefined) setSort(patch.sort);
     sync(next);
   }
@@ -108,6 +120,11 @@ export function ExploreClient() {
     if (group) list = list.filter((item) => item.domain_group === group);
     if (license) list = list.filter((item) => item.use_class === license);
     if (activity) list = list.filter((item) => item.activity === activity);
+    if (difficulty) list = list.filter((item) => item.difficulty_level === difficulty);
+    if (simulator) list = list.filter((item) => ((item.simulators || []) as string[]).includes(simulator));
+    if (status === "eol") list = list.filter((item) => item.ros_support_tier === "ros1_only" || (item.eol_ros_distributions || []).length > 0);
+    if (status === "current") list = list.filter((item) => item.ros_support_tier !== "ros1_only" && (item.eol_ros_distributions || []).length === 0);
+    if (middleware) list = list.filter((item) => ((item.frameworks || []) as string[]).includes(middleware));
     const sorted = [...list];
     if (sort === "stars") sorted.sort((a, b) => (b.repository_stars || 0) - (a.repository_stars || 0));
     if (sort === "name") sorted.sort((a, b) => a.title.localeCompare(b.title));
@@ -115,11 +132,14 @@ export function ExploreClient() {
       sorted.sort((a, b) => (b.latest_repository_update || "").localeCompare(a.latest_repository_update || ""));
     }
     return sorted;
-  }, [query, type, domain, group, license, activity, sort]);
+  }, [query, type, domain, group, license, activity, difficulty, simulator, status, middleware, sort]);
 
   const types = [...new Set(resources.map((item) => item.resource_type))];
   const domains = [...new Set(resources.map((item) => item.primary_domain))];
-  const filtered = Boolean(query || type || domain || group || license || activity);
+  const filtered = Boolean(query || type || domain || group || license || activity || difficulty || simulator || status || middleware);
+  const difficulties = [...new Set(resources.map((item) => item.difficulty_level).filter(Boolean))];
+  const simulators = [...new Set(resources.flatMap((item) => item.simulators || []))].sort();
+  const middlewares = [...new Set(resources.flatMap((item) => item.frameworks || []))].sort();
 
   function countBy(predicate: (item: (typeof resources)[number]) => boolean) {
     return resources.filter(predicate).length;
@@ -163,6 +183,33 @@ export function ExploreClient() {
           onChange={(value) => update({ activity: value })}
         />
         <FilterSelect
+          label="Difficulty"
+          value={difficulty}
+          options={difficulties.map((item) => [item, item, countBy((entry) => entry.difficulty_level === item)])}
+          onChange={(value) => update({ difficulty: value })}
+        />
+        <FilterSelect
+          label="Simulator"
+          value={simulator}
+          options={simulators.map((item) => [item, item, countBy((entry) => ((entry.simulators || []) as string[]).includes(item))])}
+          onChange={(value) => update({ simulator: value })}
+        />
+        <FilterSelect
+          label="Middleware"
+          value={middleware}
+          options={middlewares.map((item) => [item, item, countBy((entry) => ((entry.frameworks || []) as string[]).includes(item))])}
+          onChange={(value) => update({ middleware: value })}
+        />
+        <FilterSelect
+          label="ROS status"
+          value={status}
+          options={[
+            ["current", "Current ROS support", countBy((item) => item.ros_support_tier !== "ros1_only" && (item.eol_ros_distributions || []).length === 0)],
+            ["eol", "Ended ROS listed", countBy((item) => item.ros_support_tier === "ros1_only" || (item.eol_ros_distributions || []).length > 0)],
+          ]}
+          onChange={(value) => update({ status: value })}
+        />
+        <FilterSelect
           label="Catalog domain"
           value={domain}
           options={domains.map((item) => [item, DOMAIN_LABELS[item] || item, countBy((entry) => entry.primary_domain === item)])}
@@ -194,6 +241,10 @@ export function ExploreClient() {
               setGroup("");
               setLicense("");
               setActivity("");
+              setDifficulty("");
+              setSimulator("");
+              setStatus("");
+              setMiddleware("");
               setSort("stars");
               router.replace(pathname, { scroll: false });
             }}

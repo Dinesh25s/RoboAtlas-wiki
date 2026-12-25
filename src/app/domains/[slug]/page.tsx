@@ -1,8 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArchitectureStrip } from "@/components/architecture-strip";
 import { Breadcrumb } from "@/components/breadcrumb";
+import { JsonLd } from "@/components/json-ld";
 import { ResourceTable } from "@/components/resource-table";
-import { DOMAIN_CHECKS, deploymentEvidenceLabel, domains, getDomain, resourcesBySlugs } from "@/lib/catalog";
+import { DOMAIN_CHECKS, architectures, deploymentEvidenceLabel, domains, getDomain, resourcesBySlugs } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/site";
+import { DOMAIN_DEPTH, DOMAIN_MIDDLEWARE } from "@/lib/trust";
+
+const DOMAIN_ARCHITECTURE: Record<string, string> = {
+  ground: "autonomous-mobile-robot-nav2",
+  air: "gps-denied-px4-uav-autonomy",
+  water: "underwater-auv-and-space-robotics-stack",
+  space: "underwater-auv-and-space-robotics-stack",
+  humanoids: "gpu-rl-legged-sim-to-real",
+};
 
 export const instant = false;
 
@@ -22,21 +34,41 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
   if (!domain) notFound();
   const native = resourcesBySlugs(domain.nativeResourceSlugs);
   const shared = resourcesBySlugs(domain.crossCuttingResourceSlugs);
+  const architecture = architectures.find((item) => item.slug === DOMAIN_ARCHITECTURE[domain.slug]);
+  const depth = DOMAIN_DEPTH[domain.slug];
 
   return (
     <div className="shell py-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: domain.name,
+          description: domain.deck,
+          url: absoluteUrl(`/domains/${domain.slug}`),
+        }}
+      />
       <Breadcrumb items={[{ href: "/domains", label: "Domains" }, { label: domain.shortLabel }]} />
       <header className="border-b border-border pb-5">
-        <p className="text-xs font-medium text-muted-foreground">{domain.code}</p>
+        <p className="text-xs font-medium text-muted-foreground">{domain.code} · {depth} · {DOMAIN_MIDDLEWARE[domain.slug]}</p>
         <h1 className="mt-1 text-[1.75rem] leading-tight">{domain.name}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{domain.deck}</p>
+        {depth === "Reference Blueprint" ? (
+          <p className="mt-3 border border-border px-3 py-2 text-sm">
+            Reference blueprint. Verify the upstream docs before hardware moves. Contribute a correction when a recorded fact is wrong.
+          </p>
+        ) : (
+          <p className="mt-3 border border-border px-3 py-2 text-sm">
+            Flagship plate. Failure modes, native stacks, and the production architecture below are the working set for this domain.
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap gap-4 text-sm">
           <Link href={`/labs/${domain.slug}`} className="text-primary hover:underline">Open the {domain.shortLabel.toLowerCase()} 3D bay</Link>
           <Link href={`/explore?group=${domain.slug}`} className="text-primary hover:underline">See {domain.nativeResourceSlugs.length} native stacks</Link>
         </div>
       </header>
 
-      <nav className="sticky top-12 z-20 -mx-1 border-b border-border bg-background py-2" aria-label="On this page">
+      <nav className="sticky top-14 z-20 -mx-1 border-b border-border bg-background py-2" aria-label="On this page">
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <a href="#spec" className="text-muted-foreground hover:text-foreground">Specification</a>
           <a href="#checks" className="text-muted-foreground hover:text-foreground">Checks</a>
@@ -55,6 +87,8 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
               <tr><th className="w-40">Frame convention</th><td>{domain.frameConvention}</td></tr>
               <tr><th>Control rates</th><td>{domain.controlRates}</td></tr>
               <tr><th>Outside ROS</th><td>{domain.nonRosReality}</td></tr>
+              <tr><th>Compute envelope</th><td>{architecture?.compute_profile || "Not recorded as a single compute tier. Check the native stack hardware notes."}</td></tr>
+              <tr><th>BOM cost tiers</th><td>Hobby / research / production prices are not recorded in this catalog. Use the hardware notes on each stack.</td></tr>
             </tbody>
           </table>
         </div>
@@ -127,6 +161,7 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
               <tr>
                 <th>Title</th>
                 <th>Authors</th>
+                <th>Best for</th>
                 <th>Access</th>
                 <th>Note</th>
               </tr>
@@ -138,6 +173,7 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
                     {"url" in book && book.url ? <a href={book.url} className="font-medium hover:underline">{book.title}</a> : book.title}
                   </td>
                   <td>{book.authors}</td>
+                  <td>{book.audience}</td>
                   <td>{book.accessType}</td>
                   <td>{book.note}</td>
                 </tr>
@@ -171,6 +207,17 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
         </div>
       </section>
 
+      {architecture ? (
+        <section className="mt-10">
+          <h2 className="text-lg">Where it is used</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{architecture.summary}</p>
+          <ArchitectureStrip title={architecture.title} layers={architecture.layers} />
+          <p className="mt-2 text-sm">
+            <Link href={`/architectures/${architecture.slug}`} className="text-primary hover:underline">Open the full architecture record</Link>
+          </p>
+        </section>
+      ) : null}
+
       <section className="mt-10">
         <h2 className="text-lg">Reported deployments</h2>
         <p className="mt-2 text-sm text-muted-foreground">These are catalog reports. None of the rows include a source URL, so treat the figures as unverified here.</p>
@@ -193,6 +240,30 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
                   <td>{deploymentEvidenceLabel(item.evidenceLabel)}</td>
                   <td>{item.environment} · {item.specs}</td>
                   <td>{item.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg">Industry and ecosystem updates</h2>
+        <div className="mt-3 overflow-x-auto border border-border">
+          <table className="data-table min-w-[680px]">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Cadence</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {domain.feeds.map((feed) => (
+                <tr key={feed.name}>
+                  <td><a href={feed.url} className="font-medium hover:underline">{feed.name}</a></td>
+                  <td>{feed.cadence}</td>
+                  <td>{feed.note}</td>
                 </tr>
               ))}
             </tbody>

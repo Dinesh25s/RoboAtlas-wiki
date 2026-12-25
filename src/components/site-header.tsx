@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, Menu, Search, Volume2, VolumeX } from "lucide-react";
 import { useExperience } from "@/components/experience";
@@ -10,32 +10,35 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { domains, resources, searchResources } from "@/lib/catalog";
+import { searchHub } from "@/lib/search-index";
 
 const NAV = [
-  { href: "/", label: "Overview" },
   { href: "/domains", label: "Domains" },
-  { href: "/explore", label: "Catalog" },
-  { href: "/case-studies", label: "Case studies" },
-  { href: "/learn", label: "Learn" },
-  { href: "/labs/ground", label: "3D bays" },
+  { href: "/explore", label: "Stacks" },
   { href: "/workbench", label: "Workbench" },
   { href: "/compare", label: "Compare" },
-  { href: "/architectures", label: "Architectures" },
-  { href: "/collections", label: "Collections" },
-  { href: "/about", label: "Verification" },
+  { href: "/learn", label: "Paths" },
+  { href: "/changelog", label: "Changelog" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const experience = useExperience();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen(true);
+      }
+      if (!typing && event.key === "/") {
         event.preventDefault();
         setOpen(true);
       }
@@ -44,19 +47,31 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const hits = useMemo(() => searchResources(query).slice(0, 8), [query]);
+  const hits = useMemo(() => searchHub(query), [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="flex h-12 items-center justify-between gap-3 px-4">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+      <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link href="/" className="flex items-center gap-2" onClick={() => experience.cue("page")}>
-          <span className="text-sm font-semibold tracking-tight">SARISA Robotics</span>
+          <span className="text-sm font-semibold tracking-[0.08em]">SARISA ROBOTICS</span>
         </Link>
+        <nav className="hidden items-center gap-4 lg:flex" aria-label="Primary">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
+              className={`text-sm ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <div className="flex items-center gap-1">
           <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-2.5 text-muted-foreground sm:inline-flex" onClick={() => setOpen(true)}>
             <span className="flex items-center gap-2">
               <Search className="size-3.5" />
-              Search stacks
+              Search
             </span>
             <kbd className="font-mono text-[11px]">⌘K</kbd>
           </Button>
@@ -88,26 +103,17 @@ export function SiteHeader() {
                 <SheetTitle>SARISA Robotics</SheetTitle>
               </SheetHeader>
               <nav className="mt-4 flex flex-col px-3">
+                <Link href="/" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Home
+                </Link>
                 {NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenu(false)}
-                    aria-current={pathname === item.href ? "page" : undefined}
-                    className={`border-b border-border px-2 py-2.5 text-sm ${pathname === item.href ? "font-medium" : "text-foreground"}`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <p className="mt-4 px-2 text-xs font-medium text-muted-foreground">Robot types</p>
-                {domains.map((domain) => (
-                  <Link
-                    key={domain.slug}
-                    href={`/domains/${domain.slug}`}
-                    onClick={() => setMenu(false)}
                     className="border-b border-border px-2 py-2.5 text-sm"
                   >
-                    {domain.name}
+                    {item.label}
                   </Link>
                 ))}
                 <Link href="/saved" onClick={() => setMenu(false)} className="px-2 py-2.5 text-sm">
@@ -121,34 +127,52 @@ export function SiteHeader() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search {resources.length} stacks</DialogTitle>
+            <DialogTitle>Search stacks, domains, tools, and paths</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Nav2, PX4, MuJoCo, OpenVLA…"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setActive((current) => Math.min(current + 1, Math.max(hits.length - 1, 0)));
+              }
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setActive((current) => Math.max(current - 1, 0));
+              }
+              if (event.key === "Enter" && hits[active]) {
+                event.preventDefault();
+                setOpen(false);
+                router.push(hits[active].href);
+              }
+            }}
+            placeholder="Nav2, PX4, Jazzy, URDF…"
           />
           <div className="max-h-80 overflow-y-auto">
             {hits.length === 0 ? (
-              <p className="px-1 py-6 text-sm text-muted-foreground">No stack matches that search.</p>
+              <p className="px-1 py-6 text-sm text-muted-foreground">No match for that search.</p>
             ) : (
-              hits.map((resource) => (
+              hits.map((hit, index) => (
                 <Link
-                  key={resource.slug}
-                  href={`/resources/${resource.slug}`}
+                  key={`${hit.kind}-${hit.href}`}
+                  href={hit.href}
                   onClick={() => setOpen(false)}
-                  className="block border-b border-border px-1 py-2.5 hover:bg-muted"
+                  className={`block border-b border-border px-1 py-2.5 hover:bg-muted ${index === active ? "bg-muted" : ""}`}
                 >
-                  <div className="text-sm font-medium">{resource.title}</div>
-                  <div className="text-xs text-muted-foreground">{resource.short_description}</div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-sm font-medium">{hit.title}</div>
+                    <div className="font-mono text-[11px] text-muted-foreground">{hit.kind}</div>
+                  </div>
+                  <div className="text-xs text-muted-foreground">{hit.detail}</div>
                 </Link>
               ))
             )}
           </div>
-          <Link href={`/explore?q=${encodeURIComponent(query)}`} onClick={() => setOpen(false)} className="text-sm font-medium text-primary">
-            Open the catalog
-          </Link>
         </DialogContent>
       </Dialog>
     </header>

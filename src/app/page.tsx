@@ -1,215 +1,122 @@
 import Link from "next/link";
-import { PageIntro } from "@/components/page-intro";
-import { ResourceTable } from "@/components/resource-table";
-import {
-  USE_LABELS,
-  caseGroup,
-  caseStudies,
-  domains,
-  learningPaths,
-  licenseCounts,
-  resources,
-  resourcesBySlugs,
-  rosReleases,
-} from "@/lib/catalog";
+import { HomeSearch } from "@/components/home-search";
+import { JsonLd } from "@/components/json-ld";
+import { LifecycleStrip } from "@/components/lifecycle-strip";
+import { domains, learningPaths, resources } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/site";
+import { DOMAIN_DEPTH, DOMAIN_MIDDLEWARE, MATRIX_SYNC } from "@/lib/trust";
+
+const TOOLS = [
+  { href: "/workbench?tool=compat", title: "ROS 2 / Ubuntu / Gazebo / Jetson matrix", detail: "Safe pairing, EOL flags, Dockerfile, and apt snippet." },
+  { href: "/workbench?tool=urdf", title: "URDF / Xacro sanity check", detail: "Missing inertia, millimetre meshes, and broken joint trees. The file stays in the browser." },
+  { href: "/workbench?tool=qos", title: "DDS / QoS generator", detail: "CycloneDDS, Fast DDS, and Zenoh presets for Wi-Fi, LiDAR, and fleets." },
+  { href: "/workbench?tool=drive", title: "Drive, torque, and battery sizing", detail: "Slope, rolling resistance, gearbox efficiency, and 85% depth of discharge." },
+];
 
 export default function HomePage() {
-  const counts = licenseCounts();
-  const featured = resourcesBySlugs(["nav2", "px4-autopilot", "ros2", "mujoco", "moveit-2", "ardupilot"]);
-  const featuredFallback = featured.length ? featured : resources.slice(0, 6);
-
   return (
     <div className="shell py-8">
-      <PageIntro kicker="Robotics catalog · checked 25 Dec 2026" title="SARISA Robotics">
-        A reference catalog for people putting software on Ground, Air, Water, Space, and Humanoid robots. Start with the robot type, read the failure modes, then check license, ROS support, and the numbers before hardware moves.
-      </PageIntro>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "SARISA Robotics",
+          url: absoluteUrl("/"),
+          description: "A robotics decision hub for verified stacks, hardware sizing, and browser-local engineering tools.",
+        }}
+      />
 
-      <section className="mt-8">
-        <h2 className="text-lg">How to use this catalog</h2>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-6">
-          <li>Choose the robot type. Each domain lists frame convention, control rates, and what sits outside ROS.</li>
-          <li>Read the failure modes for that robot before installing a stack.</li>
-          <li>Open the matching stacks and check license class, ended ROS releases, and upstream activity.</li>
-          <li>Run the workbench or 3D bay. Invalid inputs show an error and hide the result.</li>
-        </ol>
+      <section className="border-b border-border pb-8">
+        <p className="font-mono text-xs text-muted-foreground">Decision hub · matrix sync {MATRIX_SYNC}</p>
+        <h1 className="mt-2 max-w-3xl text-[1.85rem] leading-tight">
+          Pick a verified robotics stack, size the hardware, and move from sim to real without version hell.
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          SARISA Robotics keeps {resources.length} stacks, five robot domains, and local calculators in one place. Each stack shows license class, ROS support, last check, and the gotcha that wastes a bring-up day.
+        </p>
+        <HomeSearch />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/learn" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Start Learning</Link>
+          <Link href="/workbench?tool=compat" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Check Stack Compatibility</Link>
+          <Link href="/workbench" className="border border-border px-3 py-1.5 text-sm hover:border-primary">Open Workbench</Link>
+        </div>
+        <dl className="mt-6 grid gap-3 font-mono text-xs sm:grid-cols-3">
+          <div className="border border-border px-3 py-2">
+            <dt className="text-muted-foreground">Verified stacks</dt>
+            <dd className="mt-1 text-sm tabular-nums">{resources.length} · L1 doc-checked</dd>
+          </div>
+          <div className="border border-border px-3 py-2">
+            <dt className="text-muted-foreground">Browser-local tools</dt>
+            <dd className="mt-1 text-sm tabular-nums">13 · files never leave your browser</dd>
+          </div>
+          <div className="border border-border px-3 py-2">
+            <dt className="text-muted-foreground">Last matrix sync</dt>
+            <dd className="mt-1 text-sm tabular-nums">{MATRIX_SYNC}</dd>
+          </div>
+        </dl>
       </section>
 
-      <section className="mt-10">
+      <LifecycleStrip />
+
+      <section className="mt-12">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-lg">Robot types</h2>
+          <h2 className="text-lg">Domain atlas</h2>
           <Link href="/domains" className="text-sm text-primary hover:underline">All domains</Link>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground md:hidden">Swipe the table sideways for frame, control rates, and the first failure.</p>
-        <div className="mt-3 overflow-x-auto border border-border">
-          <table className="data-table min-w-[760px]">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Vehicles</th>
-                <th>Frame</th>
-                <th>Control</th>
-                <th>Stacks</th>
-                <th>First failure to read</th>
-              </tr>
-            </thead>
-            <tbody>
-              {domains.map((domain) => (
-                <tr key={domain.slug}>
-                  <td>
-                    <Link href={`/domains/${domain.slug}`}>{domain.shortLabel}</Link>
-                    <div className="text-xs text-muted-foreground">{domain.name}</div>
-                  </td>
-                  <td className="whitespace-nowrap">{domain.code}</td>
-                  <td>{domain.frameConvention}</td>
-                  <td>{domain.controlRates}</td>
-                  <td className="tabular-nums">{domain.nativeResourceSlugs.length}</td>
-                  <td>{domain.failureModes[0]?.title || "Not recorded"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {domains.map((domain) => (
+            <Link key={domain.slug} href={`/domains/${domain.slug}`} className="border border-border bg-card p-4 hover:border-primary">
+              <p className="font-mono text-[11px] text-muted-foreground">{domain.code} · {DOMAIN_DEPTH[domain.slug]}</p>
+              <h3 className="mt-1 text-base">{domain.shortLabel}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{domain.tagline}</p>
+              <p className="mt-3 font-mono text-xs text-primary">{DOMAIN_MIDDLEWARE[domain.slug]}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{domain.nativeResourceSlugs.length} native stacks · {domain.failureModes[0]?.title}</p>
+            </Link>
+          ))}
+          <Link href="/domains" className="border border-border bg-card p-4 hover:border-primary">
+            <p className="font-mono text-[11px] text-muted-foreground">Cross-cutting</p>
+            <h3 className="mt-1 text-base">Core Stack</h3>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Shared middleware, simulation, and perception packages used across robot types.</p>
+            <p className="mt-3 font-mono text-xs text-primary">ROS 2 · DDS · simulators</p>
+          </Link>
         </div>
       </section>
 
-      <section className="mt-10 grid gap-8 lg:grid-cols-2">
-        <div>
-          <h2 className="text-lg">Catalog status</h2>
-          <div className="mt-3 overflow-x-auto border border-border">
-            <table className="data-table">
-              <tbody>
-                <tr>
-                  <th>Stacks</th>
-                  <td className="tabular-nums">{resources.length}</td>
-                </tr>
-                {Object.entries(counts).map(([key, value]) => (
-                  <tr key={key}>
-                    <th className="font-medium text-foreground">{USE_LABELS[key] || key.replaceAll("_", " ")}</th>
-                    <td className="tabular-nums">{value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            License class is recorded per stack. Human verification dates are empty, so a catalog check is an upstream metadata check.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-lg">ROS 2 releases</h2>
-          <div className="mt-3 overflow-x-auto border border-border">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Release</th>
-                  <th>Status</th>
-                  <th>Support ends</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rosReleases.map((release) => (
-                  <tr key={release.id}>
-                    <td>{release.name}</td>
-                    <td>{release.status}</td>
-                    <td>{release.eolDate}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-10">
+      <section className="mt-12">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-lg">Common stacks</h2>
-          <Link href="/explore" className="text-sm text-primary hover:underline">Open the catalog</Link>
+          <h2 className="text-lg">Browser-local workbench</h2>
+          <span className="border border-border px-2 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">100% Local · No Login · Zero Upload</span>
         </div>
-        <div className="mt-3">
-          <ResourceTable resources={featuredFallback} />
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {TOOLS.map((tool) => (
+            <Link key={tool.href} href={tool.href} className="border border-border bg-card p-4 hover:border-primary">
+              <h3 className="text-base">{tool.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{tool.detail}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="mt-10">
+      <section className="mt-12 pb-6">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="text-lg">Failure cases</h2>
-          <Link href="/case-studies" className="text-sm text-primary hover:underline">All case studies</Link>
-        </div>
-        <div className="mt-3 overflow-x-auto border border-border">
-          <table className="data-table min-w-[720px]">
-            <thead>
-              <tr>
-                <th>Case</th>
-                <th>Robot</th>
-                <th>Symptom</th>
-              </tr>
-            </thead>
-            <tbody>
-              {caseStudies.map((item) => (
-                <tr key={item.slug}>
-                  <td>
-                    <Link href={`/case-studies/${item.slug}`}>{item.title}</Link>
-                    <div className="text-xs text-muted-foreground">{item.code}</div>
-                  </td>
-                  <td className="capitalize">{caseGroup(item.domain)}</td>
-                  <td>{item.symptom}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="text-lg">Tools</h2>
-        <div className="mt-3 overflow-x-auto border border-border">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Tool</th>
-                <th>Use</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><Link href="/labs/ground">3D bays</Link></td>
-                <td>Ground cart, quadrotor, ROV, space rover, and humanoid. Orbit the model and change the numbers for that robot.</td>
-              </tr>
-              <tr>
-                <td><Link href="/workbench">Workbench</Link></td>
-                <td>Pose, inertia, bandwidth, differential drive, UAV thrust, Nav2 costmap, TF tree, card YAML, and stack lookup.</td>
-              </tr>
-              <tr>
-                <td><Link href="/compare">Compare</Link></td>
-                <td>Line up license, ROS support, and upstream activity for up to four stacks.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="mt-10 pb-6">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="text-lg">Learning tracks</h2>
-          <Link href="/learn" className="text-sm text-primary hover:underline">All tracks</Link>
+          <h2 className="text-lg">Learning paths</h2>
+          <Link href="/learn" className="text-sm text-primary hover:underline">All paths</Link>
         </div>
         <div className="mt-3 overflow-x-auto border border-border">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Track</th>
+                <th>Path</th>
                 <th>Level</th>
                 <th>Hours</th>
               </tr>
             </thead>
             <tbody>
-              {learningPaths.map((path, index) => (
+              {learningPaths.map((path) => (
                 <tr key={path.slug}>
-                  <td>
-                    <Link href={`/learn/${path.slug}`}>{path.title}</Link>
-                    <div className="text-xs text-muted-foreground">Track {index + 1}</div>
-                  </td>
+                  <td><Link href={`/learn/${path.slug}`}>{path.title}</Link></td>
                   <td>{path.difficulty_level}</td>
-                  <td className="tabular-nums">{path.estimated_hours}</td>
+                  <td className="font-mono tabular-nums">{path.estimated_hours}</td>
                 </tr>
               ))}
             </tbody>

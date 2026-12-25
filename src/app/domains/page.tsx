@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
 import { ResourceTable } from "@/components/resource-table";
 import { coreStackSlugs, domains, resourcesBySlugs } from "@/lib/catalog";
+import { DOMAIN_DEPTH, DOMAIN_MIDDLEWARE } from "@/lib/trust";
 
 export const metadata = { title: "Domains" };
 
@@ -15,12 +16,12 @@ export default function DomainsPage() {
         <table className="data-table min-w-[760px]">
           <thead>
             <tr>
-              <th>Domain</th>
-              <th>Vehicles</th>
-              <th>Frame</th>
-              <th>Stacks</th>
-              <th>Failures</th>
-              <th>Deployments</th>
+                <th>Domain</th>
+                <th>Depth</th>
+                <th>Middleware</th>
+                <th>Stacks</th>
+                <th>Failures</th>
+                <th>Deployments</th>
             </tr>
           </thead>
           <tbody>
@@ -30,8 +31,8 @@ export default function DomainsPage() {
                   <Link href={`/domains/${domain.slug}`}>{domain.name}</Link>
                   <div className="mt-0.5 max-w-md text-xs text-muted-foreground">{domain.tagline}</div>
                 </td>
-                <td>{domain.code}</td>
-                <td>{domain.frameConvention}</td>
+                <td>{DOMAIN_DEPTH[domain.slug]}</td>
+                <td>{DOMAIN_MIDDLEWARE[domain.slug]}</td>
                 <td className="tabular-nums">{domain.nativeResourceSlugs.length}</td>
                 <td className="tabular-nums">{domain.failureModes.length}</td>
                 <td className="tabular-nums">{domain.deployments.length}</td>
