@@ -6,8 +6,8 @@ export const metadata = { title: "Learn" };
 export default function LearnPage() {
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">Learning paths</p>
-      <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl">Eight tracks, with a capstone on each one.</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Learning paths</p>
+      <h1 className="mt-2 max-w-3xl text-4xl sm:text-6xl">Eight tracks. Each one ends in something you can run.</h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">Milestones stay in this browser. Guides sit beside the verified packages they depend on.</p>
       <div className="mt-8 grid gap-4">
         {learningPaths.map((path, index) => (

@@ -4,6 +4,8 @@ import { MilestoneList } from "@/components/milestone-list";
 import { ResourceCard } from "@/components/resource-card";
 import { guides, learningPaths, resourcesBySlugs } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return learningPaths.map((path) => ({ slug: path.slug }));
 }

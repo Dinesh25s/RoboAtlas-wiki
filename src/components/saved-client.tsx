@@ -10,8 +10,8 @@ export function SavedClient() {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">This browser</p>
-      <h1 className="mt-2 text-4xl">Saved stacks</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">This browser</p>
+      <h1 className="mt-2 text-4xl sm:text-6xl">Saved stacks</h1>
       {saved.length === 0 ? (
         <div className="panel mt-6 p-8 text-muted-foreground">No stacks saved yet. Open a resource and choose Save stack.</div>
       ) : (

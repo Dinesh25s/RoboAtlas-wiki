@@ -13,6 +13,8 @@ import {
   resources,
 } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return resources.map((resource) => ({ slug: resource.slug }));
 }
@@ -33,8 +35,8 @@ export default async function ResourcePage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-brass">
-        {TYPE_LABELS[resource.resource_type]} · {DOMAIN_LABELS[resource.primary_domain]}
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">
+        Stack file · {TYPE_LABELS[resource.resource_type]} · {DOMAIN_LABELS[resource.primary_domain]}
       </p>
       <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>

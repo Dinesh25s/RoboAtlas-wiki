@@ -6,7 +6,8 @@ export const metadata = { title: "Case studies" };
 export default function CaseStudiesPage() {
   return (
     <div className="shell py-10">
-      <h1 className="text-4xl sm:text-5xl">Field case studies</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Incident files</p>
+      <h1 className="mt-2 text-4xl sm:text-6xl">The failure, written down before the next flight.</h1>
       <div className="mt-8 grid gap-4">
         {caseStudies.map((item) => (
           <Link key={item.slug} href={`/case-studies/${item.slug}`} className="panel p-6">

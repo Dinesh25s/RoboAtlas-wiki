@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { ResourceCard } from "@/components/resource-card";
 import { collections, resourcesBySlugs } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return collections.map((item) => ({ slug: item.slug }));
 }

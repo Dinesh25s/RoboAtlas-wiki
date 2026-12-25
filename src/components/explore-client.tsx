@@ -76,10 +76,10 @@ export function ExploreClient() {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">Catalog</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Explore verified stacks</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Catalog · {resources.length} stacks</p>
+      <h1 className="mt-2 text-4xl sm:text-6xl">Find the stack that can survive the job.</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Filter by type, domain, license class, and upstream activity. License class now separates open code from restricted runtimes and datasets.
+        Filter by type, domain, license class, and upstream activity. License class separates open code from restricted runtimes and datasets.
       </p>
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <label className="text-sm xl:col-span-1">

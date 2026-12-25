@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ResourceCard } from "@/components/resource-card";
 import { DOMAIN_IMAGES, domains, getDomain, resourcesBySlugs } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return domains.map((domain) => ({ slug: domain.slug }));
 }
@@ -23,13 +25,29 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div>
-      <section className="relative min-h-[340px] border-b border-border">
-        <Image src={DOMAIN_IMAGES[domain.slug]} alt="" fill className="object-cover" priority sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
-        <div className="shell relative flex min-h-[340px] flex-col justify-end py-10">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">{domain.code}</p>
-          <h1 className="mt-2 text-4xl sm:text-6xl">{domain.name}</h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">{domain.deck}</p>
+      <section className="border-b border-border">
+        <div className="relative h-56 overflow-hidden bg-[#061018] sm:h-[28rem]">
+          <Image
+            src={DOMAIN_IMAGES[domain.slug]}
+            alt=""
+            fill
+            className="scale-110 object-cover object-center opacity-45 blur-2xl"
+            sizes="100vw"
+          />
+          <Image
+            src={DOMAIN_IMAGES[domain.slug]}
+            alt=""
+            fill
+            className="object-contain object-center"
+            priority
+            sizes="100vw"
+          />
+        </div>
+        <div className="shell py-8">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Domain briefing · {domain.code}</p>
+          <h1 className="mt-2 text-5xl sm:text-7xl">{domain.name}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{domain.deck}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-6 text-foreground/90">{domain.failureModes[0]?.symptom}</p>
         </div>
       </section>
       <div className="shell space-y-10 py-10">

@@ -11,7 +11,7 @@ import {
 
 export function ResourceCard({ resource }: { resource: Resource }) {
   return (
-    <Link href={`/resources/${resource.slug}`} className="panel flex h-full flex-col gap-3 p-5 transition-colors hover:border-brass/50">
+    <Link href={`/resources/${resource.slug}`} className="panel flex h-full flex-col gap-3 p-5 transition-colors hover:border-brass/70">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{USE_LABELS[resource.use_class || "unverified"]}</Badge>
         <Badge variant="outline">{TYPE_LABELS[resource.resource_type] || resource.resource_type}</Badge>

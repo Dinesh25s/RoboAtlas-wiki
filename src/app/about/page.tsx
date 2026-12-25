@@ -6,8 +6,8 @@ export default function AboutPage() {
   const counts = licenseCounts();
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">Verification</p>
-      <h1 className="mt-2 max-w-3xl text-4xl sm:text-5xl">Confidence before integration.</h1>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Verification</p>
+      <h1 className="mt-2 max-w-3xl text-4xl sm:text-6xl">Confidence before integration.</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
         SARISA Robotics is curated by Sarisa Sai Dinesh. This edition keeps the source catalog and corrects places where a badge, install note, or activity label disagreed with the recorded facts.
       </p>

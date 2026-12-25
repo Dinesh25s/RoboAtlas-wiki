@@ -33,7 +33,7 @@ export const catalogFixes = fixesJson;
 export const DOMAIN_IMAGES: Record<string, string> = {
   ground: "/images/robotics/logistics.jpg",
   air: "/images/robotics/drone.jpg",
-  water: "/images/robotics/sim-arena.jpg",
+  water: "/images/robotics/water.jpg",
   space: "/images/robotics/rover.jpg",
   humanoids: "/images/robotics/humanoid.jpg",
   "core-stack": "/images/robotics/hub.jpg",

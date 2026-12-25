@@ -4,7 +4,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-border">
       <div className="shell flex flex-col gap-4 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-        <p>SARISA Robotics · Curated by Sarisa Sai Dinesh · Catalog checked 25 Dec 2026</p>
+        <p>SARISA Robotics · Field console · Curated by Sarisa Sai Dinesh · Checked 25 Dec 2026</p>
         <div className="flex flex-wrap gap-4">
           <Link href="/about" className="hover:text-foreground">Verification</Link>
           <Link href="/architectures" className="hover:text-foreground">Architectures</Link>

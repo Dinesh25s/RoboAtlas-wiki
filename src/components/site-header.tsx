@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Menu, Search } from "lucide-react";
+import { Bookmark, Menu, Search, Volume2, VolumeX } from "lucide-react";
+import { useExperience } from "@/components/experience";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ const NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const experience = useExperience();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
@@ -39,13 +41,13 @@ export function SiteHeader() {
   const hits = useMemo(() => searchResources(query).slice(0, 8), [query]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="shell flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-md bg-primary text-[11px] font-semibold tracking-wide text-primary-foreground">
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => experience.cue("page")}>
+          <span className="grid size-8 place-items-center border border-brass font-mono text-[10px] tracking-wide text-brass">
             SR
           </span>
-          <span className="text-sm font-semibold tracking-tight">SARISA Robotics</span>
+          <span className="text-sm font-semibold tracking-tight">SARISA Console</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {NAV.map((item) => {
@@ -54,9 +56,10 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => experience.cue("tick")}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-                  active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`px-3 py-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                  active ? "bg-muted text-signal" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -65,6 +68,18 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={experience.soundOn ? "Mute console sound" : "Power console sound"}
+            aria-pressed={experience.soundOn}
+            onClick={() => {
+              if (experience.soundOn) experience.powerOff();
+              else void experience.powerOn();
+            }}
+          >
+            {experience.soundOn ? <Volume2 /> : <VolumeX />}
+          </Button>
           <Button variant="ghost" size="icon" aria-label="Search the catalog" onClick={() => setOpen(true)}>
             <Search />
           </Button>
@@ -77,7 +92,7 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">
               <SheetHeader>
-                <SheetTitle>SARISA Robotics</SheetTitle>
+                <SheetTitle>SARISA Console</SheetTitle>
               </SheetHeader>
               <nav className="mt-6 flex flex-col gap-1 px-4">
                 {NAV.map((item) => (
@@ -86,12 +101,12 @@ export function SiteHeader() {
                     href={item.href}
                     onClick={() => setMenu(false)}
                     aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
-                    className={`rounded-xl px-3 py-3 text-lg ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-muted text-brass" : "text-foreground"}`}
+                    className={`px-3 py-3 text-lg ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "bg-muted text-brass" : "text-foreground"}`}
                   >
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/saved" onClick={() => setMenu(false)} className="rounded-xl px-3 py-3 text-lg">
+                <Link href="/saved" onClick={() => setMenu(false)} className="px-3 py-3 text-lg">
                   Saved stacks
                 </Link>
               </nav>
@@ -119,7 +134,7 @@ export function SiteHeader() {
                   key={resource.slug}
                   href={`/resources/${resource.slug}`}
                   onClick={() => setOpen(false)}
-                  className="block rounded-xl px-2 py-3 hover:bg-muted"
+                  className="block px-2 py-3 hover:bg-muted"
                 >
                   <div className="text-sm font-medium">{resource.title}</div>
                   <div className="text-xs text-muted-foreground">{resource.short_description}</div>

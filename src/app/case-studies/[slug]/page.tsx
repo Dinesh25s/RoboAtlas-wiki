@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseStudies, resourcesBySlugs } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return caseStudies.map((item) => ({ slug: item.slug }));
 }

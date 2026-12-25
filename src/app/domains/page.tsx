@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PageIntro } from "@/components/page-intro";
 import { DOMAIN_IMAGES, coreStackSlugs, domains, resourcesBySlugs } from "@/lib/catalog";
 
 export const metadata = { title: "Physical domains" };
@@ -7,16 +8,14 @@ export const metadata = { title: "Physical domains" };
 export default function DomainsPage() {
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">Five physical domains</p>
-      <h1 className="mt-3 max-w-3xl text-4xl sm:text-5xl">One engineering structure for every place a robot has to work.</h1>
-      <p className="mt-4 max-w-2xl text-muted-foreground">
+      <PageIntro kicker="Chapter · Five physical domains" title="One briefing for every place a robot has to work.">
         Each hub covers physics, failure modes, books, verified stacks, courses, and deployments. Shared libraries stay on the core stack so the same facts are not rewritten five times.
-      </p>
+      </PageIntro>
       <div className="mt-8 grid gap-5">
-        {domains.map((domain) => (
+        {domains.map((domain, index) => (
           <Link key={domain.slug} href={`/domains/${domain.slug}`} className="panel grid overflow-hidden md:grid-cols-[280px_1fr]">
             <div className="relative min-h-48">
-              <Image src={DOMAIN_IMAGES[domain.slug]} alt="" fill className="object-cover" sizes="280px" />
+              <Image src={DOMAIN_IMAGES[domain.slug]} alt="" fill className="object-cover" sizes="280px" priority={index === 0} />
             </div>
             <div className="p-6">
               <p className="font-mono text-xs uppercase tracking-wide text-brass">{domain.code}</p>

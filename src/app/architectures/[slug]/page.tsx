@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { architectures, resourcesBySlugs } from "@/lib/catalog";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return architectures.map((item) => ({ slug: item.slug }));
 }

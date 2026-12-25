@@ -1,6 +1,8 @@
 # SARISA Robotics
 
-Open robotics engineering encyclopedia for Ground, Air, Water, Space, and Humanoid systems. The catalog covers 98 verified stacks, domain failure modes, learning paths, reference architectures, and nine browser-local workbench tools.
+Field console for open robotics across Ground, Air, Water, Space, and Humanoid systems. The home page tells that story in five chapters, with a live domain scan and optional console sound. The catalog covers 98 verified stacks, domain failure modes, learning paths, reference architectures, and nine browser-local workbench tools.
+
+Sound stays off until you choose Power the console. It can be muted from the header, and reduced-motion settings stop the scan animation.
 
 Curated by Sarisa Sai Dinesh.
 

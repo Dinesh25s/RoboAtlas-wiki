@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
+import { Chakra_Petch, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { ExperienceProvider } from "@/components/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const manrope = Manrope({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-sans",
 });
 
-const fraunces = Fraunces({
+const chakra = Chakra_Petch({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["500", "600", "700"],
+  variable: "--font-chakra",
 });
 
 const plex = IBM_Plex_Mono({
@@ -22,21 +25,23 @@ const plex = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SARISA Robotics — Open Robotics Engineering Encyclopedia",
+    default: "SARISA Robotics — Field console for open robotics",
     template: "%s — SARISA Robotics",
   },
   description:
-    "A verified encyclopedia of Ground, Air, Water, Space, and Humanoid robotics stacks, with licenses, failure modes, learning paths, and local engineering tools.",
+    "A story-driven briefing for Ground, Air, Water, Space, and Humanoid robotics: failure modes, verified stacks, learning paths, and local engineering tools.",
   icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`dark ${manrope.variable} ${fraunces.variable} ${plex.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`dark ${plexSans.variable} ${chakra.variable} ${plex.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <ExperienceProvider>
+          <SiteHeader />
+          <main className="relative flex-1">{children}</main>
+          <SiteFooter />
+        </ExperienceProvider>
       </body>
     </html>
   );

@@ -44,9 +44,9 @@ export function WorkbenchClient() {
 
   return (
     <div className="shell py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-brass">Nine local instruments</p>
-      <h1 className="mt-2 text-4xl sm:text-5xl">Workbench</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">Calculations stay in the browser. Nothing is uploaded.</p>
+      <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Bench · nine local instruments</p>
+      <h1 className="mt-2 text-4xl sm:text-6xl">Measure it before the robot moves.</h1>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Nothing is uploaded.</p>
       <div className="mt-6 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button
