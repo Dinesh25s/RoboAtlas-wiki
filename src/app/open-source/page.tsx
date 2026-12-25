@@ -42,7 +42,11 @@ export default function OpenSourcePage() {
         <h2 className="text-lg">Repositories</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-muted-foreground">
           <li>
-            RoboAtlas is its own repository, maintained by Sarisa Sai Dinesh. It holds the robotics list of stacks, books, courses, and papers.
+            RoboAtlas is its own repository. Contributors are{" "}
+            <a href="https://github.com/Dinesh25s" className="text-primary hover:underline" rel="noreferrer">Sai Dinesh Sarisa</a>
+            {" and "}
+            <a href="https://github.com/sarisarobotics" className="text-primary hover:underline" rel="noreferrer">SARISA Robotics</a>
+            . It holds the robotics list of stacks, books, courses, and papers.
             {GITHUB_CATALOG_URL ? (
               <>
                 {" "}

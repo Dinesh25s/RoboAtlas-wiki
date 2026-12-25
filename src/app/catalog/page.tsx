@@ -22,7 +22,12 @@ export default function CatalogPage() {
         <article className="float-card p-5">
           <h2 className="text-base">RoboAtlas repository</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            RoboAtlas is its own maintained list, kept by Sarisa Sai Dinesh. SARISA Robotics is a separate repository. Records are stored as data, the README is generated, and a weekly check probes the public URLs.
+            RoboAtlas is its own maintained list. Contributors are Sai Dinesh Sarisa and SARISA Robotics. SARISA Robotics is a separate repository. Records are stored as data, the README is generated, and a weekly check probes the public URLs.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            <a href="https://github.com/Dinesh25s" className="text-primary hover:underline" rel="noreferrer">Sai Dinesh Sarisa</a>
+            {" · "}
+            <a href="https://github.com/sarisarobotics" className="text-primary hover:underline" rel="noreferrer">SARISA Robotics</a>
           </p>
           {GITHUB_CATALOG_URL ? (
             <p className="mt-3 text-sm">
