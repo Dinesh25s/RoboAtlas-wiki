@@ -159,6 +159,14 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
         </section>
 
         <section>
+          <h2 className="text-3xl">3D bay for this robot</h2>
+          <Link href={`/labs/${domain.slug}`} className="panel mt-4 block p-4">
+            <div className="font-medium">Open the {domain.shortLabel.toLowerCase()} 3D bay</div>
+            <p className="mt-1 text-sm text-muted-foreground">Orbit the model and change the numbers that decide whether this robot can move.</p>
+          </Link>
+        </section>
+
+        <section>
           <h2 className="text-3xl">Workbench for this domain</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             {domain.workbenchLinks.map((link) => (

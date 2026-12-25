@@ -47,6 +47,7 @@ export function WorkbenchClient() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Bench · nine local instruments</p>
       <h1 className="mt-2 text-4xl sm:text-6xl">Measure it before the robot moves.</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">Pose, inertia, bandwidth, drive limits, and hover time stay in this browser. Nothing is uploaded.</p>
+      <a href="/labs/ground" className="mt-4 inline-block text-sm text-brass">Open the 3D bays for ground, air, water, space, and humanoids</a>
       <div className="mt-6 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button

@@ -132,9 +132,9 @@ export function HomeStory({
         </div>
         <div className="panel relative hidden min-h-[340px] overflow-hidden lg:block lg:min-h-[520px]">
           <FieldCanvas domain={domain.slug} reducedMotion={experience.reducedMotion} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/80 to-transparent p-5">
             <p className="font-mono text-xs uppercase tracking-wide text-brass">{domain.code}</p>
-            <p className="mt-1 text-sm text-white/90">{domain.frame}</p>
+            <p className="mt-1 text-sm text-foreground">{domain.frame}</p>
           </div>
         </div>
       </section>
@@ -236,6 +236,7 @@ export function HomeStory({
           <div className="mt-6 flex flex-wrap gap-3">
             <Button nativeButton={false} render={<Link href="/learn" />}>Open the tracks</Button>
             <Button variant="outline" nativeButton={false} render={<Link href="/workbench" />}>Open the bench</Button>
+            <Button variant="outline" nativeButton={false} render={<Link href="/labs/ground" />}>Open the 3D bays</Button>
           </div>
         </div>
         <div className="grid gap-3">

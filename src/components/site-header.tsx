@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, Menu, Search, Volume2, VolumeX } from "lucide-react";
 import { useExperience } from "@/components/experience";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ const NAV = [
   { href: "/domains", label: "Domains" },
   { href: "/explore", label: "Explore" },
   { href: "/learn", label: "Learn" },
+  { href: "/labs/ground", label: "3D bays" },
   { href: "/workbench", label: "Workbench" },
   { href: "/compare", label: "Compare" },
   { href: "/about", label: "About" },
@@ -47,11 +49,11 @@ export function SiteHeader() {
           <span className="grid size-8 place-items-center border border-brass font-mono text-[10px] tracking-wide text-brass">
             SR
           </span>
-          <span className="text-sm font-semibold tracking-tight">SARISA Console</span>
+          <span className="hidden text-sm font-semibold tracking-tight sm:inline">SARISA Console</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/explore" && pathname.startsWith("/resources"));
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/explore" && pathname.startsWith("/resources")) || (item.href === "/labs/ground" && pathname.startsWith("/labs"));
             return (
               <Link
                 key={item.href}
@@ -68,6 +70,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex items-center gap-1.5">
+          <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"

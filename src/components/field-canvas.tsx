@@ -10,6 +10,14 @@ const COLORS: Record<string, string> = {
   humanoids: "#ff8d6b",
 };
 
+const LIGHT_COLORS: Record<string, string> = {
+  ground: "#8a5a22",
+  air: "#0f6e62",
+  water: "#1d5f8f",
+  space: "#5b3f86",
+  humanoids: "#9f3d32",
+};
+
 function drawMachine(ctx: CanvasRenderingContext2D, domain: string, cx: number, cy: number, t: number, color: string) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -111,15 +119,16 @@ export function FieldCanvas({ domain, reducedMotion }: { domain: string; reduced
         canvas.width = width;
         canvas.height = height;
       }
-      const color = COLORS[domain] || COLORS.ground;
+      const dark = document.documentElement.classList.contains("dark");
+      const color = (dark ? COLORS : LIGHT_COLORS)[domain] || (dark ? COLORS.ground : LIGHT_COLORS.ground);
       const t = reducedMotion ? 0.8 : frame / 60;
       context.clearRect(0, 0, width, height);
-      context.fillStyle = "rgba(4, 8, 10, 0.35)";
+      context.fillStyle = dark ? "rgba(4, 8, 10, 0.35)" : "rgba(243, 239, 228, 0.55)";
       context.fillRect(0, 0, width, height);
 
       const cx = width * 0.5;
       const cy = height * 0.52;
-      context.strokeStyle = "rgba(126, 224, 214, 0.18)";
+      context.strokeStyle = dark ? "rgba(126, 224, 214, 0.28)" : "rgba(15, 110, 98, 0.38)";
       for (let r = 40; r < Math.min(width, height) * 0.46; r += 36) {
         context.beginPath();
         context.arc(cx, cy, r, 0, Math.PI * 2);
@@ -135,8 +144,8 @@ export function FieldCanvas({ domain, reducedMotion }: { domain: string; reduced
       if (!reducedMotion) {
         const angle = t * 0.8;
         const gradient = context.createRadialGradient(cx, cy, 10, cx, cy, Math.min(width, height) * 0.42);
-        gradient.addColorStop(0, "rgba(126, 224, 214, 0.16)");
-        gradient.addColorStop(1, "rgba(126, 224, 214, 0)");
+        gradient.addColorStop(0, dark ? "rgba(126, 224, 214, 0.16)" : "rgba(15, 110, 98, 0.18)");
+        gradient.addColorStop(1, dark ? "rgba(126, 224, 214, 0)" : "rgba(15, 110, 98, 0)");
         context.fillStyle = gradient;
         context.beginPath();
         context.moveTo(cx, cy);
@@ -146,7 +155,7 @@ export function FieldCanvas({ domain, reducedMotion }: { domain: string; reduced
       }
 
       drawMachine(context, domain, cx, cy, t, color);
-      context.fillStyle = "rgba(232, 239, 232, 0.7)";
+      context.fillStyle = dark ? "rgba(232, 239, 232, 0.7)" : "rgba(23, 20, 16, 0.72)";
       context.font = "11px ui-monospace, monospace";
       context.fillText(`LOCK ${domain.toUpperCase()}`, 16, 22);
       context.fillText(reducedMotion ? "SCAN HOLD" : "SCAN LIVE", width - 92, 22);

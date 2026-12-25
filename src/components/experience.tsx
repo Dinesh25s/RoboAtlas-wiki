@@ -54,7 +54,8 @@ function ConsoleBackdrop({ reducedMotion }: { reducedMotion: boolean }) {
         canvas.height = height;
       }
       context.clearRect(0, 0, width, height);
-      context.strokeStyle = "rgba(126, 224, 214, 0.05)";
+      const dark = document.documentElement.classList.contains("dark");
+      context.strokeStyle = dark ? "rgba(126, 224, 214, 0.05)" : "rgba(15, 110, 98, 0.08)";
       context.lineWidth = 1;
       const step = 48;
       for (let x = 0; x < width; x += step) {
@@ -70,7 +71,7 @@ function ConsoleBackdrop({ reducedMotion }: { reducedMotion: boolean }) {
         context.stroke();
       }
       const t = reducedMotion ? 0 : frame / 60;
-      context.fillStyle = "rgba(240, 180, 90, 0.35)";
+      context.fillStyle = dark ? "rgba(240, 180, 90, 0.35)" : "rgba(138, 90, 34, 0.28)";
       for (const particle of particles) {
         const x = ((particle.x + t * 12 * particle.s) % (width + 20)) - 10;
         const y = ((particle.y + Math.sin(t + particle.x) * 8) % (height + 20)) - 10;

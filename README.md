@@ -27,6 +27,8 @@ npm start
 - Learning paths and engineering guides
 - Side-by-side stack comparison
 - Workbench calculators for pose, URDF inertia, bandwidth, differential drive, UAV thrust, Nav2 costmaps, TF trees, card YAML, and stack lookup
+- A 3D bay for each robot type: ground cart, quadrotor, ROV, space rover, and humanoid, with live readouts
+- Light and dark mode, switchable from the header
 
 Saved stacks and learning milestones stay in the browser.
 
