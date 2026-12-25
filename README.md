@@ -9,7 +9,7 @@ The catalog keeps 98 stacks. Every stack is marked L1 · Doc-Checked. Human veri
 - Code, UI, schemas, and scripts: MIT (`LICENSE`)
 - Curated wiki articles and the structured dataset: CC BY-SA 4.0 (`LICENSE-CONTENT`)
 
-The separate catalog source lives in `catalog/`. It is the maintained RoboAtlas list: data files, a generated README, and weekly URL checks.
+The separate catalog source lives in `catalog/`. It is the maintained RoboAtlas list: data files, a generated README, and weekly URL checks. Sarisa Sai Dinesh maintains RoboAtlas. SARISA Robotics is a separate repository at https://github.com/sarisarobotics/sarisarobotics.
 
 ## Run locally
 

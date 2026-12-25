@@ -20,21 +20,26 @@ export default function CatalogPage() {
 
       <section className="mt-6 grid gap-3 md:grid-cols-2">
         <article className="float-card p-5">
-          <h2 className="text-base">Separate catalog repository</h2>
+          <h2 className="text-base">RoboAtlas repository</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            The catalog lives in its own RoboAtlas repository, in the same spirit as public robotics resource lists. Records are stored as data, the README is generated, and a weekly check probes the public URLs.
+            RoboAtlas is its own maintained list, kept by Sarisa Sai Dinesh. SARISA Robotics is a separate repository. Records are stored as data, the README is generated, and a weekly check probes the public URLs.
           </p>
           {GITHUB_CATALOG_URL ? (
             <p className="mt-3 text-sm">
               <a href={GITHUB_CATALOG_URL} className="text-primary hover:underline" rel="noreferrer">
-                Open the RoboAtlas catalog on GitHub
+                Open RoboAtlas on GitHub
               </a>
             </p>
           ) : (
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              The GitHub link appears here as soon as the public RoboAtlas catalog repository is published.
+              The RoboAtlas GitHub link appears here once that repository is published.
             </p>
           )}
+          <p className="mt-3 text-sm">
+            <a href="https://github.com/sarisarobotics/sarisarobotics" className="text-primary hover:underline" rel="noreferrer">
+              Open the separate SARISA Robotics repository
+            </a>
+          </p>
         </article>
         <article className="float-card p-5">
           <h2 className="text-base">Licenses</h2>

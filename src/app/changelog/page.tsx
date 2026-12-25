@@ -13,8 +13,8 @@ const ENTRIES = [
     title: "Maintained catalog",
     items: [
       "Added /catalog, the maintained RoboAtlas list of stacks, books, courses, library records, and papers.",
-      "Prepared a separate RoboAtlas catalog repository with generated README, weekly URL checks, MIT scripts, and a CC BY-SA 4.0 catalog license.",
-      "GitHub links appear in the header, footer, and open-source notes once the public repositories are published.",
+      "RoboAtlas is kept as its own maintained list, separate from the SARISA Robotics repository.",
+      "The RoboAtlas GitHub link appears in the header, footer, and open-source notes once that repository is published.",
     ],
   },
   {

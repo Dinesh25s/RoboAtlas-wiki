@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
-import { GITHUB_CATALOG_URL, GITHUB_SITE_URL } from "@/lib/site";
+import { GITHUB_CATALOG_URL } from "@/lib/site";
 
 export const metadata = { title: "Open source" };
 
@@ -42,30 +42,26 @@ export default function OpenSourcePage() {
         <h2 className="text-lg">Repositories</h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-muted-foreground">
           <li>
-            Site source: the RoboAtlas wiki, workbench, and pages.
-            {GITHUB_SITE_URL ? (
-              <>
-                {" "}
-                <a href={GITHUB_SITE_URL} className="text-primary hover:underline" rel="noreferrer">Open the site repository</a>
-              </>
-            ) : (
-              " The GitHub link is attached here once that repository is published."
-            )}
-          </li>
-          <li>
-            Catalog: a separate RoboAtlas repository that maintains the stacks, books, courses, and papers.
+            RoboAtlas is its own repository, maintained by Sarisa Sai Dinesh. It holds the robotics list of stacks, books, courses, and papers.
             {GITHUB_CATALOG_URL ? (
               <>
                 {" "}
-                <a href={GITHUB_CATALOG_URL} className="text-primary hover:underline" rel="noreferrer">Open the catalog repository</a>
+                <a href={GITHUB_CATALOG_URL} className="text-primary hover:underline" rel="noreferrer">Open RoboAtlas on GitHub</a>
               </>
             ) : (
               <>
                 {" "}
-                <Link href="/catalog" className="text-primary hover:underline">Read the catalog on this wiki</Link>
-                . The GitHub link is attached here once that repository is published.
+                <Link href="/catalog" className="text-primary hover:underline">Read the RoboAtlas list on this wiki</Link>
+                . The GitHub link is attached here once the RoboAtlas repository is published.
               </>
             )}
+          </li>
+          <li>
+            SARISA Robotics is a separate repository.
+            {" "}
+            <a href="https://github.com/sarisarobotics/sarisarobotics" className="text-primary hover:underline" rel="noreferrer">
+              sarisarobotics/sarisarobotics
+            </a>
           </li>
         </ul>
       </section>
