@@ -14,6 +14,7 @@ export function GET() {
     "- /wiki",
     "- /wiki/papers",
     "- /wiki/projects",
+    "- /catalog",
     "- /open-source",
     "",
     "## Domains",

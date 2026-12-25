@@ -27,6 +27,7 @@ const TOOLS: SearchHit[] = [
   { href: "/wiki", title: "Robotics wiki", detail: "Domains, stacks, papers, and GitHub records", kind: "Page" },
   { href: "/wiki/papers", title: "Research papers", detail: "Recent arXiv cs.RO titles", kind: "Page" },
   { href: "/wiki/projects", title: "Open-source projects", detail: "Catalog GitHub records", kind: "Page" },
+  { href: "/catalog", title: "RoboAtlas catalog", detail: "Maintained stacks, books, courses, and papers", kind: "Page" },
   { href: "/open-source", title: "Open source", detail: "MIT code and CC BY-SA catalog", kind: "Page" },
   { href: "/support", title: "Support the wiki", detail: "Buy Me a Coffee and keep the catalog free", kind: "Page" },
   { href: "/changelog", title: "Changelog", detail: "Verified stacks, EOL matrix, and workbench tools", kind: "Page" },

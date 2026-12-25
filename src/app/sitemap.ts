@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/wiki",
     "/wiki/papers",
     "/wiki/projects",
+    "/catalog",
     "/open-source",
     "/support",
     "/changelog",

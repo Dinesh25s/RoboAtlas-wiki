@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
+import { GITHUB_CATALOG_URL, GITHUB_SITE_URL } from "@/lib/site";
 
 export const metadata = { title: "Open source" };
 
@@ -35,6 +36,38 @@ export default function OpenSourcePage() {
         <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
           The ingest script does not copy paper abstracts, books, or repository source. A new record needs a public URL that can be checked.
         </p>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg">Repositories</h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-muted-foreground">
+          <li>
+            Site source: the RoboAtlas wiki, workbench, and pages.
+            {GITHUB_SITE_URL ? (
+              <>
+                {" "}
+                <a href={GITHUB_SITE_URL} className="text-primary hover:underline" rel="noreferrer">Open the site repository</a>
+              </>
+            ) : (
+              " The GitHub link is attached here once that repository is published."
+            )}
+          </li>
+          <li>
+            Catalog: a separate RoboAtlas repository that maintains the stacks, books, courses, and papers.
+            {GITHUB_CATALOG_URL ? (
+              <>
+                {" "}
+                <a href={GITHUB_CATALOG_URL} className="text-primary hover:underline" rel="noreferrer">Open the catalog repository</a>
+              </>
+            ) : (
+              <>
+                {" "}
+                <Link href="/catalog" className="text-primary hover:underline">Read the catalog on this wiki</Link>
+                . The GitHub link is attached here once that repository is published.
+              </>
+            )}
+          </li>
+        </ul>
       </section>
 
       <section className="mt-10">

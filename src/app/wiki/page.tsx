@@ -37,6 +37,11 @@ export default function WikiPage() {
           <h2 className="mt-1 text-base">{wikiRepositories.length} GitHub records</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Catalog repositories with recorded stars, license, and activity.</p>
         </Link>
+        <Link href="/catalog" className="float-card p-5 hover:-translate-y-0.5">
+          <p className="font-mono text-[11px] text-muted-foreground">Catalog</p>
+          <h2 className="mt-1 text-base">Maintained RoboAtlas list</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Stacks, books, courses, library records, and papers in one maintained index.</p>
+        </Link>
       </div>
 
       <section className="mt-12">

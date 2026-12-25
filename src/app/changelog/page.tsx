@@ -10,6 +10,15 @@ export const metadata = { title: "Changelog" };
 const ENTRIES = [
   {
     date: "2026-12-25",
+    title: "Maintained catalog",
+    items: [
+      "Added /catalog, the maintained RoboAtlas list of stacks, books, courses, library records, and papers.",
+      "Prepared a separate RoboAtlas catalog repository with generated README, weekly URL checks, MIT scripts, and a CC BY-SA 4.0 catalog license.",
+      "GitHub links appear in the header, footer, and open-source notes once the public repositories are published.",
+    ],
+  },
+  {
+    date: "2026-12-25",
     title: "RoboAtlas open wiki",
     items: [
       "Renamed the site to RoboAtlas, with the tagline all robotics in one place.",

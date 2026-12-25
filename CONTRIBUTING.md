@@ -15,7 +15,8 @@ Do not add invented star counts, street prices, hardware trials, or copied book 
 1. Edit the matching file under `src/data/`.
 2. Keep every catalog stack. Mark a dead or archived project instead of deleting its history.
 3. Run `npm run validate` and `npm run build`.
-4. Open a pull request that names the source URL for each changed fact.
+4. Refresh the separate catalog with `npm --prefix catalog run sync && npm --prefix catalog run check`.
+5. Open a pull request that names the source URL for each changed fact.
 
 ## Licenses
 

@@ -9,6 +9,8 @@ The catalog keeps 98 stacks. Every stack is marked L1 · Doc-Checked. Human veri
 - Code, UI, schemas, and scripts: MIT (`LICENSE`)
 - Curated wiki articles and the structured dataset: CC BY-SA 4.0 (`LICENSE-CONTENT`)
 
+The separate catalog source lives in `catalog/`. It is the maintained RoboAtlas list: data files, a generated README, and weekly URL checks.
+
 ## Run locally
 
 ```bash
@@ -41,6 +43,7 @@ npm start
 - `/workbench` — compatibility matrix, URDF check, QoS generator, drive sizing, and the earlier calculators
 - `/compare` — side-by-side recorded fields
 - `/learn` — eight paths with local progress
+- `/catalog` — maintained stacks, books, courses, library records, and papers
 - `/open-source` — licenses and contribution notes
 - `/support` — keep the wiki free
 - `/llms.txt`, `/llms-full.txt`, and `/hub-index.json` — machine-readable index generated from the catalog

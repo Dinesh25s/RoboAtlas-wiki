@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { searchHub } from "@/lib/search-index";
-import { SITE_NAME, SITE_WORDMARK } from "@/lib/site";
+import { GITHUB_CATALOG_URL, GITHUB_SITE_URL, SITE_NAME, SITE_WORDMARK } from "@/lib/site";
 
 const NAV = [
   { href: "/wiki", label: "Wiki" },
@@ -91,6 +91,19 @@ export function SiteHeader() {
           <Link href="/support" aria-label="Support the wiki" className={buttonVariants({ variant: "ghost", size: "icon" })}>
             <Coffee />
           </Link>
+          {GITHUB_CATALOG_URL || GITHUB_SITE_URL ? (
+            <a
+              href={GITHUB_CATALOG_URL || GITHUB_SITE_URL}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+          ) : (
+            <Link href="/catalog" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Catalog
+            </Link>
+          )}
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -132,9 +145,22 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
+                <Link href="/catalog" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Catalog
+                </Link>
                 <Link href="/open-source" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Open source
                 </Link>
+                {GITHUB_SITE_URL ? (
+                  <a href={GITHUB_SITE_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
+                    GitHub
+                  </a>
+                ) : null}
+                {GITHUB_CATALOG_URL ? (
+                  <a href={GITHUB_CATALOG_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
+                    Catalog repository
+                  </a>
+                ) : null}
                 <Link href="/support" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Support
                 </Link>
