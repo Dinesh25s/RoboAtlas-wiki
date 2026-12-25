@@ -14,7 +14,7 @@ const ENTRIES = [
     items: [
       "Added /catalog, the maintained RoboAtlas list of stacks, books, courses, library records, and papers.",
       "RoboAtlas is kept as its own maintained list, separate from the SARISA Robotics repository.",
-      "The RoboAtlas GitHub link appears in the header, footer, and open-source notes once that repository is published.",
+      "The RoboAtlas list is published at https://github.com/Dinesh25s/RoboAtlas and linked from the wiki.",
     ],
   },
   {

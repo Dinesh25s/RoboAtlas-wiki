@@ -14,7 +14,7 @@ export function SiteFooter() {
             <a href={GITHUB_SITE_URL} className="hover:text-foreground" rel="noreferrer">GitHub</a>
           ) : null}
           {GITHUB_CATALOG_URL ? (
-            <a href={GITHUB_CATALOG_URL} className="hover:text-foreground" rel="noreferrer">Catalog repo</a>
+            <a href={GITHUB_CATALOG_URL} className="hover:text-foreground" rel="noreferrer">GitHub</a>
           ) : null}
           <Link href="/support" className="hover:text-foreground">Support</Link>
           <Link href="/start" className="hover:text-foreground">Start</Link>

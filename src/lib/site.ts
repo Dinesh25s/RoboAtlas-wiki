@@ -6,7 +6,7 @@ export const CATALOG_CHECKED = "2026-12-25";
 export const BMC_USERNAME = process.env.NEXT_PUBLIC_BMC_USERNAME || "";
 export const BMC_URL = BMC_USERNAME ? `https://buymeacoffee.com/${BMC_USERNAME}` : "";
 export const GITHUB_SITE_URL = process.env.NEXT_PUBLIC_GITHUB_SITE_URL || "";
-export const GITHUB_CATALOG_URL = process.env.NEXT_PUBLIC_GITHUB_CATALOG_URL || "";
+export const GITHUB_CATALOG_URL = process.env.NEXT_PUBLIC_GITHUB_CATALOG_URL || "https://github.com/Dinesh25s/RoboAtlas";
 
 export function absoluteUrl(path: string) {
   return `${SITE_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;

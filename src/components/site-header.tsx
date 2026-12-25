@@ -91,19 +91,20 @@ export function SiteHeader() {
           <Link href="/support" aria-label="Support the wiki" className={buttonVariants({ variant: "ghost", size: "icon" })}>
             <Coffee />
           </Link>
-          {GITHUB_CATALOG_URL || GITHUB_SITE_URL ? (
-            <a
-              href={GITHUB_CATALOG_URL || GITHUB_SITE_URL}
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-          ) : (
+          <span className="hidden md:contents">
             <Link href="/catalog" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Catalog
             </Link>
-          )}
+            {GITHUB_CATALOG_URL ? (
+              <a
+                href={GITHUB_CATALOG_URL}
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+                rel="noreferrer"
+              >
+                GitHub
+              </a>
+            ) : null}
+          </span>
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -158,7 +159,7 @@ export function SiteHeader() {
                 ) : null}
                 {GITHUB_CATALOG_URL ? (
                   <a href={GITHUB_CATALOG_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
-                    Catalog repository
+                    GitHub
                   </a>
                 ) : null}
                 <Link href="/support" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
