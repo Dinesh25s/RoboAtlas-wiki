@@ -1,12 +1,15 @@
 {
-  "name": "sarisa-robotics",
+  "name": "wepidirobotics",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 43127",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 43127",
-    "lint": "eslint"
+    "lint": "eslint",
+    "ingest": "node scripts/ingest-feeds.mjs",
+    "validate": "node scripts/validate-feeds.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

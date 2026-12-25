@@ -2,19 +2,33 @@
 
 import { useSyncExternalStore } from "react";
 
+export const STORE_EVENT = "wepidi-store";
+
 function subscribe(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
-  window.addEventListener("sarisa-store", onStoreChange);
+  window.addEventListener(STORE_EVENT, onStoreChange);
   return () => {
     window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener("sarisa-store", onStoreChange);
+    window.removeEventListener(STORE_EVENT, onStoreChange);
   };
+}
+
+function legacyKey(key: string) {
+  if (key.startsWith("wepidi")) return `sarisa${key.slice("wepidi".length)}`;
+  return null;
 }
 
 export function readJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    const current = localStorage.getItem(key);
+    if (current) return JSON.parse(current) as T;
+    const previous = legacyKey(key);
+    const raw = previous ? localStorage.getItem(previous) : null;
+    if (raw) {
+      localStorage.setItem(key, raw);
+      return JSON.parse(raw) as T;
+    }
+    return fallback;
   } catch {
     return fallback;
   }
@@ -22,7 +36,7 @@ export function readJson<T>(key: string, fallback: T): T {
 
 export function writeJson(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new Event("sarisa-store"));
+  window.dispatchEvent(new Event(STORE_EVENT));
 }
 
 export function useLocalJson<T>(key: string, fallback: T) {

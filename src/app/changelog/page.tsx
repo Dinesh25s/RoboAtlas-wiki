@@ -10,11 +10,21 @@ export const metadata = { title: "Changelog" };
 const ENTRIES = [
   {
     date: "2026-12-25",
+    title: "Wepidi Robotics open wiki",
+    items: [
+      "Renamed the site to Wepidi Robotics, with the tagline all robotics in one place.",
+      "Added /wiki, /wiki/papers, and /wiki/projects. Papers come from the public arXiv cs.RO feed. Project rows keep the catalog GitHub records.",
+      "Added MIT and CC BY-SA 4.0 licenses, contributing notes, /open-source, and /support.",
+      "The 98 catalog stacks, workbench tools, compare page, and learning paths stay in place.",
+    ],
+  },
+  {
+    date: "2026-12-25",
     title: "Start path and resource library",
     items: [
       "Added /start: foundations, math, compatibility, simulator, ROS 2, one course and demo, then a domain.",
       "Added /library with foundations, math, courses, official docs, simulators, starter projects, books, directories, and labeled paid training.",
-      "Library links were checked on 25 Dec 2026. Publisher pages that blocked an automated check stay marked. Paid courses are labeled and are not SARISA courses.",
+      "Library links were checked on 25 Dec 2026. Publisher pages that blocked an automated check stay marked. Paid courses are labeled and are not courses published by this wiki.",
     ],
   },
   {
@@ -38,7 +48,7 @@ export default function ChangelogPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "TechArticle",
-          headline: "SARISA Robotics changelog",
+          headline: "Wepidi Robotics changelog",
           dateModified: MATRIX_SYNC,
           url: absoluteUrl("/changelog"),
         }}

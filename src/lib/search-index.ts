@@ -1,5 +1,6 @@
 import { COMPAT_ROWS } from "@/lib/compat";
 import { domains, learningPaths, resources, searchResources } from "@/lib/catalog";
+import { wikiPapers, wikiRepositories } from "@/lib/feeds";
 import { libraryItems } from "@/lib/library";
 
 export type SearchHit = {
@@ -23,6 +24,10 @@ const TOOLS: SearchHit[] = [
   { href: "/compare", title: "Compare stacks", detail: "License, ROS, hardware notes, and activity", kind: "Tool" },
   { href: "/start", title: "Start path", detail: "Foundations, simulator, ROS 2, one demo, then a domain", kind: "Page" },
   { href: "/library", title: "Resource library", detail: "Courses, official docs, simulators, books, and starter projects", kind: "Page" },
+  { href: "/wiki", title: "Robotics wiki", detail: "Domains, stacks, papers, and GitHub records", kind: "Page" },
+  { href: "/wiki/papers", title: "Research papers", detail: "Recent arXiv cs.RO titles", kind: "Page" },
+  { href: "/wiki/projects", title: "Open-source projects", detail: "Catalog GitHub records", kind: "Page" },
+  { href: "/open-source", title: "Open source", detail: "MIT code and CC BY-SA catalog", kind: "Page" },
   { href: "/changelog", title: "Changelog", detail: "Verified stacks, EOL matrix, and workbench tools", kind: "Page" },
 ];
 
@@ -68,8 +73,26 @@ export function searchHub(query: string): SearchHit[] {
     detail: `${row.ubuntu} · ${row.gazebo} · EOL ${row.eol}`,
     kind: "Matrix",
   }));
+  const paperHits = wikiPapers
+    .filter((paper) => `${paper.title} ${paper.authors.join(" ")} ${paper.id}`.toLowerCase().includes(q))
+    .slice(0, 3)
+    .map((paper) => ({
+      href: "/wiki/papers",
+      title: paper.title,
+      detail: `${paper.published} · ${paper.authors.join(", ")}`,
+      kind: "Paper",
+    }));
+  const projectHits = wikiRepositories
+    .filter((repo) => `${repo.title} ${repo.summary} ${repo.url}`.toLowerCase().includes(q))
+    .slice(0, 3)
+    .map((repo) => ({
+      href: repo.href,
+      title: repo.title,
+      detail: repo.summary,
+      kind: "Project",
+    }));
 
-  return [...domainHits, ...toolHits, ...libraryHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
+  return [...domainHits, ...toolHits, ...libraryHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...stacks].slice(0, 12);
 }
 
 export const STACK_COUNT = resources.length;

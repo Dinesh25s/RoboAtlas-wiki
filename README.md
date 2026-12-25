@@ -1,8 +1,13 @@
-# SARISA Robotics
+# Wepidi Robotics
 
-A robotics decision hub for Ground, Air, Water, Space, and Humanoid systems. Use it to pick a checked stack, read the failure mode, size the hardware, and keep the files in the browser.
+All robotics in one place. Wepidi Robotics is an open wiki for Ground, Air, Water, Space, and Humanoid systems. Use it to read a checked stack, follow a domain article, scan recent `cs.RO` papers, size hardware, and keep files in the browser.
 
-The catalog keeps 98 stacks from the SARISA source catalog. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
+The catalog keeps 98 stacks. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
+
+## Licenses
+
+- Code, UI, schemas, and scripts: MIT (`LICENSE`)
+- Curated wiki articles and the structured dataset: CC BY-SA 4.0 (`LICENSE-CONTENT`)
 
 ## Run locally
 
@@ -14,13 +19,20 @@ npm run dev
 The development server listens on [http://127.0.0.1:43127](http://127.0.0.1:43127).
 
 ```bash
+npm run ingest
+npm run validate
 npm run build
 npm start
 ```
 
+`npm run ingest` pulls public arXiv `cs.RO` titles and rechecks catalog GitHub URLs. It stores metadata only.
+
 ## What to open
 
-- `/` — start path, domain atlas, lifecycle eras, and the local workbench
+- `/` — wiki entry, domain atlas, lifecycle eras, and the local workbench
+- `/wiki` — encyclopedia index
+- `/wiki/papers` — recent arXiv robotics papers
+- `/wiki/projects` — catalog GitHub records
 - `/start` — beginner sequence from software tools to one documented demo
 - `/library` — foundations, courses, official docs, simulators, books, and starter projects
 - `/domains/[slug]` — envelope, stacks, architecture, books, courses, and reported deployments
@@ -29,11 +41,12 @@ npm start
 - `/workbench` — compatibility matrix, URDF check, QoS generator, drive sizing, and the earlier calculators
 - `/compare` — side-by-side recorded fields
 - `/learn` — eight paths with local progress
-- `/changelog` — matrix and tool updates
-- `/llms.txt` and `/hub-index.json` — machine-readable index generated from the catalog
+- `/open-source` — licenses and contribution notes
+- `/support` — keep the wiki free
+- `/llms.txt`, `/llms-full.txt`, and `/hub-index.json` — machine-readable index generated from the catalog
 
 The interface uses a light desktop canvas with a faint dot grid, white floating cards, and a dark mode toggle. Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
 
 ## Data notes
 
-Stack facts were imported from the SARISA source catalog. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates.
+Stack facts were imported from the previous source catalog and rechecked on 25 Dec 2026. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates. Paper abstracts are not copied.

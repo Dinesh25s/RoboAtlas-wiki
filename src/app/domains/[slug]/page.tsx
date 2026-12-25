@@ -65,6 +65,7 @@ export default async function DomainPage({ params }: { params: Promise<{ slug: s
         <div className="mt-4 flex flex-wrap gap-4 text-sm">
           <Link href={`/labs/${domain.slug}`} className="text-primary hover:underline">Open the {domain.shortLabel.toLowerCase()} 3D bay</Link>
           <Link href={`/explore?group=${domain.slug}`} className="text-primary hover:underline">See {domain.nativeResourceSlugs.length} native stacks</Link>
+          <Link href="/wiki" className="text-primary hover:underline">Open the wiki index</Link>
         </div>
       </header>
 

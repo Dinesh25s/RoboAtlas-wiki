@@ -517,7 +517,7 @@
       "publication_status": "published",
       "last_verified_at": "2026-12-24T00:00:00Z",
       "updated_at": "2026-12-24T00:00:00Z",
-      "content_markdown": "## Eliminating Wheel Slip From Local Odometry\n\nPure wheel-encoder dead reckoning quickly diverges whenever an AMR crosses door thresholds or turns in place. Pairing encoder linear velocity with filtered MEMS IMU yaw rate solves short-horizon drift.\n\n### EKF Configuration Matrix (`robot_localization`)\n- Fuse `odom0` linear velocity `vx` and leave angular `vyaw` disabled if tires slip heavily on polished floors.\n- Fuse `imu0` angular velocity `vyaw` (`Sensor` frame ENU) and check sign orientation against REP-103.\n- Validate wheelbase limits and generate controller YAML inside the **SARISA Workbench Diff-Drive Kinematics** instrument."
+      "content_markdown": "## Eliminating Wheel Slip From Local Odometry\n\nPure wheel-encoder dead reckoning quickly diverges whenever an AMR crosses door thresholds or turns in place. Pairing encoder linear velocity with filtered MEMS IMU yaw rate solves short-horizon drift.\n\n### EKF Configuration Matrix (`robot_localization`)\n- Fuse `odom0` linear velocity `vx` and leave angular `vyaw` disabled if tires slip heavily on polished floors.\n- Fuse `imu0` angular velocity `vyaw` (`Sensor` frame ENU) and check sign orientation against REP-103.\n- Validate wheelbase limits and generate controller YAML inside the **Wepidi Robotics Workbench Diff-Drive Kinematics** instrument."
     },
     {
       "id": "guide-embodied-vla",
@@ -568,7 +568,7 @@
       "publication_status": "published",
       "last_verified_at": "2026-12-25T00:00:00Z",
       "updated_at": "2026-12-25T00:00:00Z",
-      "content_markdown": "## Deterministic PX4 Offboard Bringup\n\nReproducible flight autonomy starts with locking exact simulator physics, DDS agent ports, and frame transforms before touching real brushless motors.\n\n### 1. Start PX4 SITL + MicroXRCEAgent\n```bash\n# Terminal 1: Launch PX4 Gazebo X500 Quadrotor SITL\ncd ~/PX4-Autopilot && make px4_sitl gz_x500\n\n# Terminal 2: Start uXRCE-DDS Agent bridging uORB <-> ROS 2 DDS\nMicroXRCEAgent udp4 -p 8888\n```\n\n### 2. Verify Topics & Send ENU/NED Offboard Heartbeat\n- Check active PX4 topics: `ros2 topic list | grep /fmu`\n- Confirm thrust margin and endurance budget in **SARISA Workbench UAV Thrust & Flight** and verify NED↔ENU frame signs with `?preset=ned-enu` in **Quaternion Converter**.\n- Record every test flight `.ulg` and inspect attitude tracking in **PlotJuggler**."
+      "content_markdown": "## Deterministic PX4 Offboard Bringup\n\nReproducible flight autonomy starts with locking exact simulator physics, DDS agent ports, and frame transforms before touching real brushless motors.\n\n### 1. Start PX4 SITL + MicroXRCEAgent\n```bash\n# Terminal 1: Launch PX4 Gazebo X500 Quadrotor SITL\ncd ~/PX4-Autopilot && make px4_sitl gz_x500\n\n# Terminal 2: Start uXRCE-DDS Agent bridging uORB <-> ROS 2 DDS\nMicroXRCEAgent udp4 -p 8888\n```\n\n### 2. Verify Topics & Send ENU/NED Offboard Heartbeat\n- Check active PX4 topics: `ros2 topic list | grep /fmu`\n- Confirm thrust margin and endurance budget in **Wepidi Robotics Workbench UAV Thrust & Flight** and verify NED↔ENU frame signs with `?preset=ned-enu` in **Quaternion Converter**.\n- Record every test flight `.ulg` and inspect attitude tracking in **PlotJuggler**."
     },
     {
       "id": "guide-nav2-sim-repro",

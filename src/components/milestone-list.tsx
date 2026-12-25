@@ -3,7 +3,7 @@
 import { readJson, useLocalJson, writeJson } from "@/lib/local-store";
 
 export function MilestoneList({ slug, outcomes }: { slug: string; outcomes: string[] }) {
-  const key = `sarisa_path_${slug}`;
+  const key = `wepidi_path_${slug}`;
   const done = JSON.parse(useLocalJson(key, [] as string[])) as string[];
 
   function toggle(item: string) {

@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { ExperienceProvider } from "@/components/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SITE_ORIGIN } from "@/lib/site";
+import { SITE_NAME, SITE_ORIGIN, SITE_TAGLINE } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,22 +19,22 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: "SARISA Robotics",
-    template: "%s — SARISA Robotics",
+    default: SITE_NAME,
+    template: `%s — ${SITE_NAME}`,
   },
   description:
-    "A robotics decision hub for verified stacks, hardware sizing, compatibility, and browser-local engineering tools.",
+    `${SITE_NAME}: ${SITE_TAGLINE}. An open wiki for robotics stacks, domains, papers, and browser-local engineering tools.`,
   icons: { icon: "/favicon.svg" },
   openGraph: {
-    title: "SARISA Robotics",
-    description: "Pick a verified robotics stack, size the hardware, and move from sim to real without version hell.",
+    title: SITE_NAME,
+    description: `${SITE_TAGLINE}. Open wiki for stacks, domains, papers, and local robotics tools.`,
     type: "website",
     url: "/",
   },
   twitter: {
     card: "summary",
-    title: "SARISA Robotics",
-    description: "Pick a verified robotics stack, size the hardware, and move from sim to real without version hell.",
+    title: SITE_NAME,
+    description: `${SITE_TAGLINE}. Open wiki for stacks, domains, papers, and local robotics tools.`,
   },
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
           }}
         />
       </head>

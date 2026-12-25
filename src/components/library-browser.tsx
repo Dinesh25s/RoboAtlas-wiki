@@ -75,7 +75,7 @@ export function LibraryBrowser({ items }: { items: LibraryItem[] }) {
                         </a>
                         {item.href ? (
                           <div className="mt-0.5 text-xs">
-                            <Link href={item.href} className="text-primary hover:underline">Open the SARISA record</Link>
+                            <Link href={item.href} className="text-primary hover:underline">Open the catalog record</Link>
                           </div>
                         ) : null}
                       </td>

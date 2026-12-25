@@ -3,11 +3,11 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { currentTheme, setTheme, type ThemeName } from "@/lib/theme";
+import { currentTheme, setTheme, THEME_EVENT, type ThemeName } from "@/lib/theme";
 
 function subscribe(onStoreChange: () => void) {
-  window.addEventListener("sarisa-theme", onStoreChange);
-  return () => window.removeEventListener("sarisa-theme", onStoreChange);
+  window.addEventListener(THEME_EVENT, onStoreChange);
+  return () => window.removeEventListener(THEME_EVENT, onStoreChange);
 }
 
 export function ThemeToggle() {

@@ -87,7 +87,7 @@ function catalogItem(resource: Resource, topic: LibraryTopicId): LibraryItem {
     id: `catalog-${resource.slug}`,
     topic,
     title: resource.title,
-    provider: "SARISA catalog",
+    provider: "Wepidi catalog",
     url: resource.documentation_url || resource.source_url || `/resources/${resource.slug}`,
     href: `/resources/${resource.slug}`,
     access: resource.license_spdx || "See catalog record",

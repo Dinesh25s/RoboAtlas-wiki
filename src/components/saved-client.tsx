@@ -6,7 +6,7 @@ import { resourcesBySlugs } from "@/lib/catalog";
 import { useLocalJson } from "@/lib/local-store";
 
 export function SavedClient() {
-  const slugs = JSON.parse(useLocalJson("sarisa_saved", [] as string[])) as string[];
+  const slugs = JSON.parse(useLocalJson("wepidi_saved", [] as string[])) as string[];
   const saved = resourcesBySlugs(slugs);
 
   return (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Menu, Search, Volume2, VolumeX } from "lucide-react";
+import { Bookmark, Coffee, Menu, Search, Volume2, VolumeX } from "lucide-react";
 import { useExperience } from "@/components/experience";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,14 +11,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { searchHub } from "@/lib/search-index";
+import { SITE_NAME, SITE_WORDMARK } from "@/lib/site";
 
 const NAV = [
+  { href: "/wiki", label: "Wiki" },
   { href: "/start", label: "Start" },
   { href: "/library", label: "Library" },
   { href: "/domains", label: "Domains" },
   { href: "/explore", label: "Stacks" },
   { href: "/workbench", label: "Workbench" },
-  { href: "/compare", label: "Compare" },
   { href: "/learn", label: "Paths" },
 ];
 
@@ -64,7 +65,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-black/5 bg-background/85 backdrop-blur-md">
       <div className="flex h-[53px] items-center justify-between gap-3 px-5">
         <Link href="/" className="flex items-center gap-2" onClick={() => experience.cue("page")}>
-          <span className="text-[15px] font-medium tracking-[-0.03em]">sarisa robotics</span>
+          <span className="text-[15px] font-medium tracking-[-0.03em]">{SITE_WORDMARK}</span>
         </Link>
         <nav className="hidden items-center gap-4 lg:flex" aria-label="Primary">
           {NAV.map((item) => (
@@ -86,6 +87,9 @@ export function SiteHeader() {
             </span>
             <kbd className="font-mono text-[11px]">⌘K</kbd>
           </Button>
+          <Link href="/support" aria-label="Support the wiki" className={buttonVariants({ variant: "ghost", size: "icon" })}>
+            <Coffee />
+          </Link>
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -111,7 +115,7 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">
               <SheetHeader>
-                <SheetTitle>SARISA Robotics</SheetTitle>
+                <SheetTitle>{SITE_NAME}</SheetTitle>
               </SheetHeader>
               <nav className="mt-4 flex flex-col px-3">
                 <Link href="/" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
@@ -129,6 +133,12 @@ export function SiteHeader() {
                 ))}
                 <Link href="/compare" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Compare
+                </Link>
+                <Link href="/open-source" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Open source
+                </Link>
+                <Link href="/support" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Support
                 </Link>
                 <Link href="/changelog" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Changelog
@@ -150,7 +160,7 @@ export function SiteHeader() {
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search stacks, library, domains, tools, and paths</DialogTitle>
+            <DialogTitle>Search stacks, wiki, library, domains, tools, and paths</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus

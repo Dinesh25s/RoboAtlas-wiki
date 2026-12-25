@@ -210,14 +210,14 @@
           "audience": "both",
           "symptom": "Companion computer commands a climb or forward move, and the drone immediately flips or accelerates downward into the ground.",
           "rootCause": "Sending ROS ENU (+Z up, East-North-Up) vectors raw into PX4/MAVLink NED (+Z down, North-East-Down) without frame conversion or uXRCE-DDS FrameTransformer.",
-          "mitigation": "Verify exact roll=180 deg, yaw=+90 deg quaternion mapping before field flight using SARISA Workbench and always dry-run in Gazebo SITL first."
+          "mitigation": "Verify exact roll=180 deg, yaw=+90 deg quaternion mapping before field flight using the Wepidi Robotics workbench and always dry-run in Gazebo SITL first."
         },
         {
           "title": "GPL-3.0 vs. BSD-3-Clause license contamination in commercial UAVs",
           "audience": "production_ref",
           "symptom": "Compliance review blocks commercial product shipping because closed firmware modifications were compiled directly into a GPL-3.0 flight stack.",
           "rootCause": "Modifying core ArduPilot flight code without open-sourcing derivatives violates GPL-3.0 obligations, unlike permissive BSD-3-Clause PX4 firmware.",
-          "mitigation": "Audit licensing upfront on every SARISA resource card; isolate proprietary autonomy in companion processes or build on BSD-3-Clause PX4."
+          "mitigation": "Audit licensing upfront on every catalog resource card; isolate proprietary autonomy in companion processes or build on BSD-3-Clause PX4."
         },
         {
           "title": "GPS-denied VIO scale drift over featureless terrain",

@@ -1,12 +1,20 @@
 import { COMPAT_ROWS } from "@/lib/compat";
 import { domains, learningPaths, resources } from "@/lib/catalog";
+import { wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 import { DOMAIN_DEPTH } from "@/lib/trust";
 
 export function GET() {
   const lines = [
-    "# SARISA Robotics",
+    `# ${SITE_NAME}`,
     "",
-    "Robotics decision hub: verified stacks, domain plates, compatibility matrix, and browser-local tools.",
+    `${SITE_TAGLINE}. Open wiki for verified stacks, domain plates, papers, GitHub records, and browser-local tools.`,
+    "",
+    "## Wiki",
+    "- /wiki",
+    "- /wiki/papers",
+    "- /wiki/projects",
+    "- /open-source",
     "",
     "## Domains",
     ...domains.map((domain) => `- ${domain.name} (${DOMAIN_DEPTH[domain.slug]}): /domains/${domain.slug}`),
@@ -16,6 +24,12 @@ export function GET() {
     "",
     "## Stacks",
     ...resources.map((resource) => `- ${resource.title}: /resources/${resource.slug}`),
+    "",
+    "## Papers",
+    ...wikiPapers.map((paper) => `- ${paper.title}: ${paper.url}`),
+    "",
+    "## GitHub records",
+    ...wikiRepositories.map((repo) => `- ${repo.title}: ${repo.href}`),
     "",
     "## Start and library",
     "- /start",

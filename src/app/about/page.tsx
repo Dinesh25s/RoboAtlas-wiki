@@ -8,7 +8,7 @@ export default function AboutPage() {
   return (
     <div className="shell py-8">
       <PageIntro kicker="Verification" title="Catalog verification">
-        SARISA Robotics is curated by Sarisa Sai Dinesh. This edition keeps the source catalog and corrects places where a badge, install note, or activity label disagreed with the recorded facts.
+        Wepidi Robotics is curated by Sarisa Sai Dinesh. This edition keeps the source catalog and corrects places where a badge, install note, or activity label disagreed with the recorded facts. The wiki is open source: MIT for code, CC BY-SA 4.0 for the catalog.
       </PageIntro>
       <div className="mt-6 overflow-x-auto border border-border">
         <table className="data-table">

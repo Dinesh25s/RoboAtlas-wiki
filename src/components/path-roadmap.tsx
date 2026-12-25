@@ -22,8 +22,8 @@ export function PathRoadmap({
   simNote: string;
   hardwareNote: string;
 }) {
-  const statusKey = `sarisa_path_status_${slug}`;
-  const modeKey = `sarisa_path_mode_${slug}`;
+  const statusKey = `wepidi_path_status_${slug}`;
+  const modeKey = `wepidi_path_mode_${slug}`;
   const stored = JSON.parse(useLocalJson(statusKey, {} as Record<string, Status>)) as Record<string, Status>;
   const mode = JSON.parse(useLocalJson(modeKey, "sim" as "sim" | "hardware")) as "sim" | "hardware";
   const [open, setOpen] = useState(0);
