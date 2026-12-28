@@ -100,4 +100,62 @@ export function searchHub(query: string): SearchHit[] {
   return [...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
 }
 
+export type SearchGroup = {
+  label: string;
+  hits: SearchHit[];
+};
+
+export function searchHubGroups(query: string): SearchGroup[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const groups: SearchGroup[] = [
+    {
+      label: "Stacks",
+      hits: searchResources(query).slice(0, 6).map((resource) => ({
+        href: `/resources/${resource.slug}`,
+        title: resource.title,
+        detail: resource.short_description,
+        kind: "Stack",
+      })),
+    },
+    {
+      label: "Library",
+      hits: libraryItems()
+        .filter((item) => `${item.title} ${item.provider} ${item.note}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((item) => ({
+          href: item.href || `/library?q=${encodeURIComponent(item.title)}#${item.topic}`,
+          title: item.title,
+          detail: item.note,
+          kind: "Library",
+        })),
+    },
+    {
+      label: "Paths",
+      hits: learningPaths
+        .filter((path) => `${path.title} ${path.description} ${path.target_audience}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((path) => ({
+          href: `/learn/${path.slug}`,
+          title: path.title,
+          detail: path.description,
+          kind: "Path",
+        })),
+    },
+    {
+      label: "Papers",
+      hits: wikiPapers
+        .filter((paper) => `${paper.title} ${paper.authors.join(" ")} ${paper.id}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((paper) => ({
+          href: paper.url,
+          title: paper.title,
+          detail: `${paper.published} · ${paper.authors.join(", ")}`,
+          kind: "Paper",
+        })),
+    },
+  ];
+  return groups.filter((group) => group.hits.length > 0);
+}
+
 export const STACK_COUNT = resources.length;

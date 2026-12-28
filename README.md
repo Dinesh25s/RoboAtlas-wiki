@@ -2,7 +2,7 @@
 
 All robotics in one place. RoboAtlas is an open wiki for Ground, Air, Water, Space, and Humanoid systems. Use it to read a checked stack, follow a domain article, scan recent `cs.RO` papers, size hardware, and keep files in the browser.
 
-The catalog keeps 98 stacks. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
+The catalog keeps 191 stacks. Every stack is marked L1 · Doc-Checked. Human verification dates are empty, so this edition does not claim sim, CI, or hardware trials.
 
 ## Licenses
 
@@ -31,14 +31,14 @@ npm start
 
 ## What to open
 
-- `/` — wiki entry, domain atlas, lifecycle eras, and the local workbench
+- `/` — headline, live counts, search, domain cards, and learning paths
 - `/wiki` — encyclopedia index
-- `/wiki/papers` — recent arXiv robotics papers
+- `/wiki/papers` — landmark papers, then recent arXiv robotics papers
 - `/wiki/projects` — catalog GitHub records
 - `/start` — beginner sequence from software tools to one documented demo
-- `/library` — foundations, courses, official docs, simulators, books, and starter projects
+- `/library` — foundations, courses, official docs, simulators, books, communities, and starter projects
 - `/domains/[slug]` — envelope, stacks, architecture, books, courses, and reported deployments
-- `/explore` — filterable stack catalog
+- `/explore` — catalog browser with counted tabs, domain pills, and cards
 - `/resources/[slug]` — license, ROS, trust badge, and known gotchas
 - `/workbench` — compatibility matrix, URDF check, QoS generator, drive sizing, and the earlier calculators
 - `/compare` — side-by-side recorded fields
@@ -52,4 +52,4 @@ The interface uses a light desktop canvas with a faint dot grid, white floating 
 
 ## Data notes
 
-Stack facts were imported from the previous source catalog and rechecked on 25 Dec 2026. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates. Paper abstracts are not copied.
+Stack facts were imported from the previous source catalog. The 29 Dec 2026 catalog fill added the checked stacks, library records, and papers. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates. Paper abstracts are not copied. Landmark papers stay empty until a checked list is recorded.

@@ -3,25 +3,23 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Coffee, Menu, Search, Volume2, VolumeX } from "lucide-react";
+import { Coffee, Menu, Search, Volume2, VolumeX } from "lucide-react";
 import { useExperience } from "@/components/experience";
+import { SavedCount } from "@/components/saved-count";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { searchHub } from "@/lib/search-index";
+import { searchHub, searchHubGroups } from "@/lib/search-index";
 import { GITHUB_CATALOG_URL, GITHUB_SITE_URL, SITE_NAME, SITE_WORDMARK } from "@/lib/site";
 
 const NAV = [
-  { href: "/wiki", label: "Wiki" },
-  { href: "/start", label: "Start" },
-  { href: "/library", label: "Library" },
+  { href: "/explore", label: "Catalog" },
   { href: "/domains", label: "Domains" },
-  { href: "/explore", label: "Stacks" },
-  { href: "/workbench", label: "Workbench" },
-  { href: "/compare", label: "Compare" },
-  { href: "/learn", label: "Paths" },
+  { href: "/learn", label: "Learn" },
+  { href: "/workbench", label: "Tools" },
+  { href: "/about", label: "About" },
 ];
 
 export function SiteHeader() {
@@ -55,6 +53,8 @@ export function SiteHeader() {
   }, []);
 
   const hits = useMemo(() => searchHub(query), [query]);
+  const groups = useMemo(() => searchHubGroups(query), [query]);
+  const groupedHits = groups.flatMap((group) => group.hits);
 
   function openSearch() {
     setQuery("");
@@ -86,25 +86,11 @@ export function SiteHeader() {
               <Search className="size-3.5" />
               Search
             </span>
-            <kbd className="font-mono text-[11px]">⌘K</kbd>
+            <kbd className="font-mono text-[11px]">/</kbd>
           </Button>
           <Link href="/support" aria-label="Support the wiki" className={buttonVariants({ variant: "ghost", size: "icon" })}>
             <Coffee />
           </Link>
-          <span className="hidden md:contents">
-            <Link href="/catalog" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Catalog
-            </Link>
-            {GITHUB_CATALOG_URL ? (
-              <a
-                href={GITHUB_CATALOG_URL}
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
-                rel="noreferrer"
-              >
-                GitHub
-              </a>
-            ) : null}
-          </span>
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -121,9 +107,7 @@ export function SiteHeader() {
           <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={openSearch}>
             <Search />
           </Button>
-          <Link href="/saved" aria-label="Saved stacks" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-            <Bookmark />
-          </Link>
+          <SavedCount />
           <Sheet open={menu} onOpenChange={setMenu}>
             <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" />}>
               <Menu />
@@ -146,20 +130,20 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/catalog" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Catalog
+                <Link href="/library" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Library
                 </Link>
                 <Link href="/open-source" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
                   Open source
                 </Link>
                 {GITHUB_SITE_URL ? (
                   <a href={GITHUB_SITE_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
-                    GitHub
+                    Wiki on GitHub
                   </a>
                 ) : null}
                 {GITHUB_CATALOG_URL ? (
                   <a href={GITHUB_CATALOG_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
-                    GitHub
+                    Catalog on GitHub
                   </a>
                 ) : null}
                 <Link href="/support" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
@@ -185,7 +169,7 @@ export function SiteHeader() {
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search stacks, wiki, library, domains, tools, and paths</DialogTitle>
+            <DialogTitle>Search stacks, library, paths, and papers</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -197,22 +181,54 @@ export function SiteHeader() {
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
-                setActive((current) => Math.min(current + 1, Math.max(hits.length - 1, 0)));
+                setActive((current) => Math.min(current + 1, Math.max((query.trim() ? groupedHits.length : hits.length) - 1, 0)));
               }
               if (event.key === "ArrowUp") {
                 event.preventDefault();
                 setActive((current) => Math.max(current - 1, 0));
               }
-              if (event.key === "Enter" && hits[active]) {
+              const choices = query.trim() ? groupedHits : hits;
+              if (event.key === "Enter" && choices[active]) {
                 event.preventDefault();
                 setOpen(false);
-                router.push(hits[active].href);
+                const href = choices[active].href;
+                if (href.startsWith("http")) window.location.assign(href);
+                else router.push(href);
               }
             }}
             placeholder="Nav2, PX4, Jazzy, URDF…"
           />
           <div className="max-h-80 overflow-y-auto">
-            {hits.length === 0 ? (
+            {query.trim() ? (
+              groups.length === 0 ? (
+                <p className="px-1 py-6 text-sm text-muted-foreground">No match for that search.</p>
+              ) : (
+                groups.map((group) => (
+                  <section key={group.label} className="mb-3">
+                    <p className="px-1 py-1 text-xs font-medium text-muted-foreground">{group.label} · {group.hits.length}</p>
+                    {group.hits.map((hit) => {
+                      const index = groupedHits.findIndex((item) => item.href === hit.href && item.title === hit.title);
+                      const className = `block border-b border-border px-1 py-2.5 hover:bg-muted ${index === active ? "bg-muted" : ""}`;
+                      const body = (
+                        <>
+                          <div className="text-sm font-medium">{hit.title}</div>
+                          <div className="text-xs text-muted-foreground">{hit.detail}</div>
+                        </>
+                      );
+                      return hit.href.startsWith("http") ? (
+                        <a key={`${hit.kind}-${hit.href}-${hit.title}`} href={hit.href} onClick={() => setOpen(false)} className={className} rel="noreferrer">
+                          {body}
+                        </a>
+                      ) : (
+                        <Link key={`${hit.kind}-${hit.href}-${hit.title}`} href={hit.href} onClick={() => setOpen(false)} className={className}>
+                          {body}
+                        </Link>
+                      );
+                    })}
+                  </section>
+                ))
+              )
+            ) : hits.length === 0 ? (
               <p className="px-1 py-6 text-sm text-muted-foreground">No match for that search.</p>
             ) : (
               hits.map((hit, index) => (

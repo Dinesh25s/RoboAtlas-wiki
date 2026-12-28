@@ -40,7 +40,7 @@ export default function AboutPage() {
           <li>Kilted, Iron, Foxy, and ROS 1 entries are marked as ended releases. New work is pointed at Jazzy or Lyrical.</li>
           <li>Repositories with no recent push are labeled quiet upstream instead of being left as unknown.</li>
         </ul>
-        <p className="mt-4 text-sm text-muted-foreground">{catalogFixes.fixes.length} catalog fields were rewritten during import. Star counts and push dates are the values recorded in the source catalog on 25 Dec 2026. Human verification dates are empty on these records, so the catalog check is an upstream metadata check, not a field trial. Deployment notes on the domain pages have no source URL, so they are labeled as reported rather than audited here.</p>
+        <p className="mt-4 text-sm text-muted-foreground">{catalogFixes.fixes.length} catalog fields were rewritten during import. The catalog now holds {resources.length} stacks. Star counts and push dates are the values stored on each record. Human verification dates are empty on these records, so the catalog check is an upstream metadata check, not a field trial. Deployment notes on the domain pages have no source URL, so they are labeled as reported rather than audited here.</p>
       </section>
       <section className="mt-10 pb-6">
         <h2 className="text-lg">ROS 2 release status</h2>

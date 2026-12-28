@@ -1,28 +1,60 @@
 import Link from "next/link";
-import { GITHUB_CATALOG_URL, GITHUB_SITE_URL, SITE_NAME } from "@/lib/site";
+import { CATALOG_CHECKED, GITHUB_CATALOG_URL, GITHUB_SITE_URL, SITE_NAME } from "@/lib/site";
+
+const GROUPS = [
+  {
+    title: "Browse",
+    links: [
+      { href: "/explore", label: "Catalog" },
+      { href: "/domains", label: "Domains" },
+      { href: "/learn", label: "Learn" },
+      { href: "/library", label: "Library" },
+      { href: "/wiki/papers", label: "Papers" },
+    ],
+  },
+  {
+    title: "Tools",
+    links: [
+      { href: "/workbench", label: "Workbench" },
+      { href: "/compare", label: "Compare" },
+      { href: "/start", label: "Start" },
+      { href: "/saved", label: "Saved" },
+    ],
+  },
+  {
+    title: "Site",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/catalog", label: "Maintained list" },
+      { href: "/open-source", label: "Open source" },
+      { href: "/changelog", label: "Changelog" },
+      { href: "/support", label: "Support" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-black/5">
-      <div className="shell flex flex-col gap-3 py-5 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-        <p>{SITE_NAME} · all robotics in one place · Catalog checked 25 Dec 2026</p>
-        <div className="flex flex-wrap gap-4">
-          <Link href="/wiki" className="hover:text-foreground">Wiki</Link>
-          <Link href="/catalog" className="hover:text-foreground">Catalog</Link>
-          <Link href="/open-source" className="hover:text-foreground">Open source</Link>
-          {GITHUB_SITE_URL ? (
-            <a href={GITHUB_SITE_URL} className="hover:text-foreground" rel="noreferrer">GitHub</a>
-          ) : null}
-          {GITHUB_CATALOG_URL ? (
-            <a href={GITHUB_CATALOG_URL} className="hover:text-foreground" rel="noreferrer">GitHub</a>
-          ) : null}
-          <Link href="/support" className="hover:text-foreground">Support</Link>
-          <Link href="/start" className="hover:text-foreground">Start</Link>
-          <Link href="/library" className="hover:text-foreground">Library</Link>
-          <Link href="/changelog" className="hover:text-foreground">Changelog</Link>
-          <Link href="/about" className="hover:text-foreground">Verification</Link>
-          <Link href="/llms.txt" className="hover:text-foreground">llms.txt</Link>
-        </div>
+      <div className="shell grid gap-6 py-8 md:grid-cols-4">
+        <p className="text-sm text-muted-foreground">{SITE_NAME} · all robotics in one place · Catalog checked {CATALOG_CHECKED}</p>
+        {GROUPS.map((group) => (
+          <div key={group.title}>
+            <p className="text-sm font-medium">{group.title}</p>
+            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-foreground">{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="shell flex flex-wrap gap-4 pb-6 text-xs text-muted-foreground">
+        {GITHUB_SITE_URL ? <a href={GITHUB_SITE_URL} className="hover:text-foreground" rel="noreferrer">Wiki on GitHub</a> : null}
+        {GITHUB_CATALOG_URL ? <a href={GITHUB_CATALOG_URL} className="hover:text-foreground" rel="noreferrer">Catalog on GitHub</a> : null}
+        <Link href="/llms.txt" className="hover:text-foreground">llms.txt</Link>
       </div>
     </footer>
   );

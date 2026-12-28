@@ -22,7 +22,7 @@ for (const repo of feeds.repositories || []) {
   repoUrls.add(repo.url);
 }
 
-if (resources.length !== 98) errors.push(`expected 98 stacks, found ${resources.length}`);
+if (resources.length < 98) errors.push(`expected at least 98 stacks, found ${resources.length}`);
 
 if (errors.length) {
   console.error(errors.join("\n"));

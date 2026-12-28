@@ -31,7 +31,8 @@ export type LibraryTopicId =
   | "projects"
   | "books"
   | "directories"
-  | "training";
+  | "training"
+  | "communities";
 
 export type LibraryItem = {
   id: string;

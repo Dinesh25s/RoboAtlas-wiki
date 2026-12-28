@@ -9,6 +9,15 @@ export const metadata = { title: "Changelog" };
 
 const ENTRIES = [
   {
+    date: "2026-12-29",
+    title: "Catalog fill and browse redesign",
+    items: [
+      "The catalog now holds 191 stacks, with the 29 Dec 2026 check date.",
+      "The header is Catalog, Domains, Learn, Tools, and About, with search and a saved count.",
+      "The catalog browser uses cards, domain counts, and grouped search results.",
+    ],
+  },
+  {
     date: "2026-12-25",
     title: "Maintained catalog",
     items: [

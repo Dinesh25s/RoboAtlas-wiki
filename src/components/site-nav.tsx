@@ -5,21 +5,18 @@ import { usePathname } from "next/navigation";
 import { domains } from "@/lib/catalog";
 
 const PRIMARY = [
-  { href: "/", label: "Overview" },
-  { href: "/domains", label: "Domains" },
   { href: "/explore", label: "Catalog" },
-  { href: "/case-studies", label: "Case studies" },
+  { href: "/domains", label: "Domains" },
   { href: "/learn", label: "Learn" },
-  { href: "/labs/ground", label: "3D bays" },
-  { href: "/workbench", label: "Workbench" },
-  { href: "/compare", label: "Compare" },
+  { href: "/workbench", label: "Tools" },
+  { href: "/about", label: "About" },
 ];
 
 const REFERENCE = [
-  { href: "/architectures", label: "Architectures" },
-  { href: "/collections", label: "Collections" },
+  { href: "/library", label: "Library" },
+  { href: "/wiki/papers", label: "Papers" },
   { href: "/saved", label: "Saved stacks" },
-  { href: "/about", label: "Verification" },
+  { href: "/compare", label: "Compare" },
 ];
 
 function isActive(pathname: string, href: string) {

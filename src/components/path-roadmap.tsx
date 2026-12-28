@@ -91,6 +91,13 @@ export function PathRoadmap({
                       ? "Do this in simulation first. Record the frames, topics, and failure you hit before any motor is enabled."
                       : "Repeat the same check on hardware only after the sim run matches the recorded frames and limits."}
                   </p>
+                  {index < outcomes.length - 1 ? (
+                    <button type="button" className="mt-3 text-sm text-primary hover:underline" onClick={() => setOpen(index + 1)}>
+                      Next step: {outcomes[index + 1]}
+                    </button>
+                  ) : (
+                    <p className="mt-3 text-sm text-muted-foreground">This is the last step on the path.</p>
+                  )}
                 </div>
               ) : null}
             </li>

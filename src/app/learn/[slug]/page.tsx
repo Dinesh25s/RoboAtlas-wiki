@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { PathRoadmap } from "@/components/path-roadmap";
-import { ResourceTable } from "@/components/resource-table";
+import { ResourceCards } from "@/components/resource-cards";
 import { activityLabel, guides, learningPaths, resourcesBySlugs, rosTierLabel } from "@/lib/catalog";
 
 export const instant = false;
@@ -82,7 +82,7 @@ export default async function LearningPathPage({ params }: { params: Promise<{ s
           </ul>
         ) : null}
         <div className="mt-3">
-          <ResourceTable resources={pathResources} />
+          <ResourceCards resources={pathResources} />
         </div>
       </section>
     </div>

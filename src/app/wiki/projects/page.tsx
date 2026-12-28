@@ -8,7 +8,7 @@ export default function WikiProjectsPage() {
   return (
     <div className="shell py-8">
       <PageIntro kicker={`GitHub records · catalog check ${FEEDS_CHECKED}`} title="Open-source robotics projects">
-        Each row is a catalog stack with a GitHub URL. Star counts and activity labels are the values recorded on 25 Dec 2026. Open the catalog record for ROS and license notes.
+        Each row is a catalog stack with a GitHub URL. Star counts and activity labels are the values stored on the catalog record. Open the catalog record for ROS and license notes.
       </PageIntro>
       {wikiRepositories.length === 0 ? (
         <p className="mt-6 border border-border px-4 py-8 text-sm text-muted-foreground">No GitHub records are loaded.</p>

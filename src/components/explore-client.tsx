@@ -1,64 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PageIntro } from "@/components/page-intro";
+import { ResourceCards } from "@/components/resource-cards";
 import { ResourceTable } from "@/components/resource-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  DOMAIN_LABELS,
-  TYPE_LABELS,
-  USE_LABELS,
-  resources,
-  searchResources,
-} from "@/lib/catalog";
+import { TYPE_LABELS, resources, searchResources } from "@/lib/catalog";
+import { wikiPapers } from "@/lib/feeds";
+import { libraryItems, orderedPaths } from "@/lib/library";
 
 const GROUPS = [
+  ["", "All"],
   ["ground", "Ground"],
   ["air", "Air"],
   ["water", "Water"],
   ["space", "Space"],
   ["humanoids", "Humanoids"],
-  ["core-stack", "Shared core stack"],
+  ["core-stack", "Core stack"],
 ] as const;
 
-const ACTIVITY = [
-  ["active", "Active"],
-  ["maintained", "Maintained"],
-  ["quiet", "Quiet upstream"],
-  ["no_repo_signal", "No repository signal"],
+const TABS = [
+  ["stacks", "Stacks"],
+  ["library", "Library"],
+  ["paths", "Paths"],
+  ["papers", "Papers"],
 ] as const;
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: Array<[string, string, number?]>;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="text-sm">
-      <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
-      <select
-        className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">All</option>
-        {options.map(([id, text, count]) => (
-          <option key={id} value={id}>
-            {count != null ? `${text} (${count})` : text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 export function ExploreClient() {
   const params = useSearchParams();
@@ -66,200 +35,244 @@ export function ExploreClient() {
   const pathname = usePathname();
   const [query, setQuery] = useState(params.get("q") || "");
   const [type, setType] = useState(params.get("type") || "");
-  const [domain, setDomain] = useState(params.get("domain") || "");
   const [group, setGroup] = useState(params.get("group") || "");
+  const [domain, setDomain] = useState(params.get("domain") || "");
   const [license, setLicense] = useState(params.get("license") || "");
   const [activity, setActivity] = useState(params.get("activity") || "");
   const [difficulty, setDifficulty] = useState(params.get("difficulty") || "");
-  const [simulator, setSimulator] = useState(params.get("simulator") || "");
-  const [status, setStatus] = useState(params.get("status") || "");
-  const [middleware, setMiddleware] = useState(params.get("middleware") || "");
-  const [sort, setSort] = useState(params.get("sort") || "stars");
+  const [sort, setSort] = useState(params.get("sort") || "name");
+  const [tab, setTab] = useState(params.get("tab") || "stacks");
+  const [view, setView] = useState(params.get("view") || "cards");
+  const [more, setMore] = useState(Boolean(params.get("license") || params.get("activity") || params.get("difficulty")));
 
   function sync(next: Record<string, string>) {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(next)) {
-      if (value) search.set(key, value);
+      if (value && !(key === "sort" && value === "name") && !(key === "tab" && value === "stacks") && !(key === "view" && value === "cards")) {
+        search.set(key, value);
+      }
     }
     const qs = search.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  function update(patch: Partial<Record<"q" | "type" | "domain" | "group" | "license" | "activity" | "difficulty" | "simulator" | "status" | "middleware" | "sort", string>>) {
+  function update(patch: Record<string, string>) {
     const next = {
       q: patch.q ?? query,
       type: patch.type ?? type,
-      domain: patch.domain ?? domain,
       group: patch.group ?? group,
+      domain: patch.domain ?? domain,
       license: patch.license ?? license,
       activity: patch.activity ?? activity,
       difficulty: patch.difficulty ?? difficulty,
-      simulator: patch.simulator ?? simulator,
-      status: patch.status ?? status,
-      middleware: patch.middleware ?? middleware,
       sort: patch.sort ?? sort,
+      tab: patch.tab ?? tab,
+      view: patch.view ?? view,
     };
     if (patch.q !== undefined) setQuery(patch.q);
     if (patch.type !== undefined) setType(patch.type);
-    if (patch.domain !== undefined) setDomain(patch.domain);
     if (patch.group !== undefined) setGroup(patch.group);
+    if (patch.domain !== undefined) setDomain(patch.domain);
     if (patch.license !== undefined) setLicense(patch.license);
     if (patch.activity !== undefined) setActivity(patch.activity);
     if (patch.difficulty !== undefined) setDifficulty(patch.difficulty);
-    if (patch.simulator !== undefined) setSimulator(patch.simulator);
-    if (patch.status !== undefined) setStatus(patch.status);
-    if (patch.middleware !== undefined) setMiddleware(patch.middleware);
     if (patch.sort !== undefined) setSort(patch.sort);
+    if (patch.tab !== undefined) setTab(patch.tab);
+    if (patch.view !== undefined) setView(patch.view);
     sync(next);
   }
 
   const results = useMemo(() => {
     let list = searchResources(query);
     if (type) list = list.filter((item) => item.resource_type === type);
-    if (domain) list = list.filter((item) => item.primary_domain === domain || item.domain_group === domain);
     if (group) list = list.filter((item) => item.domain_group === group);
+    if (domain) list = list.filter((item) => item.primary_domain === domain || item.domain_group === domain);
     if (license) list = list.filter((item) => item.use_class === license);
     if (activity) list = list.filter((item) => item.activity === activity);
     if (difficulty) list = list.filter((item) => item.difficulty_level === difficulty);
-    if (simulator) list = list.filter((item) => ((item.simulators || []) as string[]).includes(simulator));
-    if (status === "eol") list = list.filter((item) => item.ros_support_tier === "ros1_only" || (item.eol_ros_distributions || []).length > 0);
-    if (status === "current") list = list.filter((item) => item.ros_support_tier !== "ros1_only" && (item.eol_ros_distributions || []).length === 0);
-    if (middleware) list = list.filter((item) => ((item.frameworks || []) as string[]).includes(middleware));
     const sorted = [...list];
     if (sort === "stars") sorted.sort((a, b) => (b.repository_stars || 0) - (a.repository_stars || 0));
     if (sort === "name") sorted.sort((a, b) => a.title.localeCompare(b.title));
-    if (sort === "updated") {
-      sorted.sort((a, b) => (b.latest_repository_update || "").localeCompare(a.latest_repository_update || ""));
-    }
+    if (sort === "updated") sorted.sort((a, b) => (b.latest_repository_update || "").localeCompare(a.latest_repository_update || ""));
     return sorted;
-  }, [query, type, domain, group, license, activity, difficulty, simulator, status, middleware, sort]);
+  }, [query, type, group, domain, license, activity, difficulty, sort]);
 
   const types = [...new Set(resources.map((item) => item.resource_type))];
-  const domains = [...new Set(resources.map((item) => item.primary_domain))];
-  const filtered = Boolean(query || type || domain || group || license || activity || difficulty || simulator || status || middleware);
-  const difficulties = [...new Set(resources.map((item) => item.difficulty_level).filter(Boolean))];
-  const simulators = [...new Set(resources.flatMap((item) => item.simulators || []))].sort();
-  const middlewares = [...new Set(resources.flatMap((item) => item.frameworks || []))].sort();
+  const library = libraryItems().filter((item) => !query || `${item.title} ${item.note}`.toLowerCase().includes(query.toLowerCase()));
+  const paths = orderedPaths().filter((path) => !query || `${path.title} ${path.description}`.toLowerCase().includes(query.toLowerCase()));
+  const papers = wikiPapers.filter((paper) => !query || paper.title.toLowerCase().includes(query.toLowerCase()));
+  const filtered = Boolean(query || type || group || domain || license || activity || difficulty);
 
-  function countBy(predicate: (item: (typeof resources)[number]) => boolean) {
-    return resources.filter(predicate).length;
-  }
+  const counts = {
+    stacks: resources.length,
+    library: libraryItems().length,
+    paths: orderedPaths().length,
+    papers: wikiPapers.length,
+  };
 
   return (
     <div className="shell py-8">
-      <PageIntro kicker={`Catalog · ${resources.length} stacks`} title="Software catalog">
-        Filter by robot type, license class, and upstream activity. Restricted runtimes and datasets stay labeled. Ended ROS releases are marked on each stack page.
+      <PageIntro kicker={`Catalog · ${resources.length} stacks`} title="Browse the catalog">
+        Search, then narrow by domain and type. License, activity, and difficulty stay under More filters.
       </PageIntro>
 
-      <div className="float-card mt-6 grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-4">
-        <label className="text-sm md:col-span-2 xl:col-span-2">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Search</span>
-          <Input value={query} onChange={(event) => update({ q: event.target.value })} placeholder="Title, repo, ROS, or tag" />
-        </label>
-        <FilterSelect
-          label="Robot type"
-          value={group}
-          options={GROUPS.map(([id, label]) => [id, label, countBy((item) => item.domain_group === id)])}
-          onChange={(value) => update({ group: value })}
-        />
-        <FilterSelect
-          label="Type"
-          value={type}
-          options={types.map((item) => [item, TYPE_LABELS[item] || item, countBy((entry) => entry.resource_type === item)])}
-          onChange={(value) => update({ type: value })}
-        />
-        <FilterSelect
-          label="License"
-          value={license}
-          options={Object.entries(USE_LABELS)
-            .filter(([id]) => countBy((item) => item.use_class === id) > 0)
-            .map(([id, label]) => [id, label, countBy((item) => item.use_class === id)])}
-          onChange={(value) => update({ license: value })}
-        />
-        <FilterSelect
-          label="Activity"
-          value={activity}
-          options={ACTIVITY.map(([id, label]) => [id, label, countBy((item) => item.activity === id)])}
-          onChange={(value) => update({ activity: value })}
-        />
-        <FilterSelect
-          label="Difficulty"
-          value={difficulty}
-          options={difficulties.map((item) => [item, item, countBy((entry) => entry.difficulty_level === item)])}
-          onChange={(value) => update({ difficulty: value })}
-        />
-        <FilterSelect
-          label="Simulator"
-          value={simulator}
-          options={simulators.map((item) => [item, item, countBy((entry) => ((entry.simulators || []) as string[]).includes(item))])}
-          onChange={(value) => update({ simulator: value })}
-        />
-        <FilterSelect
-          label="Middleware"
-          value={middleware}
-          options={middlewares.map((item) => [item, item, countBy((entry) => ((entry.frameworks || []) as string[]).includes(item))])}
-          onChange={(value) => update({ middleware: value })}
-        />
-        <FilterSelect
-          label="ROS status"
-          value={status}
-          options={[
-            ["current", "Current ROS support", countBy((item) => item.ros_support_tier !== "ros1_only" && (item.eol_ros_distributions || []).length === 0)],
-            ["eol", "Ended ROS listed", countBy((item) => item.ros_support_tier === "ros1_only" || (item.eol_ros_distributions || []).length > 0)],
-          ]}
-          onChange={(value) => update({ status: value })}
-        />
-        <FilterSelect
-          label="Catalog domain"
-          value={domain}
-          options={domains.map((item) => [item, DOMAIN_LABELS[item] || item, countBy((entry) => entry.primary_domain === item)])}
-          onChange={(value) => update({ domain: value })}
-        />
-        <label className="text-sm">
-          <span className="mb-1 block text-xs font-medium text-muted-foreground">Sort</span>
-          <select
-            className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm"
-            value={sort}
-            onChange={(event) => update({ sort: event.target.value })}
+      <div className="mt-6 flex flex-wrap gap-2">
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => update({ tab: id })}
+            className={`rounded-full border px-3 py-1.5 text-sm ${tab === id ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}
           >
-            <option value="stars">Most stars</option>
-            <option value="updated">Recently pushed</option>
-            <option value="name">A to Z</option>
-          </select>
-        </label>
+            {label} · {counts[id]}
+          </button>
+        ))}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{results.length} matching stacks</p>
-        {filtered ? (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setQuery("");
-              setType("");
-              setDomain("");
-              setGroup("");
-              setLicense("");
-              setActivity("");
-              setDifficulty("");
-              setSimulator("");
-              setStatus("");
-              setMiddleware("");
-              setSort("stars");
-              router.replace(pathname, { scroll: false });
-            }}
-          >
-            Clear filters
-          </Button>
-        ) : null}
+      <div className="mt-4">
+        <Input value={query} onChange={(event) => update({ q: event.target.value })} placeholder="Search title, summary, or paper" aria-label="Search the catalog" />
       </div>
-      <div className="mt-3">
-        {results.length === 0 ? (
-          <div className="border border-border px-4 py-8 text-sm text-muted-foreground">Nothing matches these filters. Clear a filter or try a shorter search.</div>
-        ) : (
-          <ResourceTable resources={results} />
-        )}
-      </div>
+
+      {tab === "stacks" ? (
+        <>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {GROUPS.map(([id, label]) => {
+              const count = id ? resources.filter((item) => item.domain_group === id).length : resources.length;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => update({ group: id })}
+                  className={`rounded-full border px-3 py-1.5 text-sm ${group === id ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}
+                >
+                  {label} · {count}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => update({ type: "" })} className={`rounded-full border px-3 py-1.5 text-sm ${type === "" ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}>
+              All types
+            </button>
+            {types.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => update({ type: item })}
+                className={`rounded-full border px-3 py-1.5 text-sm ${type === item ? "border-primary bg-muted font-medium" : "border-border bg-card"}`}
+              >
+                {TYPE_LABELS[item] || item}
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => setMore((value) => !value)}>{more ? "Hide filters" : "More filters"}</Button>
+            <Button variant="outline" onClick={() => update({ view: view === "cards" ? "table" : "cards" })}>{view === "cards" ? "Table" : "Cards"}</Button>
+            <label className="text-sm">
+              <span className="sr-only">Sort</span>
+              <select className="h-8 rounded-full border border-input bg-card px-3 text-sm" value={sort} onChange={(event) => update({ sort: event.target.value })}>
+                <option value="name">A to Z</option>
+                <option value="stars">Most stars</option>
+                <option value="updated">Recently pushed</option>
+              </select>
+            </label>
+            {filtered ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("");
+                  setType("");
+                  setGroup("");
+                  setDomain("");
+                  setLicense("");
+                  setActivity("");
+                  setDifficulty("");
+                  setSort("name");
+                  router.replace(pathname, { scroll: false });
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : null}
+          </div>
+          {more ? (
+            <div className="mt-3 grid gap-3 md:grid-cols-3">
+              <label className="text-sm">
+                <span className="mb-1 block text-xs text-muted-foreground">License</span>
+                <select className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm" value={license} onChange={(event) => update({ license: event.target.value })}>
+                  <option value="">All</option>
+                  <option value="osi">Open source</option>
+                  <option value="unverified">License not verified</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block text-xs text-muted-foreground">Activity</span>
+                <select className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm" value={activity} onChange={(event) => update({ activity: event.target.value })}>
+                  <option value="">All</option>
+                  <option value="active">Active</option>
+                  <option value="maintained">Maintained</option>
+                  <option value="quiet">Quiet upstream</option>
+                  <option value="no_repo_signal">No repository signal</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block text-xs text-muted-foreground">Difficulty</span>
+                <select className="h-8 w-full rounded-full border border-input bg-card px-3 text-sm" value={difficulty} onChange={(event) => update({ difficulty: event.target.value })}>
+                  <option value="">All</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                  <option value="research">Research</option>
+                </select>
+              </label>
+            </div>
+          ) : null}
+          <p className="mt-4 text-sm text-muted-foreground">{results.length} matching stacks</p>
+          <div className="mt-3 pb-6">
+            {results.length === 0 ? (
+              <div className="border border-border px-4 py-8 text-sm text-muted-foreground">Nothing matches these filters. Clear a filter or try a shorter search.</div>
+            ) : view === "table" ? (
+              <ResourceTable resources={results} />
+            ) : (
+              <ResourceCards resources={results} />
+            )}
+          </div>
+        </>
+      ) : null}
+
+      {tab === "library" ? (
+        <ul className="mt-4 grid gap-3 pb-6 sm:grid-cols-2 xl:grid-cols-3">
+          {library.map((item) => (
+            <li key={item.id} className="float-card p-4">
+              <a href={item.url} className="text-base font-medium text-primary hover:underline" rel="noreferrer">{item.title}</a>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.note}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {tab === "paths" ? (
+        <ol className="mt-4 grid gap-3 pb-6 md:grid-cols-2">
+          {paths.map((path, index) => (
+            <li key={path.slug} className="float-card p-4">
+              <p className="font-mono text-xs text-muted-foreground">Path {index + 1} · {path.estimated_hours} hours</p>
+              <Link href={`/learn/${path.slug}`} className="mt-1 block text-base font-medium hover:underline">{path.title}</Link>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{path.description}</p>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      {tab === "papers" ? (
+        <ul className="mt-4 grid gap-3 pb-6">
+          {papers.map((paper) => (
+            <li key={paper.id} className="float-card p-4">
+              <a href={paper.url} className="text-base font-medium text-primary hover:underline" rel="noreferrer">{paper.title}</a>
+              <p className="mt-2 text-sm text-muted-foreground">{paper.published} · {paper.authors.join(", ")}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

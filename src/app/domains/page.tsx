@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
-import { ResourceTable } from "@/components/resource-table";
-import { coreStackSlugs, domains, resourcesBySlugs } from "@/lib/catalog";
+import { ResourceCards } from "@/components/resource-cards";
+import { coreStackSlugs, domains, resources, resourcesBySlugs } from "@/lib/catalog";
 import { DOMAIN_DEPTH, DOMAIN_MIDDLEWARE } from "@/lib/trust";
 
 export const metadata = { title: "Domains" };
@@ -42,9 +42,14 @@ export default function DomainsPage() {
         </table>
       </div>
       <section className="mt-10">
-        <h2 className="text-lg">Cross-cutting core stack</h2>
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-lg">Cross-cutting core stack</h2>
+          <Link href="/explore?group=core-stack" className="text-sm text-primary hover:underline">
+            All {resources.filter((item) => item.domain_group === "core-stack").length} core stacks
+          </Link>
+        </div>
         <div className="mt-3">
-          <ResourceTable resources={resourcesBySlugs(coreStackSlugs)} />
+          <ResourceCards resources={resourcesBySlugs(coreStackSlugs)} />
         </div>
       </section>
     </div>
