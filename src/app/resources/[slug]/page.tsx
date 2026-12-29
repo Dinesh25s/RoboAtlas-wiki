@@ -26,8 +26,6 @@ import {
 import { absoluteUrl } from "@/lib/site";
 import { stackGotchas } from "@/lib/trust";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return resources.map((resource) => ({ slug: resource.slug }));
 }

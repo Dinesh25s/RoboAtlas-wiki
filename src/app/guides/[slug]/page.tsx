@@ -4,8 +4,6 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { GuideMarkdown } from "@/lib/markdown";
 import { guides, resourcesBySlugs } from "@/lib/catalog";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }));
 }

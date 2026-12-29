@@ -2,9 +2,9 @@
 
 This note is for Git-connected Amplify Hosting. It does not create AWS resources.
 
-The wiki is a Next.js App Router app. `package.json` runs `next build`, and `next.config.ts` does not set `output: 'export'`. Cache Components, Partial Prefetching, redirects, and route handlers such as `/llms.txt` need the Amplify Hosting SSR compute path. The artifact directory is `.next`, not `out`.
+The wiki is a Next.js App Router app. `package.json` runs `next build`, and `next.config.ts` does not set `output: 'export'`. Redirects and route handlers such as `/llms.txt` need the Amplify Hosting SSR compute path. The artifact directory is `.next`, not `out`.
 
-Amplify Hosting documents Next.js SSR support for versions 12 through 15. This wiki currently uses Next.js 16.5.3. Confirm in the Amplify console that the Hosting compute build accepts that version before treating the first deploy as production. Do not switch this app to a static export: `cacheComponents` and `partialPrefetching` are not supported with `output: 'export'`.
+The wiki is pinned to Next.js 15.5.31, which is inside the Amplify Hosting SSR range of Next.js 12 through 15. Do not switch this app to a static export.
 
 ## Build
 

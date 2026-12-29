@@ -4,8 +4,6 @@ import type { RobotKind } from "@/lib/robot-bay";
 
 const KINDS: RobotKind[] = ["ground", "air", "water", "space", "humanoids"];
 
-export const instant = false;
-
 export function generateStaticParams() {
   return KINDS.map((kind) => ({ kind }));
 }

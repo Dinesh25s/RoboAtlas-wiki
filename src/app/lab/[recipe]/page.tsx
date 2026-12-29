@@ -13,8 +13,6 @@ import {
   recipeStacks,
 } from "@/lib/lab";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return labRecipes.map((recipe) => ({ recipe: recipe.id }));
 }

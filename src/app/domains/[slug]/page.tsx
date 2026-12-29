@@ -16,8 +16,6 @@ const DOMAIN_ARCHITECTURE: Record<string, string> = {
   humanoids: "gpu-rl-legged-sim-to-real",
 };
 
-export const instant = false;
-
 export function generateStaticParams() {
   return domains.map((domain) => ({ slug: domain.slug }));
 }
