@@ -8,6 +8,7 @@ import {
   learningPaths,
   resources,
 } from "@/lib/catalog";
+import { labRecipes } from "@/lib/lab";
 import { absoluteUrl, CATALOG_CHECKED } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -23,7 +24,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/library",
     "/wiki",
     "/wiki/papers",
+    "/wiki/papers/landmark",
     "/wiki/projects",
+    "/lab",
     "/catalog",
     "/open-source",
     "/support",
@@ -49,5 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...architectures.map((item) => ({ url: absoluteUrl(`/architectures/${item.slug}`), lastModified })),
     ...collections.map((item) => ({ url: absoluteUrl(`/collections/${item.slug}`), lastModified })),
     ...caseStudies.map((item) => ({ url: absoluteUrl(`/case-studies/${item.slug}`), lastModified })),
+    ...labRecipes.map((recipe) => ({ url: absoluteUrl(`/lab/${recipe.id}`), lastModified })),
   ];
 }

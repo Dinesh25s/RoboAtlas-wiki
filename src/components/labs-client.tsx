@@ -178,6 +178,7 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
       <h1 className="mt-1 text-[1.75rem] leading-tight">{bay.tool}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{bay.story} Drag the model to orbit it. The readout uses the numbers for this robot type. Calculations stay in this browser.</p>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
+        <Link href="/lab" className="text-primary hover:underline">Open Lab recipes</Link>
         <Link href={`/domains/${bay.kind}`} className="text-primary hover:underline">Open the {bay.label.toLowerCase()} briefing</Link>
         <Link href={bay.workbench} className="text-primary hover:underline">Open the matching workbench tool</Link>
         {(DOMAIN_CHECKS[bay.kind] || []).slice(2, 3).map((check) => (

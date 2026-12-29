@@ -5,8 +5,6 @@ import { PathRoadmap } from "@/components/path-roadmap";
 import { ResourceCards } from "@/components/resource-cards";
 import { activityLabel, guides, learningPaths, resourcesBySlugs, rosTierLabel } from "@/lib/catalog";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return learningPaths.map((path) => ({ slug: path.slug }));
 }

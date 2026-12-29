@@ -72,7 +72,10 @@ export function WorkbenchClient() {
       <p className="text-xs font-medium text-muted-foreground">Workbench · 100% local · no login · zero upload</p>
       <h1 className="mt-1 text-[1.75rem] leading-tight">Workbench</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Compatibility, URDF checks, QoS configs, drive sizing, pose, inertia, and the rest of the local instruments stay in this browser. Invalid inputs hide the result. Files never leave the machine.</p>
-      <Link href="/labs/ground" className="mt-3 inline-block text-sm text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
+      <div className="mt-3 flex flex-wrap gap-4 text-sm">
+        <Link href="/lab" className="text-primary hover:underline">Open Lab recipes</Link>
+        <Link href="/labs/ground" className="text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
+      </div>
       <div className="mt-5 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button

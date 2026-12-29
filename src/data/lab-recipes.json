@@ -1,0 +1,296 @@
+{
+  "checked": "2026-12-29",
+  "note": "Bill-of-materials figures are planning estimates for a first build. They are not quoted street prices, measured masses, or hardware trial results.",
+  "recipes": [
+    {
+      "id": "line-follower-ground-bot",
+      "title": "Line-follower ground bot",
+      "goal": "Build a two-wheel ground bot that follows a high-contrast line, first in a simulator, then on a bench with the motors current-limited.",
+      "summary": "A first ground robot: differential drive, a reflectance sensor, and a simple steering loop.",
+      "domain": "ground",
+      "difficulty": "beginner",
+      "time": "1 weekend",
+      "parts": [
+        { "name": "Two-wheel chassis plate", "qty": 1, "costUsd": 12, "massG": 180, "powerW": 0, "note": "Planning estimate for a small acrylic or printed deck." },
+        { "name": "TT gear motor", "qty": 2, "costUsd": 4, "massG": 30, "powerW": 1.5, "note": "Planning estimate per motor at a light load." },
+        { "name": "Caster or skid", "qty": 1, "costUsd": 2, "massG": 15, "powerW": 0, "note": "Keeps the deck level." },
+        { "name": "Microcontroller board", "qty": 1, "costUsd": 8, "massG": 25, "powerW": 0.5, "note": "Any board that can read the line sensor and drive the motor bridge." },
+        { "name": "Reflectance or IR line sensor", "qty": 1, "costUsd": 6, "massG": 10, "powerW": 0.2, "note": "A single analog sensor or a short array." },
+        { "name": "Dual H-bridge motor driver", "qty": 1, "costUsd": 5, "massG": 15, "powerW": 0.3, "note": "Keep the logic supply separate from motor current." },
+        { "name": "Battery pack and holder", "qty": 1, "costUsd": 8, "massG": 90, "powerW": 0, "note": "Match the pack voltage to the motors and driver." },
+        { "name": "Wheels, wiring, and fasteners", "qty": 1, "costUsd": 7, "massG": 40, "powerW": 0, "note": "Include a power switch." }
+      ],
+      "wiring": [
+        "Give the motor driver its own battery feed. Power the microcontroller from a regulated 5 V or 3.3 V rail.",
+        "Share ground between the logic board, driver, and sensor.",
+        "Put the line sensor at the front, centered on the track, looking down at the floor.",
+        "Keep motor leads twisted and away from the sensor cable."
+      ],
+      "architecture": [
+        "The sensor reads left and right reflectance.",
+        "A steering loop raises one wheel command and lowers the other.",
+        "The driver turns those commands into motor current.",
+        "Wheel radius and track width set how fast the bot yaws."
+      ],
+      "stackIds": ["micro-ros", "micro-ros-arduino", "gazebo-sim", "ros2"],
+      "steps": [
+        { "n": 1, "title": "Size the drive", "detail": "Open the ground bay and the differential-drive tool. Enter wheel radius, track, and a motor rpm limit. Confirm the commanded rpm stays under the limit." },
+        { "n": 2, "title": "Run a simulated follower", "detail": "Spawn a two-wheel model in Gazebo. Drive it with a line or a painted strip in the world before any motor is powered." },
+        { "n": 3, "title": "Wire the bench bot", "detail": "Mount motors, driver, sensor, and pack. Check polarity with the wheels off the ground." },
+        { "n": 4, "title": "Close the steering loop", "detail": "Start with a low speed. If the bot oscillates, reduce the steering gain. If it leaves the line, check sensor height and lighting." },
+        { "n": 5, "title": "Optional ROS 2 link", "detail": "If the board can run micro-ROS, publish wheel commands and sensor readings. Keep the onboard loop running even if the ROS 2 link drops." }
+      ],
+      "simFirst": [
+        "Prove differential-drive yaw in the ground bay.",
+        "Run the follower in Gazebo with the same wheel radius and track.",
+        "Only then power the real motors, with the bot on a stand for the first spin."
+      ],
+      "paperIds": ["2211.07752v1"],
+      "bay": "/labs/ground",
+      "tools": [
+        { "href": "/workbench?tool=diffdrive", "label": "Differential drive" },
+        { "href": "/workbench?tool=drive", "label": "Drive sizing" }
+      ]
+    },
+    {
+      "id": "ros2-nav2-rover",
+      "title": "ROS 2 and Nav2 rover",
+      "goal": "Bring up a ROS 2 rover that localizes, plans, and follows a goal with Nav2, starting from a documented simulator robot.",
+      "summary": "A mapping and navigation rover using ROS 2, SLAM Toolbox, and Nav2.",
+      "domain": "ground",
+      "difficulty": "intermediate",
+      "time": "2 weekends",
+      "parts": [
+        { "name": "Differential or skid-steer rover base", "qty": 1, "costUsd": 180, "massG": 2500, "powerW": 8, "note": "Planning estimate for a small indoor base with encoders." },
+        { "name": "2D LiDAR", "qty": 1, "costUsd": 100, "massG": 180, "powerW": 2.5, "note": "Planning estimate for a hobby 2D scanner." },
+        { "name": "IMU", "qty": 1, "costUsd": 15, "massG": 5, "powerW": 0.1, "note": "Used with wheel odometry if the base provides it." },
+        { "name": "Onboard computer", "qty": 1, "costUsd": 80, "massG": 120, "powerW": 15, "note": "A small x86 or Arm computer that can run ROS 2 and Nav2." },
+        { "name": "Battery and regulator", "qty": 1, "costUsd": 45, "massG": 400, "powerW": 0, "note": "Keep computer and motor rails separate." },
+        { "name": "USB hub, cables, and mounts", "qty": 1, "costUsd": 25, "massG": 80, "powerW": 1, "note": "Leave service loops for the LiDAR cable." }
+      ],
+      "wiring": [
+        "Power the computer from a regulated rail. Do not feed motor voltage into USB devices.",
+        "Mount the LiDAR high enough to see over the deck, with a clear 360° or forward scan as the driver requires.",
+        "Place the IMU near the robot center, aligned with the base frame.",
+        "Record the TF from base_link to the LiDAR and IMU before launching Nav2."
+      ],
+      "architecture": [
+        "The base driver publishes wheel odometry and accepts cmd_vel.",
+        "SLAM Toolbox or a saved map provides the map frame.",
+        "Nav2 plans a path, follows it, and recovers when the local plan fails.",
+        "A costmap inflation radius must stay larger than the robot footprint."
+      ],
+      "stackIds": ["ros2", "nav2", "slam-toolbox", "linorobot2", "robot-localization", "turtlebot3", "sllidar-ros2"],
+      "steps": [
+        { "n": 1, "title": "Install a supported ROS 2 release", "detail": "Use the workbench compatibility matrix. Pair the ROS 2 release with the matching Ubuntu and Gazebo versions." },
+        { "n": 2, "title": "Drive a simulated rover", "detail": "Bring up TurtleBot 3 or Linorobot2 in simulation. Confirm /cmd_vel, /odom, /scan, and TF before navigation." },
+        { "n": 3, "title": "Map, then save the map", "detail": "Run SLAM Toolbox while teleoperating. Save the map only after loop closures look stable." },
+        { "n": 4, "title": "Launch Nav2", "detail": "Set the footprint and inflation in the costmap tool. Send a nearby goal first, then a goal across the map." },
+        { "n": 5, "title": "Move to the real rover", "detail": "Repeat the same topics and frames on hardware. Keep a hardware stop in reach. Recheck LiDAR height and wheel odometry scale." }
+      ],
+      "simFirst": [
+        "Finish the ROS 2 and Nav2 learning paths in simulation.",
+        "Send Nav2 goals only after TF and the costmap look right.",
+        "Copy the same frame names onto the real rover."
+      ],
+      "paperIds": ["2211.07752v1", "2003.00368v2", "1105.1186v1"],
+      "bay": "/labs/ground",
+      "tools": [
+        { "href": "/workbench?tool=compat", "label": "ROS 2 matrix" },
+        { "href": "/workbench?tool=costmap", "label": "Nav2 costmap" },
+        { "href": "/workbench?tool=diffdrive", "label": "Differential drive" }
+      ]
+    },
+    {
+      "id": "px4-quad-companion",
+      "title": "PX4 quadcopter with companion computer",
+      "goal": "Fly a PX4 quadrotor in simulation, then pair the flight controller with a companion computer over a documented ROS 2 or MAVLink bridge.",
+      "summary": "An aerial build: PX4 on the flight controller, a companion computer, and a sim-first offboard path.",
+      "domain": "air",
+      "difficulty": "advanced",
+      "time": "3 weekends",
+      "parts": [
+        { "name": "Quadcopter frame, motors, ESCs, and props", "qty": 1, "costUsd": 180, "massG": 700, "powerW": 0, "note": "Planning estimate for a small indoor or garden airframe. Hover power is listed on the battery row as a system figure." },
+        { "name": "Pixhawk-class flight controller", "qty": 1, "costUsd": 150, "massG": 40, "powerW": 2.5, "note": "PX4-supported board." },
+        { "name": "Companion computer", "qty": 1, "costUsd": 80, "massG": 50, "powerW": 10, "note": "Runs the ROS 2 or MAVSDK offboard node." },
+        { "name": "GPS and telemetry radio", "qty": 1, "costUsd": 40, "massG": 30, "powerW": 1, "note": "Needed for outdoor position hold. Indoor work can stay in simulation longer." },
+        { "name": "Flight battery", "qty": 1, "costUsd": 35, "massG": 250, "powerW": 280, "note": "Planning hover-power estimate for a small quad. Recheck with the UAV tool." },
+        { "name": "Power module, mounts, and wiring", "qty": 1, "costUsd": 25, "massG": 40, "powerW": 1, "note": "Keep the companion computer off the ESC BEC if the current budget is tight." }
+      ],
+      "wiring": [
+        "Connect the flight controller, GPS, and telemetry as the PX4 airframe reference shows.",
+        "Link the companion computer by UART or USB using the PX4 ROS 2 bridge or MAVROS.",
+        "Power the companion computer from a regulator that stays up when motors sag the pack.",
+        "Confirm NED versus ENU frames before any offboard takeoff command."
+      ],
+      "architecture": [
+        "PX4 runs attitude and position control on the flight controller.",
+        "The companion computer sends offboard setpoints. It does not replace the failsafe.",
+        "QGroundControl is the ground station for parameters, logs, and calibration.",
+        "Gazebo or another PX4 simulator is the first airframe."
+      ],
+      "stackIds": ["px4-autopilot", "px4-ros-com", "mavros", "pixhawk-hardware", "qgroundcontrol", "gazebo-sim", "px4-documentation"],
+      "steps": [
+        { "n": 1, "title": "Check thrust and hover", "detail": "Enter mass, rotor thrust, battery, and hover power in the air bay and UAV tool. A thrust-to-weight below 1.6 is a planning warning." },
+        { "n": 2, "title": "Fly PX4 in simulation", "detail": "Use the PX4 Gazebo flow. Take off, hold, and land in simulation before the real props are fitted." },
+        { "n": 3, "title": "Convert frames", "detail": "Use the pose tool NED/ENU preset. PX4 local setpoints and ROS ENU are easy to mix up on the first offboard flight." },
+        { "n": 4, "title": "Bring up the companion link", "detail": "Start px4_ros_com or MAVROS. Confirm vehicle status before streaming setpoints." },
+        { "n": 5, "title": "Hardware, props last", "detail": "Calibrate sensors with props removed. Fit props only for a tethered or wide-open first hover, with a configured failsafe." }
+      ],
+      "simFirst": [
+        "Complete a simulated takeoff, offboard hold, and land.",
+        "Check NED/ENU conversion on the workbench.",
+        "Keep the first hardware hover short, with a kill switch tested."
+      ],
+      "paperIds": ["2008.08835v2", "2211.07752v1"],
+      "bay": "/labs/air",
+      "tools": [
+        { "href": "/workbench?tool=uav", "label": "UAV thrust and hover" },
+        { "href": "/workbench?tool=quaternion&preset=ned-enu", "label": "NED/ENU pose" },
+        { "href": "/workbench?tool=compat", "label": "ROS 2 matrix" }
+      ]
+    },
+    {
+      "id": "lidar-slam-mapping-rig",
+      "title": "LiDAR SLAM mapping rig",
+      "goal": "Log LiDAR and IMU data, run a LiDAR-inertial odometry stack, and inspect the trajectory before the rig is treated as a map source.",
+      "summary": "A mapping payload: 3D LiDAR, IMU, onboard computer, and FAST-LIO2 or LIO-SAM.",
+      "domain": "ground",
+      "difficulty": "advanced",
+      "time": "2 weekends",
+      "parts": [
+        { "name": "3D LiDAR", "qty": 1, "costUsd": 400, "massG": 400, "powerW": 8, "note": "Planning estimate for a compact spinning or solid-state unit. Driver support decides the model." },
+        { "name": "IMU", "qty": 1, "costUsd": 40, "massG": 10, "powerW": 0.2, "note": "Needs a stable mount and a measured extrinsic to the LiDAR." },
+        { "name": "Onboard computer", "qty": 1, "costUsd": 150, "massG": 180, "powerW": 25, "note": "Must sustain the LiDAR packet rate and the odometry node." },
+        { "name": "Battery and regulator", "qty": 1, "costUsd": 50, "massG": 350, "powerW": 0, "note": "LiDAR and computer current add up quickly." },
+        { "name": "Rigid sensor mast and cables", "qty": 1, "costUsd": 30, "massG": 200, "powerW": 0, "note": "Flex in the mast shows up as a bad extrinsic." }
+      ],
+      "wiring": [
+        "Mount the LiDAR and IMU on one rigid body. Measure the transform; do not guess it.",
+        "Use the vendor driver, such as livox_ros_driver2, and confirm the point-cloud timestamp.",
+        "Give the LiDAR a dedicated power path if the datasheet asks for a surge margin.",
+        "Log a short bag before a long mapping walk."
+      ],
+      "architecture": [
+        "The driver publishes clouds and IMU samples with a shared clock.",
+        "FAST-LIO2 or LIO-SAM estimates pose and builds a local map.",
+        "GTSAM sits under LIO-SAM as the smoothing backend.",
+        "A trajectory evaluation tool such as evo is used after the run, not during bring-up."
+      ],
+      "stackIds": ["fast-lio", "lio-sam", "livox-ros-driver2", "gtsam", "ros2", "evo", "imu-tools"],
+      "steps": [
+        { "n": 1, "title": "Check bandwidth", "detail": "Enter the LiDAR rate and link capacity in the sensor-bandwidth tool. Dropped packets look like a SLAM failure." },
+        { "n": 2, "title": "Publish clouds and IMU", "detail": "Bring up the driver on the bench. Confirm frame ids, timestamps, and IMU units." },
+        { "n": 3, "title": "Set extrinsics", "detail": "Write the LiDAR-IMU transform into the odometry config. Inspect the TF tree on the workbench." },
+        { "n": 4, "title": "Run odometry on a short loop", "detail": "Walk or drive a closed loop. The end pose should return near the start. If it does not, recheck time sync and extrinsics." },
+        { "n": 5, "title": "Save the map", "detail": "Export the cloud only after the trajectory is stable. Keep the raw bag." }
+      ],
+      "simFirst": [
+        "Replay a public bag or a short self-recorded bag before a long outdoor run.",
+        "Confirm TF and timestamps on the bench.",
+        "Treat the first live map as a check, not a survey."
+      ],
+      "paperIds": ["2107.06829v1", "2007.00258v3", "2007.11898v2"],
+      "bay": "/labs/ground",
+      "tools": [
+        { "href": "/workbench?tool=bandwidth", "label": "Sensor bandwidth" },
+        { "href": "/workbench?tool=tftree", "label": "TF tree" },
+        { "href": "/workbench?tool=qos", "label": "DDS / QoS" }
+      ]
+    },
+    {
+      "id": "low-cost-arm-act",
+      "title": "Low-cost arm with ACT and LeRobot",
+      "goal": "Assemble a low-cost arm, collect demonstrations, and train an ACT or LeRobot policy in simulation or on the bench with the workspace cleared.",
+      "summary": "A manipulation bench: SO-ARM100 or ALOHA-style hardware, LeRobot, and ACT.",
+      "domain": "core-stack",
+      "difficulty": "intermediate",
+      "time": "2 weekends",
+      "parts": [
+        { "name": "Low-cost arm kit", "qty": 1, "costUsd": 220, "massG": 1200, "powerW": 0, "note": "Planning estimate for an SO-ARM100-class kit. Check the catalog hardware notes before ordering." },
+        { "name": "Bus servos already in the kit", "qty": 1, "costUsd": 0, "massG": 0, "powerW": 25, "note": "Planning peak servo power while moving. Idle draw is lower." },
+        { "name": "Wrist or overhead camera", "qty": 1, "costUsd": 40, "massG": 40, "powerW": 2, "note": "Keep lighting stable across demonstrations." },
+        { "name": "Leader arm or teleop device", "qty": 1, "costUsd": 180, "massG": 900, "powerW": 8, "note": "Needed if you copy the ALOHA demonstration setup. Skip if you teleoperate another way." },
+        { "name": "Training computer with a GPU", "qty": 1, "costUsd": 0, "massG": 0, "powerW": 0, "note": "Use a machine you already have. This recipe does not price a new workstation." },
+        { "name": "Power supply, table clamp, and cables", "qty": 1, "costUsd": 35, "massG": 300, "powerW": 2, "note": "Clamp the base. A walking arm is a wiring fault waiting to happen." }
+      ],
+      "wiring": [
+        "Power servos from the supply the kit specifies. Do not power them from a computer USB port.",
+        "Connect the servo bus in the order the firmware expects, then scan ids.",
+        "Mount the camera so the gripper and the workspace stay in frame.",
+        "Keep a hardware power cut within reach."
+      ],
+      "architecture": [
+        "LeRobot records observations and actions.",
+        "ACT predicts action chunks from those demonstrations.",
+        "Diffusion Policy is an alternate imitation baseline on the same demonstrations.",
+        "OpenVLA is a later language-conditioned policy, not the first bring-up step."
+      ],
+      "stackIds": ["lerobot", "act", "so-arm100", "aloha", "diffusion-policy", "openvla"],
+      "steps": [
+        { "n": 1, "title": "Check the arm model", "detail": "Inspect URDF inertia and the TF tree before the first powered motion. A wrong joint axis will look like a policy bug later." },
+        { "n": 2, "title": "Teleoperate and record", "detail": "Collect a small set of demonstrations of one task. Keep camera pose and lighting fixed." },
+        { "n": 3, "title": "Train ACT or a LeRobot policy", "detail": "Start from the catalog ACT and LeRobot records. Overfit a tiny set first so you know the pipeline writes actions the arm can play back." },
+        { "n": 4, "title": "Replay with a clear workspace", "detail": "Play the policy at a reduced speed. Stop if the arm leaves the demonstrated workspace." },
+        { "n": 5, "title": "Optional later policies", "detail": "After ACT replay works, try Diffusion Policy on the same data. Leave OpenVLA until the camera, action space, and safety stop already work." }
+      ],
+      "simFirst": [
+        "Replay recorded actions in the URDF viewer or a simulator if the kit provides one.",
+        "Confirm joint limits on the real arm at low speed.",
+        "Train on a handful of episodes before a long collection session."
+      ],
+      "paperIds": ["2304.13705v1", "2303.04137v5", "2406.09246v3"],
+      "bay": "/labs/humanoids",
+      "tools": [
+        { "href": "/workbench?tool=urdf", "label": "URDF check" },
+        { "href": "/workbench?tool=inertia", "label": "Inertia" },
+        { "href": "/workbench?tool=tftree", "label": "TF tree" }
+      ]
+    },
+    {
+      "id": "legged-rl-sim",
+      "title": "Legged RL in simulation",
+      "goal": "Train a walking policy for a legged robot in simulation, inspect the URDF, and keep hardware off until the simulated gait is stable.",
+      "summary": "A sim-first locomotion loop using legged_gym, RSL-RL, and Isaac Lab or a MuJoCo model.",
+      "domain": "humanoids",
+      "difficulty": "research",
+      "time": "2 weekends in simulation",
+      "parts": [
+        { "name": "Training workstation with a supported GPU", "qty": 1, "costUsd": 0, "massG": 0, "powerW": 0, "note": "Use a machine you already have. Simulator support depends on the GPU and driver, which this recipe does not price." },
+        { "name": "Legged robot model", "qty": 1, "costUsd": 0, "massG": 0, "powerW": 0, "note": "Start from a catalog model such as a Unitree description or MuJoCo Menagerie, not a newly invented URDF." },
+        { "name": "Optional later: physical quadruped", "qty": 1, "costUsd": 0, "massG": 0, "powerW": 0, "note": "Hardware is out of scope until the simulated policy walks. Do not treat this recipe as a purchase list for a robot dog." }
+      ],
+      "wiring": [
+        "This recipe stays in simulation. No motor power is required.",
+        "If a later hardware trial is planned, keep the vendor emergency stop and a clear floor.",
+        "Match joint order, default pose, and action scale between the trainer and the model file."
+      ],
+      "architecture": [
+        "Isaac Lab or legged_gym steps thousands of simulated robots in parallel.",
+        "RSL-RL trains the locomotion policy.",
+        "The humanoid bay is a balance check, not a replacement for the trainer.",
+        "A successful sim walk is still not a hardware result."
+      ],
+      "stackIds": ["legged-gym", "rsl-rl", "isaac-lab", "unitree-rl-gym", "mujoco", "mujoco-menagerie"],
+      "steps": [
+        { "n": 1, "title": "Inspect the model", "detail": "Run the URDF check and inertia tool. Confirm mass, joint limits, and a standing pose." },
+        { "n": 2, "title": "Open the humanoid bay", "detail": "Use stance and lean as a sanity check for the standing robot. The bay does not train a policy." },
+        { "n": 3, "title": "Launch a documented trainer", "detail": "Follow the legged_gym or Isaac Lab record. Start from the published task, not a rewritten reward." },
+        { "n": 4, "title": "Watch a short run", "detail": "Confirm rewards, terminations, and that the robot stays above the floor. A falling spawn pose is a model bug." },
+        { "n": 5, "title": "Export only after a stable gait", "detail": "Save the checkpoint and the config. Hardware transfer is a separate, later procedure." }
+      ],
+      "simFirst": [
+        "Stay in simulation for this whole recipe.",
+        "Reproduce a published walk before changing the reward.",
+        "Do not power a real robot from this page."
+      ],
+      "paperIds": ["1901.08652v1", "2109.11978v3"],
+      "bay": "/labs/humanoids",
+      "tools": [
+        { "href": "/workbench?tool=urdf", "label": "URDF check" },
+        { "href": "/workbench?tool=inertia", "label": "Inertia" },
+        { "href": "/labs/humanoids", "label": "Humanoid bay" }
+      ]
+    }
+  ]
+}

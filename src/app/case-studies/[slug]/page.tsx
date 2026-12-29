@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { caseGroup, caseStudies, resourcesBySlugs } from "@/lib/catalog";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return caseStudies.map((item) => ({ slug: item.slug }));
 }

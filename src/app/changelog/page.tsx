@@ -10,6 +10,16 @@ export const metadata = { title: "Changelog" };
 const ENTRIES = [
   {
     date: "2026-12-29",
+    title: "Landmark papers and Lab recipes",
+    items: [
+      "The catalog now records 12 landmark papers, kept apart from the daily recent-papers feed.",
+      "The wiki adds a Landmark papers view, with a one-line reason each paper matters and links to related stacks.",
+      "Lab adds six build recipes, a bill of materials with planning totals, and links into the existing 3D bays and workbench tools.",
+      "The header now includes Lab.",
+    ],
+  },
+  {
+    date: "2026-12-29",
     title: "Catalog fill and browse redesign",
     items: [
       "The catalog now holds 191 stacks, with the 29 Dec 2026 check date.",

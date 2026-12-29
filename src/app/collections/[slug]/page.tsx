@@ -3,8 +3,6 @@ import { Breadcrumb } from "@/components/breadcrumb";
 import { ResourceTable } from "@/components/resource-table";
 import { collections, resourcesBySlugs } from "@/lib/catalog";
 
-export const instant = false;
-
 export function generateStaticParams() {
   return collections.map((item) => ({ slug: item.slug }));
 }

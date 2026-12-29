@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
 import { coreStackSlugs, domains, learningPaths, resources, resourcesBySlugs } from "@/lib/catalog";
-import { FEEDS_CHECKED, wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { FEEDS_CHECKED, landmarkPapers, wikiPapers, wikiRepositories } from "@/lib/feeds";
 import { libraryItems } from "@/lib/library";
 
 export const metadata = { title: "Wiki" };
@@ -29,8 +29,8 @@ export default function WikiPage() {
         </Link>
         <Link href="/wiki/papers" className="float-card p-5 hover:-translate-y-0.5">
           <p className="font-mono text-[11px] text-muted-foreground">Research</p>
-          <h2 className="mt-1 text-base">{wikiPapers.length} recent cs.RO papers</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Titles and authors from the public arXiv feed.</p>
+          <h2 className="mt-1 text-base">{landmarkPapers.length} landmark papers</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{wikiPapers.length} recent cs.RO titles sit in a separate daily feed.</p>
         </Link>
         <Link href="/wiki/projects" className="float-card p-5 hover:-translate-y-0.5">
           <p className="font-mono text-[11px] text-muted-foreground">Projects</p>
