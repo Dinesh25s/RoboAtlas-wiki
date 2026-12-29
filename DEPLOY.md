@@ -24,7 +24,7 @@ Set these in the Amplify console for the `antigravity` branch. None of them are 
 
 | Name | Required | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes, after the Amplify URL exists | Canonical origin for metadata, sitemap, and JSON-LD. Use the Amplify URL or the custom domain, with `https://` and no trailing slash. If it is unset, the app falls back to `http://127.0.0.1:43127`. |
+| `NEXT_PUBLIC_SITE_URL` | No | Canonical origin for metadata, sitemap, and JSON-LD. Use the Amplify URL or the custom domain, with `https://` and no trailing slash. If it is unset, production builds use `https://roboatlas.amplify.app` and local development uses `http://127.0.0.1:43127`. |
 | `NEXT_PUBLIC_BMC_USERNAME` | No | Buy Me a Coffee username. The support page hides the coffee link when this is empty. |
 | `NEXT_PUBLIC_GITHUB_SITE_URL` | No | Wiki GitHub URL. Defaults to `https://github.com/Dinesh25s/RoboAtlas-wiki`. |
 | `NEXT_PUBLIC_GITHUB_CATALOG_URL` | No | Catalog GitHub URL. Defaults to `https://github.com/Dinesh25s/RoboAtlas`. |
@@ -39,7 +39,7 @@ Set these in the Amplify console for the `antigravity` branch. None of them are 
 4. Select the repository `Dinesh25s/RoboAtlas-wiki` and the branch `antigravity`.
 5. Leave the detected Next.js SSR settings in place. Confirm that Amplify is using the root `amplify.yml`, with artifacts in `.next`.
 6. Allow Amplify Hosting compute to create a service role, or attach an existing role.
-7. Add the environment variables above. Set `NEXT_PUBLIC_SITE_URL` after Amplify shows the branch URL, then redeploy.
+7. Add any optional environment variables above. Production builds already use `https://roboatlas.amplify.app` when `NEXT_PUBLIC_SITE_URL` is unset.
 8. Review the settings and choose **Save and deploy**.
 9. After the build finishes, open the branch URL and check `/`, `/lab`, and `/wiki/papers/landmark`.
 
