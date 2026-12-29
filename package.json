@@ -26,6 +26,7 @@
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
     "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -33,6 +34,7 @@
     "@types/three": "^0.188.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "postcss": "^8.5.35",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
