@@ -15,7 +15,7 @@ Do not add invented star counts, street prices, hardware trials, or copied book 
 1. Edit the matching file under `src/data/`.
 2. Keep every catalog stack. Mark a dead or archived project instead of deleting its history.
 3. Run `npm run validate` and `npm run build`.
-4. Refresh the separate catalog with `npm --prefix catalog run sync && npm --prefix catalog run check`.
+4. Refresh the separate catalog with `npm --prefix catalog run sync && npm --prefix catalog run check`. Landmark papers live in `src/data/feeds.json` and `catalog/data/papers.json`. Sync copies that list and must not drop it.
 5. Open a pull request that names the source URL for each changed fact.
 
 ## Licenses

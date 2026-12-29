@@ -8,6 +8,7 @@ const PRIMARY = [
   { href: "/explore", label: "Catalog" },
   { href: "/domains", label: "Domains" },
   { href: "/learn", label: "Learn" },
+  { href: "/lab", label: "Lab" },
   { href: "/workbench", label: "Tools" },
   { href: "/about", label: "About" },
 ];
@@ -22,7 +23,7 @@ const REFERENCE = [
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   if (href === "/explore") return pathname.startsWith("/explore") || pathname.startsWith("/resources");
-  if (href === "/labs/ground") return pathname.startsWith("/labs");
+  if (href === "/lab") return pathname === "/lab" || pathname.startsWith("/lab/") || pathname.startsWith("/labs");
   if (href === "/domains") return pathname === "/domains";
   return pathname === href || pathname.startsWith(`${href}/`);
 }

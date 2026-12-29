@@ -1,6 +1,7 @@
 import { COMPAT_ROWS } from "@/lib/compat";
 import { domains, learningPaths, resources } from "@/lib/catalog";
-import { wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { landmarkPapers, wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { labRecipes } from "@/lib/lab";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 import { DOMAIN_DEPTH, MATRIX_SYNC } from "@/lib/trust";
 
@@ -25,6 +26,8 @@ export function GET() {
     compatibility: COMPAT_ROWS,
     wiki: "/wiki",
     papers: wikiPapers.map((paper) => ({ id: paper.id, title: paper.title, url: paper.url })),
+    landmarkPapers: landmarkPapers.map((paper) => ({ id: paper.id, title: paper.title, url: paper.url, why: paper.why, stackIds: paper.stackIds })),
+    lab: labRecipes.map((recipe) => ({ id: recipe.id, title: recipe.title, href: `/lab/${recipe.id}` })),
     projects: wikiRepositories.map((repo) => ({ id: repo.id, title: repo.title, href: repo.href, url: repo.url })),
     start: "/start",
     library: "/library",

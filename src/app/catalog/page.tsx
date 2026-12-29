@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
 import { domains, resources } from "@/lib/catalog";
-import { wikiPapers } from "@/lib/feeds";
+import { landmarkPapers, wikiPapers } from "@/lib/feeds";
 import { libraryItems } from "@/lib/library";
 import { CATALOG_CHECKED, GITHUB_CATALOG_URL } from "@/lib/site";
 
@@ -127,6 +127,22 @@ export default function CatalogPage() {
           <Link href="/library" className="text-sm text-primary hover:underline">Open the library</Link>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{library.length} library records, including foundations, courses, docs, simulators, and books.</p>
+      </section>
+
+      <section className="mt-12">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-lg">Landmark papers</h2>
+          <Link href="/wiki/papers/landmark" className="text-sm text-primary hover:underline">Landmark papers view</Link>
+        </div>
+        <ul className="mt-3 divide-y divide-border border border-border">
+          {landmarkPapers.map((paper) => (
+            <li key={paper.id} className="px-4 py-3">
+              <a href={paper.url} className="text-sm font-medium text-primary underline underline-offset-2" rel="noreferrer">{paper.title}</a>
+              <p className="mt-1 text-xs text-muted-foreground">{paper.why}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{paper.published} · {paper.authors.join(", ")}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-12 pb-6">

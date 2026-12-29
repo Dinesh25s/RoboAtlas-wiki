@@ -29,11 +29,15 @@ npm start
 
 `npm run ingest` pulls public arXiv `cs.RO` titles and rechecks catalog GitHub URLs. It stores metadata only.
 
+Amplify Hosting notes for the `antigravity` branch are in [DEPLOY.md](DEPLOY.md).
+
 ## What to open
 
 - `/` — headline, live counts, search, domain cards, and learning paths
 - `/wiki` — encyclopedia index
 - `/wiki/papers` — landmark papers, then recent arXiv robotics papers
+- `/wiki/papers/landmark` — landmark papers view, separate from the daily feed
+- `/lab` — build recipes, with links into the 3D bays and workbench tools
 - `/wiki/projects` — catalog GitHub records
 - `/start` — beginner sequence from software tools to one documented demo
 - `/library` — foundations, courses, official docs, simulators, books, communities, and starter projects
@@ -48,8 +52,10 @@ npm start
 - `/support` — keep the wiki free
 - `/llms.txt`, `/llms-full.txt`, and `/hub-index.json` — machine-readable index generated from the catalog
 
+The header is Catalog, Domains, Learn, Lab, Tools, and About.
+
 The interface uses a light desktop canvas with a faint dot grid, white floating cards, and a dark mode toggle. Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
 
 ## Data notes
 
-Stack facts were imported from the previous source catalog. The 29 Dec 2026 catalog fill added the checked stacks, library records, and papers. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures are planning estimates. Paper abstracts are not copied. Landmark papers stay empty until a checked list is recorded.
+Stack facts were imported from the previous source catalog. The 29 Dec 2026 catalog fill added the checked stacks, library records, and papers. License badges, ended ROS releases, and quiet repositories stay visible. Domain deployment notes have no source URL and are labeled as reported. Workbench figures and Lab bill-of-materials totals are planning estimates. Paper abstracts are not copied. Landmark papers are a checked foundational list, stored apart from the daily recent-papers feed.

@@ -1,6 +1,7 @@
 import { COMPAT_ROWS } from "@/lib/compat";
 import { domains, learningPaths, resources, searchResources } from "@/lib/catalog";
-import { wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { landmarkPapers, wikiPapers, wikiRepositories } from "@/lib/feeds";
+import { labRecipes } from "@/lib/lab";
 import { libraryItems } from "@/lib/library";
 
 export type SearchHit = {
@@ -25,7 +26,9 @@ const TOOLS: SearchHit[] = [
   { href: "/start", title: "Start path", detail: "Foundations, simulator, ROS 2, one demo, then a domain", kind: "Page" },
   { href: "/library", title: "Resource library", detail: "Courses, official docs, simulators, books, and starter projects", kind: "Page" },
   { href: "/wiki", title: "Robotics wiki", detail: "Domains, stacks, papers, and GitHub records", kind: "Page" },
-  { href: "/wiki/papers", title: "Research papers", detail: "Recent arXiv cs.RO titles", kind: "Page" },
+  { href: "/wiki/papers", title: "Research papers", detail: "Landmark papers, then recent arXiv cs.RO titles", kind: "Page" },
+  { href: "/wiki/papers/landmark", title: "Landmark papers", detail: "Foundational robotics papers, separate from the daily feed", kind: "Page" },
+  { href: "/lab", title: "RoboAtlas Lab", detail: "Build recipes, 3D bays, and workbench tools", kind: "Page" },
   { href: "/wiki/projects", title: "Open-source projects", detail: "Catalog GitHub records", kind: "Page" },
   { href: "/catalog", title: "RoboAtlas catalog", detail: "Maintained stacks, books, courses, and papers", kind: "Page" },
   { href: "/open-source", title: "Open source", detail: "MIT code and CC BY-SA catalog", kind: "Page" },
@@ -78,6 +81,15 @@ export function searchHub(query: string): SearchHit[] {
     detail: `${row.ubuntu} · ${row.gazebo} · EOL ${row.eol}`,
     kind: "Matrix",
   }));
+  const landmarkHits = landmarkPapers
+    .filter((paper) => `${paper.title} ${paper.authors.join(" ")} ${paper.id} ${paper.why || ""}`.toLowerCase().includes(q))
+    .slice(0, 3)
+    .map((paper) => ({
+      href: "/wiki/papers/landmark",
+      title: paper.title,
+      detail: paper.why || `${paper.published} · ${paper.authors.join(", ")}`,
+      kind: "Landmark",
+    }));
   const paperHits = wikiPapers
     .filter((paper) => `${paper.title} ${paper.authors.join(" ")} ${paper.id}`.toLowerCase().includes(q))
     .slice(0, 3)
@@ -86,6 +98,15 @@ export function searchHub(query: string): SearchHit[] {
       title: paper.title,
       detail: `${paper.published} · ${paper.authors.join(", ")}`,
       kind: "Paper",
+    }));
+  const recipeHits = labRecipes
+    .filter((recipe) => `${recipe.title} ${recipe.goal} ${recipe.summary} ${recipe.stackIds.join(" ")}`.toLowerCase().includes(q))
+    .slice(0, 3)
+    .map((recipe) => ({
+      href: `/lab/${recipe.id}`,
+      title: recipe.title,
+      detail: recipe.summary,
+      kind: "Lab",
     }));
   const projectHits = wikiRepositories
     .filter((repo) => `${repo.title} ${repo.summary} ${repo.url}`.toLowerCase().includes(q))
@@ -97,7 +118,7 @@ export function searchHub(query: string): SearchHit[] {
       kind: "Project",
     }));
 
-  return [...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
+  return [...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...recipeHits, ...landmarkHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
 }
 
 export type SearchGroup = {
@@ -140,6 +161,30 @@ export function searchHubGroups(query: string): SearchGroup[] {
           title: path.title,
           detail: path.description,
           kind: "Path",
+        })),
+    },
+    {
+      label: "Lab",
+      hits: labRecipes
+        .filter((recipe) => `${recipe.title} ${recipe.goal} ${recipe.summary} ${recipe.stackIds.join(" ")}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((recipe) => ({
+          href: `/lab/${recipe.id}`,
+          title: recipe.title,
+          detail: recipe.summary,
+          kind: "Lab",
+        })),
+    },
+    {
+      label: "Landmark papers",
+      hits: landmarkPapers
+        .filter((paper) => `${paper.title} ${paper.authors.join(" ")} ${paper.id} ${paper.why || ""}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((paper) => ({
+          href: "/wiki/papers/landmark",
+          title: paper.title,
+          detail: paper.why || `${paper.published} · ${paper.authors.join(", ")}`,
+          kind: "Landmark",
         })),
     },
     {

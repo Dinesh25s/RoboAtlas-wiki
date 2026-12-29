@@ -70,6 +70,8 @@ async function verify(url) {
   }
 }
 
+const previous = JSON.parse(await readFile(new URL("../src/data/feeds.json", import.meta.url), "utf8"));
+
 const papers = [];
 for (const paper of await arxivPapers()) {
   if (await verify(paper.url)) papers.push(paper);
@@ -85,6 +87,7 @@ const feeds = {
   note: "Public metadata only. Paper abstracts and repository source are not copied. Catalog GitHub records keep the star counts and activity labels already stored on 25 Dec 2026. A paper is kept only when its arXiv URL answered successfully on the check date.",
   papers,
   repositories: repos,
+  landmark: previous.landmark || [],
 };
 
 await writeFile(new URL("../src/data/feeds.json", import.meta.url), `${JSON.stringify(feeds, null, 2)}\n`);

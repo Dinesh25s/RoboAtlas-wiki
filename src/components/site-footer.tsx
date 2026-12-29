@@ -8,14 +8,17 @@ const GROUPS = [
       { href: "/explore", label: "Catalog" },
       { href: "/domains", label: "Domains" },
       { href: "/learn", label: "Learn" },
+      { href: "/lab", label: "Lab" },
       { href: "/library", label: "Library" },
       { href: "/wiki/papers", label: "Papers" },
+      { href: "/wiki/papers/landmark", label: "Landmark papers" },
     ],
   },
   {
     title: "Tools",
     links: [
       { href: "/workbench", label: "Workbench" },
+      { href: "/labs/ground", label: "3D bays" },
       { href: "/compare", label: "Compare" },
       { href: "/start", label: "Start" },
       { href: "/saved", label: "Saved" },

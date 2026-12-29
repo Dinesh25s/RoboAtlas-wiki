@@ -18,6 +18,7 @@ const NAV = [
   { href: "/explore", label: "Catalog" },
   { href: "/domains", label: "Domains" },
   { href: "/learn", label: "Learn" },
+  { href: "/lab", label: "Lab" },
   { href: "/workbench", label: "Tools" },
   { href: "/about", label: "About" },
 ];
@@ -169,7 +170,7 @@ export function SiteHeader() {
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search stacks, library, paths, and papers</DialogTitle>
+            <DialogTitle>Search stacks, library, paths, papers, and lab recipes</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus

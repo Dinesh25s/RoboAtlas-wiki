@@ -9,7 +9,7 @@
     "start": "next start -H 127.0.0.1 -p 43127",
     "lint": "eslint",
     "ingest": "node scripts/ingest-feeds.mjs",
-    "validate": "node scripts/validate-feeds.mjs"
+    "validate": "node scripts/validate-feeds.mjs && node scripts/validate-lab.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
