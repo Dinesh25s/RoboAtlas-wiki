@@ -55,6 +55,7 @@ export function SiteFooter() {
       <div className="shell flex flex-wrap gap-4 pb-6 text-xs text-muted-foreground">
         {GITHUB_SITE_URL ? <a href={GITHUB_SITE_URL} className="hover:text-foreground" rel="noreferrer">Wiki on GitHub</a> : null}
         {GITHUB_CATALOG_URL ? <a href={GITHUB_CATALOG_URL} className="hover:text-foreground" rel="noreferrer">Catalog on GitHub</a> : null}
+        <a href="/cloud.html" className="hover:text-foreground">Cloud library &amp; submissions</a>
         <Link href="/llms.txt" className="hover:text-foreground">llms.txt</Link>
       </div>
     </footer>
