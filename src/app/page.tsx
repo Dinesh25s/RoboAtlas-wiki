@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeHero } from "@/components/home-hero-client";
 import { JsonLd } from "@/components/json-ld";
 import { atlasDomains, domainCounts } from "@/lib/atlas";
 import { featuredBooks, shelfBooks } from "@/lib/books";
@@ -15,6 +16,35 @@ export default function HomePage() {
   const totals = featured ? bomTotals(featured) : null;
 
   return (
+    <div>
+      <section className="relative min-h-[78vh] overflow-hidden bg-[#070908] text-[#f4f7f2]">
+        <HomeHero />
+        <div className="relative z-10 mx-auto flex min-h-[78vh] w-[min(1520px,calc(100%-1.5rem))] flex-col justify-end gap-6 px-1 pb-8 pt-28">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#c6f26a]">{SITE_TAGLINE}</p>
+            <h1 className="mt-3 text-[2.8rem] font-medium leading-[0.95] md:text-[4.6rem]">Robotics <span className="text-white/45">atlas</span></h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-white/70">Checked stacks, free books, landmark papers, and a 3D lab. Read a domain, open a book, then size the hardware in the browser.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/lab" className="inline-flex h-11 items-center rounded-full bg-[#c6f26a] px-5 text-sm font-medium text-[#10200a]">Open the lab</Link>
+              <Link href="/domains" className="inline-flex h-11 items-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-white backdrop-blur">Browse domains</Link>
+            </div>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            {[
+              [resources.length, "Stacks"],
+              [shelfBooks.length, "Free books"],
+              [wikiPapers.length + landmarkPapers.length, "Papers"],
+              [labRecipes.length, "Lab recipes"],
+              [domains.length, "Domains"],
+            ].map(([value, label]) => (
+              <div key={String(label)} className="rounded-[22px] border border-white/12 bg-black/35 px-4 py-3 backdrop-blur-xl">
+                <dt className="text-[11px] uppercase tracking-[0.14em] text-white/55">{label}</dt>
+                <dd className="mt-1 text-3xl font-medium tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
     <div className="shell py-10">
       <JsonLd
         data={{
@@ -27,7 +57,7 @@ export default function HomePage() {
       />
 
       <section className="pb-8">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {[
             ["/domains", "Domains", "Every stack, grouped by robot family."],
             ["/library", "Library", "Free books you can open and read."],
@@ -41,34 +71,6 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-      </section>
-
-      <section className="grid gap-8 pb-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">{SITE_TAGLINE}</p>
-          <h1 className="mt-3 max-w-3xl text-[2.5rem] leading-[1.05] md:text-[3.6rem]">All robotics in one place.</h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-            RoboAtlas is an open catalog of checked stacks, free books, landmark papers, and lab recipes. Read a domain, open a book, then size the hardware in the browser.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/domains" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">Browse domains</Link>
-            <Link href="/library" className="inline-flex h-10 items-center rounded-full border border-border bg-card px-5 text-sm font-medium">Open the library</Link>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
-          {[
-            [resources.length, "Stacks"],
-            [shelfBooks.length, "Free books"],
-            [wikiPapers.length + landmarkPapers.length, "Papers"],
-            [labRecipes.length, "Lab recipes"],
-            [domains.length, "Domains"],
-          ].map(([value, label]) => (
-            <div key={String(label)} className="float-card px-4 py-3">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="font-heading text-2xl tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section className="mt-4">
@@ -146,6 +148,7 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
+    </div>
     </div>
   );
 }

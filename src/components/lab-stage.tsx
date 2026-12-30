@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Html, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Environment, Html, Line, OrbitControls } from "@react-three/drei";
 import { useMemo, useRef, type ReactNode } from "react";
 import { Box3, MathUtils, Vector3, type Group } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -85,11 +85,14 @@ function Part({
         {children}
       </group>
       {labels && showLabel ? (
-        <Html center position={labelOffset || stagger(id)} style={{ pointerEvents: "none" }} zIndexRange={[10, 0]}>
-          <span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] leading-none shadow ${active ? "bg-[#f0d7a2] text-[#1b1d22]" : "bg-[#1b1d22]/90 text-[#f4f0e6]"}`}>
-            {name}
-          </span>
-        </Html>
+        <>
+          <Line points={[[0, 0, 0], labelOffset || stagger(id)]} color={active ? "#c6f26a" : "#d7ddd4"} lineWidth={1} />
+          <Html center position={labelOffset || stagger(id)} style={{ pointerEvents: "none" }} zIndexRange={[10, 0]}>
+            <span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] leading-none shadow ${active ? "bg-[#c6f26a] text-[#10200a]" : "bg-[#0c100e]/90 text-[#f4f7f2]"}`}>
+              {name}
+            </span>
+          </Html>
+        </>
       ) : null}
       {active ? <mesh position={[0, -0.02, 0]}><sphereGeometry args={[0.035, 10, 8]} /><meshBasicMaterial color="#f0d7a2" /></mesh> : null}
     </group>
@@ -100,7 +103,7 @@ function stagger(id: string): [number, number, number] {
   let hash = 0;
   for (let i = 0; i < id.length; i += 1) hash = (hash * 33 + id.charCodeAt(i)) % 7;
   const side = hash % 2 === 0 ? 1 : -1;
-  return [side * (0.12 + (hash % 3) * 0.04), 0.16 + (hash % 4) * 0.05, 0];
+  return [side * (0.22 + (hash % 3) * 0.06), 0.2 + (hash % 4) * 0.07, side * 0.04];
 }
 
 function Rover({ pose, onSelect }: { pose: StagePose; onSelect: (id: string) => void }) {
@@ -339,13 +342,22 @@ function Arm({ pose, onSelect }: { pose: StagePose; onSelect: (id: string) => vo
 
 function Dog({ pose, onSelect }: { pose: StagePose; onSelect: (id: string) => void }) {
   const root = useRef<Group>(null);
+  const legsRef = useRef<Array<Group | null>>([]);
   useFrame(({ clock }) => {
-    if (!root.current || pose.reduced) return;
+    if (!root.current) return;
     const t = clock.getElapsedTime() * pose.gaitSpeed;
-    if (pose.gait === "Trot") root.current.position.y = Math.abs(Math.sin(t * 5)) * 0.05;
+    if (pose.reduced) return;
+    if (pose.gait === "Trot") root.current.position.y = Math.abs(Math.sin(t * 5)) * 0.04;
     else if (pose.gait === "Sit") root.current.rotation.x = 0.25;
     else if (pose.gait === "Lie down") root.current.position.y = -0.16;
     else root.current.position.y = (pose.height - 0.5) * 0.15;
+    legsRef.current.forEach((leg, index) => {
+      if (!leg) return;
+      const phase = pose.gait === "Trot" ? t * 6 + (index % 2 === 0 ? 0 : Math.PI) : 0;
+      leg.rotation.x = pose.gait === "Sit" ? 0.7 : Math.sin(phase) * 0.45;
+      const shin = leg.children[1];
+      if (shin) shin.rotation.x = pose.gait === "Trot" ? 0.35 + Math.max(0, Math.sin(phase)) * 0.4 : 0.25;
+    });
   });
   const names = Object.fromEntries(partsFor("dog").map((part) => [part.id, part.name]));
   const common = { selected: pose.selected, highlight: pose.highlight, labels: pose.labels, shown: pose.shown, onSelect };
@@ -359,22 +371,26 @@ function Dog({ pose, onSelect }: { pose: StagePose; onSelect: (id: string) => vo
     <group ref={root}>
       <Part id="dogBody" name={names.dogBody} {...common}>
         <mesh position={[0, 0.52, 0]} castShadow><boxGeometry args={[0.78, 0.2, 0.34]} />{surface("paint", "#e8edf1", common.selected === "dogBody")}</mesh>
+        <mesh position={[0, 0.64, 0]} castShadow><boxGeometry args={[0.5, 0.04, 0.22]} />{surface("metal", "#9aa3a0", false)}</mesh>
       </Part>
       <Part id="dogHead" name={names.dogHead} position={[0.46, 0.58, 0]} {...common}>
         <mesh castShadow><boxGeometry args={[0.2, 0.14, 0.18]} />{surface("plastic", "#2c333a", false)}</mesh>
         <mesh position={[0.1, 0, 0]}><boxGeometry args={[0.04, 0.05, 0.1]} />{surface("plastic", "#11181d", false)}</mesh>
+        <mesh position={[0.12, 0.02, 0.04]}><sphereGeometry args={[0.018, 10, 8]} /><meshStandardMaterial color="#c6f26a" emissive="#c6f26a" emissiveIntensity={0.6} /></mesh>
       </Part>
       <Part id="dogBattery" name={names.dogBattery} position={[-0.08, 0.4, 0]} {...common}><mesh castShadow><boxGeometry args={[0.26, 0.08, 0.2]} />{surface("plastic", "#1f4f78", false)}</mesh></Part>
       <Part id="dogCompute" name={names.dogCompute} position={[0.1, 0.66, 0]} {...common}><mesh castShadow><boxGeometry args={[0.2, 0.04, 0.16]} />{surface("pcb", "#1d6b45", false)}</mesh></Part>
       <Part id="dogImu" name={names.dogImu} position={[0, 0.66, 0.12]} {...common}><mesh><boxGeometry args={[0.06, 0.03, 0.06]} />{surface("pcb", "#245c8a", false)}</mesh></Part>
-      {legs.map(([hip, leg, x, z]) => (
-        <group key={`${hip}${z}`} position={[x, 0.46, z]}>
+      {legs.map(([hip, leg, x, z], index) => (
+        <group key={`${hip}${z}`} position={[x, 0.46, z]} ref={(node) => { legsRef.current[index] = node; }}>
           <Part id={hip} name={names[hip]} {...common}><mesh castShadow><sphereGeometry args={[0.055, 12, 10]} />{surface("metal", "#c9842a", false)}</mesh></Part>
-          <Part id={leg} name={names[leg]} position={[0, -0.2, 0]} {...common}>
-            <mesh castShadow><boxGeometry args={[0.06, 0.28, 0.06]} />{surface("paint", "#d5dde3", false)}</mesh>
-            <mesh position={[0.02, -0.2, 0]} rotation={[0.4, 0, 0]} castShadow><boxGeometry args={[0.05, 0.22, 0.05]} />{surface("metal", "#8b969e", false)}</mesh>
-            <mesh position={[0.04, -0.32, 0]} castShadow><boxGeometry args={[0.08, 0.04, 0.07]} />{surface("rubber", "#2a2e33", false)}</mesh>
-          </Part>
+          <group position={[0, -0.2, 0]}>
+            <Part id={leg} name={names[leg]} showLabel={index < 2} {...common}>
+              <mesh castShadow><boxGeometry args={[0.06, 0.28, 0.06]} />{surface("paint", "#d5dde3", false)}</mesh>
+              <mesh position={[0.02, -0.2, 0]} rotation={[0.4, 0, 0]} castShadow><boxGeometry args={[0.05, 0.22, 0.05]} />{surface("metal", "#8b969e", false)}</mesh>
+              <mesh position={[0.04, -0.32, 0]} castShadow><boxGeometry args={[0.08, 0.04, 0.07]} />{surface("rubber", "#2a2e33", false)}</mesh>
+            </Part>
+          </group>
         </group>
       ))}
     </group>
@@ -509,9 +525,9 @@ export function LabStage({
   autoRotate: boolean;
   onSelect: (id: string) => void;
 }) {
-  const bg = useMemo(() => "#1a2228", []);
+  const bg = useMemo(() => "#070908", []);
   return (
-    <div className="h-[380px] overflow-hidden rounded-2xl border border-border bg-[#1a2228] sm:h-[520px]">
+    <div className="h-full min-h-[520px] overflow-hidden bg-[#070908]">
       <Canvas shadows camera={{ position: [2.2, 1.6, 2.4], fov: 40 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
         <color attach="background" args={[bg]} />
         <fog attach="fog" args={[bg, 8, 16]} />
@@ -520,7 +536,7 @@ export function LabStage({
         <directionalLight position={[-3, 2.2, -2]} intensity={0.45} color="#9ec4d4" />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow position={[0, 0, 0]}>
           <circleGeometry args={[3.2, 64]} />
-          <meshStandardMaterial color="#243038" roughness={0.9} />
+          <meshStandardMaterial color="#101412" roughness={0.9} />
         </mesh>
         <gridHelper args={[6, 16, "#3d4c55", "#2c3940"]} position={[0, 0.01, 0]} />
         <group name="machine">
@@ -533,6 +549,44 @@ export function LabStage({
         <ContactShadows position={[0, 0.01, 0]} opacity={0.45} scale={6} blur={2.2} />
         <Environment preset="warehouse" environmentIntensity={0.35} />
         <CameraRig view={view} machine={machine} autoRotate={autoRotate} reduced={pose.reduced} />
+      </Canvas>
+    </div>
+  );
+}
+
+export function SimDogStage({ friction, payload, reduced }: { friction: number; payload: number; reduced: boolean }) {
+  const pose: StagePose = {
+    joints: {},
+    drive: 0,
+    turn: 0,
+    gait: "Trot",
+    gaitSpeed: 0.6 + friction,
+    height: 0.5,
+    throttle: 0,
+    armed: false,
+    blink: 0,
+    exploded: false,
+    labels: false,
+    highlight: null,
+    selected: null,
+    shown: null,
+    reduced,
+  };
+  return (
+    <div className="h-56 overflow-hidden rounded-[22px] border border-border bg-[#070908]">
+      <Canvas camera={{ position: [1.6, 1.1, 1.8], fov: 40 }} dpr={[1, 1.5]}>
+        <color attach="background" args={["#070908"]} />
+        <hemisphereLight args={["#f4f7f2", "#121614", 0.8]} />
+        <directionalLight position={[2, 4, 2]} intensity={1.2} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[2.2, 32]} />
+          <meshStandardMaterial color={friction < 0.4 ? "#2a2418" : "#101412"} />
+        </mesh>
+        <Dog pose={pose} onSelect={() => undefined} />
+        <mesh position={[0, 0.78, 0]}>
+          <boxGeometry args={[0.18 + payload * 0.04, 0.08, 0.16]} />
+          <meshStandardMaterial color="#1d4f78" />
+        </mesh>
       </Canvas>
     </div>
   );

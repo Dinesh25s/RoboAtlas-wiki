@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Source_Sans_3 } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { ExperienceProvider } from "@/components/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME, SITE_ORIGIN, SITE_TAGLINE } from "@/lib/site";
 import "./globals.css";
 
-const sans = Source_Sans_3({
+const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
 });
 
-const display = Fraunces({
+const display = Inter({
   subsets: ["latin"],
   variable: "--font-display",
 });
@@ -46,11 +46,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`dark ${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem("roboatlas_theme")||localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("roboatlas_theme")||localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":true;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
           }}
         />
       </head>

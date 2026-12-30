@@ -51,86 +51,90 @@
 }
 
 :root {
-  --background: #f4f0e6;
-  --foreground: #1b1d22;
-  --card: #fffdf8;
-  --card-foreground: #1b1d22;
-  --popover: #fffdf8;
-  --popover-foreground: #1b1d22;
-  --primary: #0f4c5c;
-  --primary-foreground: #f7f3ea;
-  --secondary: #ebe4d4;
-  --secondary-foreground: #1b1d22;
-  --muted: #ebe4d4;
-  --muted-foreground: #5c584e;
-  --accent: #e7d7b8;
-  --accent-foreground: #1b1d22;
+  --background: #f3f5f2;
+  --foreground: #121512;
+  --card: rgba(255, 255, 255, 0.72);
+  --card-foreground: #121512;
+  --popover: #f7f8f6;
+  --popover-foreground: #121512;
+  --primary: #3f6d12;
+  --primary-foreground: #f4ffe8;
+  --secondary: #e6ebe3;
+  --secondary-foreground: #121512;
+  --muted: #e6ebe3;
+  --muted-foreground: #4d564c;
+  --accent: #d7f5a3;
+  --accent-foreground: #17300a;
   --destructive: #9b2c2c;
-  --border: rgba(27, 29, 34, 0.1);
-  --input: rgba(27, 29, 34, 0.16);
-  --ring: #0f4c5c;
-  --brass: #a67c42;
-  --signal: #0f4c5c;
-  --radius: 0.875rem;
-  --sidebar: #f4f0e6;
-  --sidebar-foreground: #1b1d22;
-  --sidebar-primary: #0f4c5c;
-  --sidebar-primary-foreground: #f7f3ea;
-  --sidebar-accent: #ebe4d4;
-  --sidebar-accent-foreground: #1b1d22;
-  --sidebar-border: rgba(27, 29, 34, 0.1);
-  --sidebar-ring: #0f4c5c;
-  --chart-1: #0f4c5c;
-  --chart-2: #4d6a45;
-  --chart-3: #a67c42;
+  --border: rgba(18, 21, 18, 0.12);
+  --input: rgba(18, 21, 18, 0.16);
+  --ring: #3f6d12;
+  --brass: #3f6d12;
+  --signal: #3f6d12;
+  --radius: 1.25rem;
+  --sidebar: #f3f5f2;
+  --sidebar-foreground: #121512;
+  --sidebar-primary: #3f6d12;
+  --sidebar-primary-foreground: #f4ffe8;
+  --sidebar-accent: #e6ebe3;
+  --sidebar-accent-foreground: #121512;
+  --sidebar-border: rgba(18, 21, 18, 0.12);
+  --sidebar-ring: #3f6d12;
+  --chart-1: #3f6d12;
+  --chart-2: #1f6b4a;
+  --chart-3: #8a6a22;
   --chart-4: #8a4b3a;
-  --chart-5: #3d6f8c;
-  --dot: rgba(27, 29, 34, 0.07);
-  --float: 0 16px 36px rgba(27, 29, 34, 0.12);
-  --float-sm: 0 6px 16px rgba(27, 29, 34, 0.07);
+  --chart-5: #2c5d78;
+  --dot: rgba(18, 21, 18, 0.05);
+  --float: 0 18px 40px rgba(18, 24, 16, 0.12);
+  --float-sm: 0 8px 20px rgba(18, 24, 16, 0.08);
   --wood: #8a5a32;
   --wood-dark: #5a381c;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(18, 21, 18, 0.1);
 }
 
 .dark {
-  --background: #14171c;
-  --foreground: #f3efe6;
-  --card: #1c2128;
-  --card-foreground: #f3efe6;
-  --popover: #1c2128;
-  --popover-foreground: #f3efe6;
-  --primary: #7eb8c4;
-  --primary-foreground: #102027;
-  --secondary: #262c34;
-  --secondary-foreground: #f3efe6;
-  --muted: #262c34;
-  --muted-foreground: #b7b1a4;
-  --accent: #3a3428;
-  --accent-foreground: #e7d7b8;
+  --background: #070908;
+  --foreground: #f4f7f2;
+  --card: rgba(16, 20, 18, 0.62);
+  --card-foreground: #f4f7f2;
+  --popover: #121614;
+  --popover-foreground: #f4f7f2;
+  --primary: #c6f26a;
+  --primary-foreground: #10200a;
+  --secondary: #171c19;
+  --secondary-foreground: #f4f7f2;
+  --muted: #171c19;
+  --muted-foreground: #a7b0a6;
+  --accent: #1c2a14;
+  --accent-foreground: #d7f5a3;
   --destructive: #e08a8a;
-  --border: rgba(243, 239, 230, 0.1);
-  --input: rgba(243, 239, 230, 0.16);
-  --ring: #7eb8c4;
-  --brass: #d4b483;
-  --signal: #7eb8c4;
-  --sidebar: #14171c;
-  --sidebar-foreground: #f3efe6;
-  --sidebar-primary: #7eb8c4;
-  --sidebar-primary-foreground: #102027;
-  --sidebar-accent: #262c34;
-  --sidebar-accent-foreground: #f3efe6;
-  --sidebar-border: rgba(243, 239, 230, 0.1);
-  --sidebar-ring: #7eb8c4;
-  --chart-1: #7eb8c4;
-  --chart-2: #8faf84;
-  --chart-3: #d4b483;
-  --chart-4: #d4a090;
+  --border: rgba(244, 247, 242, 0.12);
+  --input: rgba(244, 247, 242, 0.16);
+  --ring: #c6f26a;
+  --brass: #c6f26a;
+  --signal: #c6f26a;
+  --sidebar: #070908;
+  --sidebar-foreground: #f4f7f2;
+  --sidebar-primary: #c6f26a;
+  --sidebar-primary-foreground: #10200a;
+  --sidebar-accent: #171c19;
+  --sidebar-accent-foreground: #f4f7f2;
+  --sidebar-border: rgba(244, 247, 242, 0.12);
+  --sidebar-ring: #c6f26a;
+  --chart-1: #c6f26a;
+  --chart-2: #7dcea0;
+  --chart-3: #e0c27a;
+  --chart-4: #e0a090;
   --chart-5: #8fb4c8;
-  --dot: rgba(243, 239, 230, 0.06);
-  --float: 0 16px 36px rgba(0, 0, 0, 0.38);
-  --float-sm: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --dot: rgba(244, 247, 242, 0.04);
+  --float: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --float-sm: 0 8px 22px rgba(0, 0, 0, 0.28);
   --wood: #6d4526;
   --wood-dark: #3d2614;
+  --glass: rgba(12, 16, 14, 0.58);
+  --glass-border: rgba(244, 247, 242, 0.12);
 }
 
 @layer base {
@@ -143,18 +147,21 @@
   body {
     @apply text-foreground;
     background-color: var(--background);
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
+      radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: auto, 22px 22px;
     background-attachment: fixed;
     font-size: 16px;
     line-height: 1.55;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.015em;
     overflow-x: clip;
+    font-variant-numeric: tabular-nums;
   }
   h1, h2, h3, .font-heading {
-    font-family: var(--font-display), ui-serif, Georgia, serif;
-    letter-spacing: -0.03em;
-    font-weight: 560;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.045em;
+    font-weight: 520;
   }
   code, kbd, pre, .font-mono {
     font-variant-numeric: tabular-nums;
@@ -174,17 +181,27 @@
 }
 
 @utility panel {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  border-radius: 22px;
   box-shadow: var(--float-sm);
+  backdrop-filter: blur(18px);
 }
 
 @utility float-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
   box-shadow: var(--float-sm);
+  backdrop-filter: blur(18px);
+}
+
+@utility glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--float);
+  backdrop-filter: blur(20px);
 }
 
 @utility data-table {
@@ -247,9 +264,10 @@
 .border.border-border.mt-3,
 .border.border-border.mt-4,
 .border.border-border.mt-6 {
-  background: var(--card);
-  border-radius: 14px;
+  background: var(--glass);
+  border-radius: 22px;
   box-shadow: var(--float-sm);
+  backdrop-filter: blur(18px);
 }
 
 select {

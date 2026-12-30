@@ -25,12 +25,13 @@ import {
 } from "@/lib/lab-data";
 import { labRecipes } from "@/lib/lab";
 import type { StagePose } from "@/components/lab-stage";
-import { CodeEditor, DogSim, ResponseChart, SchematicBoard, Scope, VlaWorkspace, WireCanvas, stepResponse, useEpisodeChart } from "@/components/lab-visuals";
+import { CodeEditor, ResponseChart, SchematicBoard, Scope, VlaWorkspace, WireCanvas, stepResponse, useEpisodeChart } from "@/components/lab-visuals";
 
 const LabStage = dynamic(() => import("@/components/lab-stage").then((mod) => mod.LabStage), {
   ssr: false,
-  loading: () => <div className="flex h-[340px] items-center justify-center rounded-2xl border border-border bg-muted text-sm text-muted-foreground sm:h-[480px]">Loading the 3D stage…</div>,
+  loading: () => <div className="flex h-full min-h-[520px] items-center justify-center bg-[#070908] text-sm text-white/60">Loading the 3D stage…</div>,
 });
+const SimDogStage = dynamic(() => import("@/components/lab-stage").then((mod) => mod.SimDogStage), { ssr: false });
 
 const MODES = [
   ["explore", "Explore", "Move joints, drive, and inspect parts"],
@@ -169,45 +170,48 @@ export function LabApp() {
           <a key={href} href={href} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:bg-muted">{label}</a>
         ))}
       </nav>
-      <div id="lab-stage" className={`grid gap-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:grid-cols-[200px_minmax(0,1fr)]" : "xl:grid-cols-[200px_minmax(0,1fr)_400px]"}`}>
-        <nav className="float-card order-2 max-h-[680px] min-w-0 overflow-y-auto p-2 xl:order-1" aria-label="Pick a mode">
-          <p className="px-2 py-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Pick a mode</p>
+      <div id="lab-stage" className="relative overflow-hidden rounded-[28px] border border-border bg-[#070908]">
+        <div className="absolute inset-0">
+          <LabStage machine={machine} pose={pose} view={view} autoRotate={autoRotate && !reduced} onSelect={selectPart} />
+        </div>
+        <div className="relative z-10 grid min-h-[720px] gap-3 p-3 lg:grid-cols-[168px_minmax(0,1fr)_340px]">
+        <nav className="glass order-2 max-h-[680px] min-w-0 overflow-y-auto p-2 lg:order-1" aria-label="Pick a mode">
+          <p className="px-2 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Pick a mode</p>
           {MODES.map(([id, label, detail], index) => (
-            <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 flex w-full items-baseline gap-2 rounded-xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
+            <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 flex w-full items-baseline gap-2 rounded-2xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
               <span className="font-mono text-[11px] opacity-70">{index + 1}</span>
               <span>
                 <span className="block text-sm font-medium">{label}</span>
-                <span className="block text-xs opacity-80">{detail}</span>
+                <span className="hidden text-xs opacity-80 xl:block">{detail}</span>
               </span>
             </button>
           ))}
         </nav>
 
-        <div className="order-1 min-w-0 xl:order-2">
-          <div className="mb-3 flex flex-wrap gap-2">
+        <div className="pointer-events-none order-1 flex min-h-[420px] min-w-0 flex-col justify-between lg:order-2">
+          <div className="pointer-events-auto flex flex-wrap gap-2">
             {MACHINES.map((item) => (
-              <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); setLabels(false); }} className={`rounded-full border px-3 py-1.5 text-sm ${machine === item.id ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>
+              <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); setLabels(false); }} className={`rounded-full border px-3 py-1.5 text-sm backdrop-blur ${machine === item.id ? "border-transparent bg-foreground font-medium text-background" : "border-white/15 bg-black/35 text-white"}`}>
                 {item.label}
               </button>
             ))}
           </div>
-          <LabStage machine={machine} pose={pose} view={view} autoRotate={autoRotate && !reduced} onSelect={selectPart} />
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="pointer-events-auto mx-auto mb-1 flex max-w-full flex-wrap justify-center gap-1 rounded-full border border-white/12 bg-black/45 p-1 backdrop-blur-xl">
             {([["three", "3/4"], ["front", "Front"], ["side", "Side"], ["top", "Top"]] as const).map(([id, label]) => (
-              <button key={id} type="button" onClick={() => setView(id)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{label}</button>
+              <button key={id} type="button" onClick={() => setView(id)} className={`rounded-full px-3 py-1.5 text-sm ${view === id ? "bg-white text-black" : "text-white/80"}`}>{label}</button>
             ))}
-            <button type="button" onClick={() => setAutoRotate((value) => !value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{autoRotate ? "Stop rotate" : "Auto-rotate"}</button>
-            <button type="button" aria-pressed={exploded} onClick={() => setExploded((value) => !value)} className={`rounded-full border px-3 py-1.5 text-sm ${exploded ? "border-foreground bg-muted" : "border-border bg-card"}`}>{exploded ? "Assemble view" : "Exploded view"}</button>
-            <button type="button" aria-pressed={labels} onClick={() => setLabels((value) => !value)} className={`rounded-full border px-3 py-1.5 text-sm ${labels ? "border-foreground bg-muted" : "border-border bg-card"}`}>{labels ? "Hide labels" : "Labels"}</button>
-            <button type="button" onClick={() => { setView("three"); setExploded(false); setLabels(false); setAutoRotate(false); setJoints({ base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 }); }} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">Reset</button>
+            <button type="button" onClick={() => setAutoRotate((value) => !value)} className="rounded-full px-3 py-1.5 text-sm text-white/80">{autoRotate ? "Stop rotate" : "Auto-rotate"}</button>
+            <button type="button" aria-pressed={exploded} onClick={() => setExploded((value) => !value)} className={`rounded-full px-3 py-1.5 text-sm ${exploded ? "bg-white text-black" : "text-white/80"}`}>{exploded ? "Assemble view" : "Exploded view"}</button>
+            <button type="button" aria-pressed={labels} onClick={() => setLabels((value) => !value)} className={`rounded-full px-3 py-1.5 text-sm ${labels ? "bg-white text-black" : "text-white/80"}`}>{labels ? "Hide labels" : "Labels"}</button>
+            <button type="button" onClick={() => { setView("three"); setExploded(false); setLabels(false); setAutoRotate(false); setJoints({ base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 }); }} className="rounded-full px-3 py-1.5 text-sm text-white/80">Reset</button>
           </div>
         </div>
 
-        <aside className={`float-card order-3 h-fit min-w-0 max-w-full p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:col-span-2" : ""}`}>
-          <p className="font-mono text-xs text-muted-foreground">Mode {MODES.findIndex((item) => item[0] === mode) + 1}</p>
-          <h2 className="mt-1 text-xl">{MODES.find((item) => item[0] === mode)?.[1]}</h2>
-          <ol className="mt-3 list-decimal space-y-1 pl-4 text-sm text-muted-foreground">
-            {HOW[mode].map((step) => <li key={step}>{step}</li>)}
+        <aside className={`glass order-3 h-fit min-w-0 max-w-full p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "lg:col-span-3" : ""}`}>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Mode {MODES.findIndex((item) => item[0] === mode) + 1}</p>
+          <h2 className="mt-1 text-2xl font-medium">{MODES.find((item) => item[0] === mode)?.[1]}</h2>
+          <ol className="mt-3 space-y-1 text-sm text-muted-foreground">
+            {HOW[mode].map((step, index) => <li key={step}><span className="mr-2 font-mono text-primary">{index + 1}</span>{step}</li>)}
           </ol>
           <div className="mt-4">
             <ModePanel
@@ -252,6 +256,7 @@ export function LabApp() {
             </div>
           ) : null}
         </aside>
+        </div>
       </div>
 
       <ControlLabs setJoints={setJoints} reduced={reduced} />
@@ -594,7 +599,22 @@ function SchemPanel({ setJoints, setMachine }: { setJoints: Parameters<typeof Mo
         {diagrams.map((item) => <button key={item} type="button" className={`rounded-full border px-2 py-1 text-xs ${diagram === item ? "bg-muted" : ""}`} onClick={() => setDiagram(item)}>{item}</button>)}
       </div>
       <p className="mt-3 text-sm font-medium">{diagram}</p>
-      <SchematicBoard name={diagram} kp={kp} ki={ki} kd={kd} target={target} onInspect={setInspect} />
+      <SchematicBoard
+        name={diagram}
+        kp={kp}
+        ki={ki}
+        kd={kd}
+        target={target}
+        onInspect={setInspect}
+        onTarget={(next) => {
+          setTarget(next);
+          const reach = Math.min(0.89, Math.hypot(next.x, next.y));
+          const elbowAngle = Math.acos(Math.max(-1, Math.min(1, (0.25 + 0.16 - reach * reach) / (2 * 0.5 * 0.4))));
+          const shoulderAngle = Math.atan2(next.y, next.x) + Math.acos(Math.max(-1, Math.min(1, (0.25 + reach * reach - 0.16) / (2 * 0.5 * reach))));
+          setMachine("arm");
+          setJoints((current) => ({ ...current, j2: (shoulderAngle * 180) / Math.PI, j3: (elbowAngle * 180) / Math.PI }));
+        }}
+      />
       <p className="mt-2 text-sm text-muted-foreground">{inspect}</p>
       {diagram === "PID control loop" ? (
         <>
@@ -914,7 +934,7 @@ function SimLab(props: {
   const episodes = useEpisodeChart(props.metrics.success);
   return (
     <div>
-      <DogSim friction={props.friction} payload={props.payload} playing />
+      <SimDogStage friction={props.friction} payload={props.payload} reduced={false} />
       <Slider label="Floor friction" value={props.friction * 100} min={10} max={100} unit="%" onChange={(value) => props.setFriction(value / 100)} />
       <Slider label="Camera latency" value={props.latency} min={0} max={120} unit="ms" onChange={props.setLatency} />
       <Slider label="Backlash" value={props.backlash} min={0} max={12} unit="°" onChange={props.setBacklash} />

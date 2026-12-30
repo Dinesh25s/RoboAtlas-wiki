@@ -69,12 +69,13 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 shadow-[var(--float-sm)] backdrop-blur-md">
-      <div className="shell flex h-[68px] items-center justify-between gap-3">
-        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="font-heading text-[1.35rem] tracking-[-0.03em]">{SITE_WORDMARK}</span>
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <div className="glass mx-auto flex h-[64px] w-[min(1520px,100%)] items-center justify-between gap-3 px-3">
+        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2 rounded-full px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">R</span>
+          <span className="text-[1.05rem] tracking-[-0.04em]">{SITE_WORDMARK}</span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 rounded-full bg-black/20 p-1 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
             const activeItem = navActive(pathname, item.href);
             return (
@@ -82,7 +83,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={activeItem ? "page" : undefined}
-                className={`rounded-full px-3 py-2 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-primary font-medium text-primary-foreground" : "text-foreground hover:bg-muted"}`}
+                className={`rounded-full px-3.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-foreground font-medium text-background" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {item.label}
               </Link>
@@ -90,12 +91,8 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex items-center gap-1">
-          <Button variant="outline" className="hidden h-9 min-w-52 justify-between px-3 text-muted-foreground sm:inline-flex" onClick={openSearch}>
-            <span className="flex items-center gap-2">
-              <Search className="size-3.5" />
-              Search
-            </span>
-            <kbd className="font-mono text-[11px]">/</kbd>
+          <Button variant="ghost" size="icon" className="hidden rounded-full sm:inline-flex" aria-label="Search the catalog" onClick={openSearch}>
+            <Search />
           </Button>
           <ThemeToggle />
           <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={openSearch}>

@@ -77,24 +77,33 @@ export function CodeEditor({
             <div key={index} className={`px-2 ${activeLine === index ? "bg-[#3d4c2a] text-[#f0d7a2]" : ""}`}>{index + 1}</div>
           ))}
         </div>
-        {activeLine == null ? (
+        <div className="relative min-h-40">
+          <pre className="pointer-events-none absolute inset-0 overflow-hidden p-2 font-mono text-[12px] leading-6" aria-hidden>
+            {lines.map((line, index) => (
+              <div key={index} className={activeLine === index ? "bg-[#243318]" : ""}>{paint(line)}</div>
+            ))}
+          </pre>
           <textarea
-            className="min-h-40 w-full resize-y bg-transparent p-2 font-mono text-[12px] leading-6 text-[#f4f0e6] outline-none"
+            className="relative min-h-40 w-full resize-y bg-transparent p-2 font-mono text-[12px] leading-6 text-transparent caret-[#c6f26a] outline-none"
             spellCheck={false}
             value={value}
             onChange={(event) => onChange(event.target.value)}
             aria-label="Lab script"
+            readOnly={activeLine != null}
           />
-        ) : (
-          <pre className="min-h-40 p-2" aria-live="polite">
-            {lines.map((line, index) => (
-              <div key={index} className={activeLine === index ? "bg-[#3d4c2a] text-[#f0d7a2]" : ""}>{line || " "}</div>
-            ))}
-          </pre>
-        )}
+        </div>
       </div>
     </div>
   );
+}
+
+function paint(line: string) {
+  const parts = line.split(/(\b(?:base|shoulder|elbow|wrist|grip|home|drive|turn|wait|print|repeat|led)\b|\d+(?:\.\d+)?)/g);
+  return parts.map((part, index) => {
+    if (/^(base|shoulder|elbow|wrist|grip|home|drive|turn|wait|print|repeat|led)$/.test(part)) return <span key={index} className="text-[#c6f26a]">{part}</span>;
+    if (/^\d/.test(part)) return <span key={index} className="text-[#e0c27a]">{part}</span>;
+    return <span key={index} className="text-[#f4f7f2]">{part}</span>;
+  });
 }
 
 export function Scope({ kind, value }: { kind: "echo" | "pwm"; value: number }) {
@@ -153,6 +162,7 @@ export function SchematicBoard({
   kd,
   target,
   onInspect,
+  onTarget,
 }: {
   name: string;
   kp: number;
@@ -160,6 +170,7 @@ export function SchematicBoard({
   kd: number;
   target: { x: number; y: number };
   onInspect: (label: string) => void;
+  onTarget?: (target: { x: number; y: number }) => void;
 }) {
   if (name === "H-bridge motor driver") {
     return (
@@ -203,11 +214,32 @@ export function SchematicBoard({
     const ex = 180 + Math.cos(shoulder) * l1;
     const ey = 150 - Math.sin(shoulder) * l1;
     return (
-      <svg viewBox="0 0 420 200" className="mt-3 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label={name}>
-        <line x1="180" y1="150" x2={ex} y2={ey} stroke="#0f4c5c" strokeWidth="8" strokeLinecap="round" />
-        <line x1={ex} y1={ey} x2={tx} y2={ty} stroke="#a67c42" strokeWidth="8" strokeLinecap="round" />
-        <circle cx={tx} cy={ty} r="8" fill="#a33b32" onClick={() => onInspect("Target")} className="cursor-pointer" />
-        <text x="16" y="24" fontSize="13">Drag the target in the controls. Shoulder {(shoulder * 180 / Math.PI).toFixed(0)}°, elbow {(elbow * 180 / Math.PI).toFixed(0)}°.</text>
+      <svg
+        viewBox="0 0 420 200"
+        className="mt-3 w-full touch-none rounded-xl border border-border bg-[#101412]"
+        role="img"
+        aria-label={name}
+        onPointerDown={(event) => {
+          const svg = event.currentTarget;
+          const move = (next: PointerEvent) => {
+            const box = svg.getBoundingClientRect();
+            const x = ((next.clientX - box.left) / box.width) * 420;
+            const y = ((next.clientY - box.top) / box.height) * 200;
+            onTarget?.({ x: Math.max(0.1, Math.min(0.8, (x - 180) / 140)), y: Math.max(0.05, Math.min(0.6, (150 - y) / 140)) });
+          };
+          move(event.nativeEvent);
+          const stop = () => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", stop);
+          };
+          window.addEventListener("pointermove", move);
+          window.addEventListener("pointerup", stop);
+        }}
+      >
+        <line x1="180" y1="150" x2={ex} y2={ey} stroke="#c6f26a" strokeWidth="8" strokeLinecap="round" />
+        <line x1={ex} y1={ey} x2={tx} y2={ty} stroke="#e0c27a" strokeWidth="8" strokeLinecap="round" />
+        <circle cx={tx} cy={ty} r="8" fill="#f4f7f2" onClick={() => onInspect("Target")} className="cursor-grab" />
+        <text x="16" y="24" fill="#f4f7f2" fontSize="13">Drag the target. Shoulder {(shoulder * 180 / Math.PI).toFixed(0)}°, elbow {(elbow * 180 / Math.PI).toFixed(0)}°.</text>
       </svg>
     );
   }
