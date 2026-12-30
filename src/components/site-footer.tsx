@@ -5,7 +5,6 @@ const GROUPS = [
   {
     title: "Browse",
     links: [
-      { href: "/", label: "Home" },
       { href: "/domains", label: "Domains" },
       { href: "/library", label: "Library" },
       { href: "/lab", label: "Lab" },

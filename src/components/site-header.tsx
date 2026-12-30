@@ -13,7 +13,6 @@ import { searchHub, searchHubGroups } from "@/lib/search-index";
 import { SITE_NAME, SITE_WORDMARK } from "@/lib/site";
 
 const NAV = [
-  { href: "/", label: "Home" },
   { href: "/domains", label: "Domains" },
   { href: "/library", label: "Library" },
   { href: "/lab", label: "Lab" },
@@ -70,12 +69,12 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="shell flex h-[60px] items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-heading text-[1.15rem] tracking-[-0.03em]">{SITE_WORDMARK}</span>
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 shadow-[var(--float-sm)] backdrop-blur-md">
+      <div className="shell flex h-[68px] items-center justify-between gap-3">
+        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="font-heading text-[1.35rem] tracking-[-0.03em]">{SITE_WORDMARK}</span>
         </Link>
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
             const activeItem = navActive(pathname, item.href);
             return (
@@ -83,7 +82,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={activeItem ? "page" : undefined}
-                className={`text-sm ${activeItem ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`rounded-full px-3 py-2 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-primary font-medium text-primary-foreground" : "text-foreground hover:bg-muted"}`}
               >
                 {item.label}
               </Link>
@@ -110,13 +109,17 @@ export function SiteHeader() {
               <SheetHeader>
                 <SheetTitle>{SITE_NAME}</SheetTitle>
               </SheetHeader>
-              <nav className="mt-4 flex flex-col px-3">
+              <nav className="mt-4 flex flex-col px-3" aria-label="Primary">
+                <Link href="/" onClick={() => setMenu(false)} className="border-b border-border px-2 py-3 text-base">
+                  Home
+                </Link>
                 {NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenu(false)}
-                    className="border-b border-border px-2 py-2.5 text-sm"
+                    aria-current={navActive(pathname, item.href) ? "page" : undefined}
+                    className="border-b border-border px-2 py-3 text-base"
                   >
                     {item.label}
                   </Link>

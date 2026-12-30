@@ -26,6 +26,23 @@ export default function HomePage() {
         }}
       />
 
+      <section className="pb-8">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {[
+            ["/domains", "Domains", "Every stack, grouped by robot family."],
+            ["/library", "Library", "Free books you can open and read."],
+            ["/lab", "Lab", "Build, wire, code, and tune in 3D."],
+            ["/tools", "Tools", "Local calculators and checkers."],
+            ["/about", "About", "How the catalog is kept."],
+          ].map(([href, title, detail]) => (
+            <Link key={href} href={href} className="float-card flex min-h-36 flex-col justify-between p-5 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <h2 className="text-2xl">{title}</h2>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{detail}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="grid gap-8 pb-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">{SITE_TAGLINE}</p>
