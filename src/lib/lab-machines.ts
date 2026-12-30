@@ -27,6 +27,11 @@ export type MachineRuntimeState = {
   reduced: boolean;
   sonarPing: boolean;
   wallCm: number;
+  sweep?: boolean;
+  armDemo?: boolean;
+  ledMode?: "auto" | "on" | "off";
+  ledBlinkUntil?: number;
+  txFlashUntil?: number;
   flyIn?: Record<string, number>;
 };
 
@@ -461,6 +466,29 @@ export function buildRoverMachine(kit: HardwareKit): BuiltMachine {
   beam.userData.noPick = true;
   sonar.add(beam);
 
+  // Movable ultrasonic target wall positioned ahead of the rover in rangefinder mode
+  const sonarWall = kit.group(root, 0, 0.7, 3.6);
+  kit.addMesh(kit.geom.roundedBox(2.8, 1.36, 0.14, 0.03, 2), kit.mat(0x7c7f85, { roughness: 0.78 }), 0, 0, 0, sonarWall);
+  for (const fx of [-1.05, 1.05]) {
+    kit.addMesh(kit.geom.roundedBox(0.18, 0.08, 0.42, 0.02, 1), kit.pal.darkSteel, fx, -0.66, 0, sonarWall);
+  }
+  kit.decal(
+    sonarWall,
+    kit.silkscreenTexture(["HC-SR04", "TARGET WALL"], { width: 512, height: 128, fg: "#f2f2f2", size: 42 }),
+    0.84,
+    0.22,
+    0,
+    0.24,
+    -0.072,
+    0,
+    Math.PI,
+    0,
+  );
+  sonarWall.traverse((obj) => {
+    obj.userData.noPick = true;
+  });
+  sonarWall.visible = false;
+
   // ---------- 4-axis arm
   const armRoot = kit.group(root, 0, 0.54, 0.5);
   const baseServo = kit.group(armRoot);
@@ -579,7 +607,7 @@ export function buildRoverMachine(kit: HardwareKit): BuiltMachine {
     o.userData.part = "upperArm";
   });
 
-  // ---------- routed wiring harness (noPick so clicking wires never resolves an unlisted ID)
+  // ---------- routed wiring harness
   const wires = kit.group(root);
   const addWire = (pts: Array<[number, number, number]>, mat: THREE.Material, radius = 0.016) =>
     kit.cableTube(wires, pts, radius, mat, 28);
@@ -602,9 +630,7 @@ export function buildRoverMachine(kit: HardwareKit): BuiltMachine {
   for (const p of [[0.2, 0.86, 0.35], [-0.2, 0.75, -0.65], [0.15, 0.8, 0.8]]) {
     kit.addMesh(kit.geom.torus(0.04, 0.008, 6, 16), kit.pal.anodizedBlack, p[0], p[1], p[2], wires);
   }
-  wires.traverse((o) => {
-    o.userData.noPick = true;
-  });
+  model.registerPart("wires", wires, [0, 1.35, 0]);
 
   const smoothJ = { base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40 };
   const pose = { x: 0, z: 0, heading: 0 };
@@ -626,7 +652,10 @@ export function buildRoverMachine(kit: HardwareKit): BuiltMachine {
   const update = (dt: number, elapsed: number, state: MachineRuntimeState) => {
     const keys = ["base", "shoulder", "elbow", "wrist", "grip"] as const;
     for (const key of keys) {
-      const target = state.joints[key] ?? smoothJ[key];
+      let target = state.joints[key] ?? smoothJ[key];
+      if (key === "base" && state.sweep && !state.reduced) {
+        target = 90 + Math.sin(elapsed * 2) * 70;
+      }
       smoothJ[key] = state.reduced ? target : approach(smoothJ[key], target, key === "grip" ? 210 : 140, dt);
     }
     yawGroup.rotation.y = (smoothJ.base - 90) * DEG2RAD;
@@ -664,21 +693,41 @@ export function buildRoverMachine(kit: HardwareKit): BuiltMachine {
       w.group.position.copy(w.base).addScaledVector(w.explodeDir, wheelsAmt);
     });
 
+    const nowMs = Date.now();
     const pwrMat = nanoLeds.pwr.material as THREE.MeshStandardMaterial;
     pwrMat.emissive.setHex(0x2ee36b);
     pwrMat.emissiveIntensity = 1.6;
-    const lLit = state.blink % 2 === 0;
+    const fastBlinking = nowMs < (state.ledBlinkUntil ?? 0);
+    const lLit =
+      state.ledMode === "on"
+        ? true
+        : state.ledMode === "off" && !fastBlinking
+          ? false
+          : fastBlinking
+            ? Math.sin(elapsed * 14) > 0
+            : state.blink % 2 === 0;
     const lMat = nanoLeds.l.material as THREE.MeshStandardMaterial;
     lMat.emissive.setHex(lLit ? 0xff7a1a : 0x000000);
-    lMat.emissiveIntensity = lLit ? 2.8 : 0;
+    lMat.emissiveIntensity = lLit ? 3.0 : 0;
+
+    const uploading = nowMs < (state.txFlashUntil ?? 0);
+    const txMat = nanoLeds.tx.material as THREE.MeshStandardMaterial;
+    const rxMat = nanoLeds.rx.material as THREE.MeshStandardMaterial;
+    txMat.emissive.setHex(0xff2a1a);
+    rxMat.emissive.setHex(0xffd21a);
+    txMat.emissiveIntensity = uploading && Math.sin(elapsed * 28) > 0 ? 2.6 : 0;
+    rxMat.emissiveIntensity = uploading && Math.sin(elapsed * 28 + 1.8) > 0 ? 2.6 : 0;
 
     if (state.sonarPing) {
-      const len = Math.max(0.4, Math.min(4.5, state.wallCm / 25));
-      beam.scale.set(len * 0.18 + 0.2, len, len * 0.18 + 0.2);
+      const len = Math.max(0.35, Math.min(5.5, state.wallCm / 22));
+      beam.scale.set(len * 0.16 + 0.2, len, len * 0.16 + 0.2);
       beam.position.z = 0.13 + len / 2;
-      beamMat.opacity = 0.12 + 0.1 * Math.abs(Math.sin(elapsed * 6));
+      beamMat.opacity = 0.14 + 0.1 * Math.abs(Math.sin(elapsed * 6));
+      sonarWall.visible = true;
+      sonarWall.position.set(0, 0.7, 1.31 + len + 0.08);
     } else {
       beamMat.opacity = 0;
+      sonarWall.visible = false;
     }
   };
 
@@ -823,26 +872,64 @@ export function buildArm6Machine(kit: HardwareKit): BuiltMachine {
   // Parallel gripper (`armGrip`)
   const armGrip = kit.group(flangePivot, 0.14, 0, 0);
   kit.addMesh(kit.geom.roundedBox(0.1, 0.3, 0.14, 0.02, 2), darkMat, 0, 0, 0, armGrip);
+  const armFingers: THREE.Group[] = [];
   for (const s of [-1, 1]) {
     const f = kit.group(armGrip, 0.11, s * 0.08, 0);
     kit.addMesh(kit.geom.roundedBox(0.2, 0.04, 0.1, 0.01, 2), kit.pal.aluminum, 0, 0, 0, f);
     kit.addMesh(kit.geom.roundedBox(0.08, 0.03, 0.1, 0.01, 2), kit.pal.rubberTread, 0.06, -s * 0.03, 0, f);
+    armFingers.push(f);
   }
   model.registerPart("armGrip", armGrip, [0.75, 0, 0]);
 
-  const smoothJ = { j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 };
+  const smoothJ = { j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90, armGrip: 60 };
+  const demoPoses: Array<typeof smoothJ> = [
+    { j1: 125, j2: 45, j3: 130, j4: 90, j5: 55, j6: 90, armGrip: 90 },
+    { j1: 125, j2: 38, j3: 135, j4: 90, j5: 45, j6: 90, armGrip: 12 },
+    { j1: 125, j2: 72, j3: 108, j4: 90, j5: 75, j6: 90, armGrip: 12 },
+    { j1: 52, j2: 72, j3: 108, j4: 130, j5: 75, j6: 160, armGrip: 12 },
+    { j1: 52, j2: 40, j3: 132, j4: 90, j5: 45, j6: 160, armGrip: 12 },
+    { j1: 52, j2: 40, j3: 132, j4: 90, j5: 45, j6: 160, armGrip: 92 },
+    { j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90, armGrip: 60 },
+  ];
+  let demoStep = 0;
+  let demoTimer = 0;
+  let wasDemo = false;
 
   const update = (dt: number, _elapsed: number, state: MachineRuntimeState) => {
-    for (const k of ["j1", "j2", "j3", "j4", "j5", "j6"] as const) {
-      const tgt = state.joints[k] ?? smoothJ[k];
-      smoothJ[k] = state.reduced ? tgt : damp(smoothJ[k], tgt, 7, dt);
+    if (state.armDemo && !state.reduced) {
+      if (!wasDemo) {
+        demoStep = 0;
+        demoTimer = 1.25;
+        wasDemo = true;
+      }
+      demoTimer += dt;
+      if (demoTimer >= 1.25) {
+        demoTimer = 0;
+        demoStep = (demoStep + 1) % demoPoses.length;
+      }
+      const targetPose = demoPoses[demoStep];
+      for (const k of ["j1", "j2", "j3", "j4", "j5", "j6", "armGrip"] as const) {
+        smoothJ[k] = approach(smoothJ[k], targetPose[k], k === "armGrip" ? 130 : 88, dt);
+      }
+    } else {
+      wasDemo = false;
+      for (const k of ["j1", "j2", "j3", "j4", "j5", "j6"] as const) {
+        const tgt = state.joints[k] ?? smoothJ[k];
+        smoothJ[k] = state.reduced ? tgt : damp(smoothJ[k], tgt, 7, dt);
+      }
+      const gripTgt = state.joints.armGrip ?? 60;
+      smoothJ.armGrip = state.reduced ? gripTgt : damp(smoothJ.armGrip, gripTgt, 7, dt);
     }
+
     yawGroup.rotation.y = (smoothJ.j1 - 90) * DEG2RAD;
     lowerPivot.rotation.z = -(smoothJ.j2 - 90) * DEG2RAD;
     elbowPivot.rotation.z = -(smoothJ.j3 - 90) * DEG2RAD;
     rollPivot.rotation.x = (smoothJ.j4 - 90) * DEG2RAD;
     pitchPivot.rotation.z = (90 - smoothJ.j5) * DEG2RAD;
     flangePivot.rotation.x = (smoothJ.j6 - 90) * DEG2RAD;
+    const jawOffset = 0.04 + (smoothJ.armGrip / 100) * 0.07;
+    armFingers[0].position.y = -jawOffset;
+    armFingers[1].position.y = jawOffset;
 
     for (const id of Object.keys(model.parts)) {
       const entry = model.parts[id];
@@ -1471,16 +1558,27 @@ export function buildUnoBoardMachine(kit: HardwareKit): BuiltMachine {
   });
   model.registerPart("led", ledsGroup, [0, 0.45, 0]);
 
-  const update = (_dt: number, _elapsed: number, state: MachineRuntimeState) => {
-    const setLed = (m: THREE.Mesh, on: boolean) => {
+  const update = (_dt: number, elapsed: number, state: MachineRuntimeState) => {
+    const setLed = (m: THREE.Mesh, on: boolean, intensity = 3) => {
       const mat = m.material as THREE.MeshStandardMaterial;
       mat.emissive.setHex(m.userData.ledColor as number);
-      mat.emissiveIntensity = on ? 3 : 0;
+      mat.emissiveIntensity = on ? intensity : 0;
     };
-    setLed(boardLeds.ON, true);
-    setLed(boardLeds.L, state.blink % 2 === 0);
-    setLed(boardLeds.TX, false);
-    setLed(boardLeds.RX, false);
+    const nowMs = Date.now();
+    const uploading = nowMs < (state.txFlashUntil ?? 0);
+    const fastBlink = nowMs < (state.ledBlinkUntil ?? 0);
+    const lOn =
+      state.ledMode === "on"
+        ? true
+        : state.ledMode === "off" && !fastBlink
+          ? false
+          : fastBlink
+            ? Math.sin(elapsed * 14) > 0
+            : state.blink % 2 === 0;
+    setLed(boardLeds.ON, true, 1.8);
+    setLed(boardLeds.L, lOn, 3.2);
+    setLed(boardLeds.TX, uploading && Math.sin(elapsed * 30) > 0, 2.8);
+    setLed(boardLeds.RX, uploading && Math.sin(elapsed * 30 + 1.8) > 0, 2.8);
 
     for (const id of Object.keys(model.parts)) {
       const entry = model.parts[id];

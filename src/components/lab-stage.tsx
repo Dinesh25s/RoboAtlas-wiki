@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { HardwareKit } from "@/lib/lab-kit";
+import { type EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { type OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
+import { createOutlineComposer, HardwareKit } from "@/lib/lab-kit";
 import { partsFor, type MachineId } from "@/lib/lab-data";
 import { buildDogMachine, buildMachineById, type BuiltMachine } from "@/lib/lab-machines";
 import { currentTheme, THEME_EVENT } from "@/lib/theme";
@@ -31,6 +29,11 @@ export type StagePose = {
   reduced: boolean;
   sonarPing?: boolean;
   wallCm?: number;
+  sweep?: boolean;
+  armDemo?: boolean;
+  ledMode?: "auto" | "on" | "off";
+  ledBlinkUntil?: number;
+  txFlashUntil?: number;
 };
 
 export type StageView = "three" | "front" | "side" | "top";
@@ -217,17 +220,16 @@ export function LabStage({
     let directRender = isMobile;
     try {
       if (!isMobile) {
-        composer = new EffectComposer(renderer);
-        composer.addPass(new RenderPass(scene, camera));
-        outline = new OutlinePass(new THREE.Vector2(512, 512), scene, camera);
-        outline.edgeStrength = 5;
-        outline.edgeGlow = 0.35;
-        outline.edgeThickness = 1.6;
-        outline.pulsePeriod = 0;
-        outline.visibleEdgeColor.set(0x1a73e8);
-        outline.hiddenEdgeColor.set(0x174ea6);
-        composer.addPass(outline);
-        composer.addPass(new OutputPass());
+        const initRect = container.getBoundingClientRect();
+        const created = createOutlineComposer(
+          renderer,
+          scene,
+          camera,
+          initRect.width || 800,
+          initRect.height || 640,
+        );
+        composer = created.composer;
+        outline = created.outline;
       }
     } catch {
       directRender = true;
@@ -369,7 +371,6 @@ export function LabStage({
         if (activeSet.has("battery")) activeSet.add("switch");
         if (activeSet.has("controller")) activeSet.add("imu");
         if (activeSet.has("elbowServo")) activeSet.add("upperArm");
-        if (shown.length >= 13) activeSet.add("wires");
       }
 
       for (const pid of Object.keys(parts)) {
@@ -646,6 +647,11 @@ export function LabStage({
         reduced: p.reduced,
         sonarPing: Boolean(p.sonarPing),
         wallCm: p.wallCm ?? 60,
+        sweep: Boolean(p.sweep),
+        armDemo: Boolean(p.armDemo),
+        ledMode: p.ledMode,
+        ledBlinkUntil: p.ledBlinkUntil,
+        txFlashUntil: p.txFlashUntil,
         flyIn,
       });
 

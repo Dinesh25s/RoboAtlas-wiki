@@ -35,6 +35,7 @@ export const LAB_PARTS: LabPart[] = [
   { id: "elbowServo", machine: "rover", name: "Elbow servo", category: "Arm", fn: "Bends the forearm.", spec: "Metal-gear hobby servo, joint 3." },
   { id: "wristServo", machine: "rover", name: "Wrist servo", category: "Arm", fn: "Tilts the gripper toward the floor or the bench.", spec: "Smaller servo, joint 4." },
   { id: "gripper", machine: "rover", name: "Gripper", category: "Arm", fn: "Opens and closes on a small object.", spec: "Parallel jaw, about 0 to 100 percent open." },
+  { id: "wires", machine: "rover", name: "Wiring harness", category: "Power", fn: "Routes battery power, I2C, and servo PWM lines cleanly across the deck.", spec: "Color-coded 22 AWG silicone leads and Dupont housings." },
 
   { id: "armBase", machine: "arm", name: "Arm base", category: "Frame", fn: "Bolts the arm to the bench and houses J1.", spec: "Fixed base, yaw joint.", stack: "moveit-2" },
   { id: "j2", machine: "arm", name: "Shoulder joint", category: "Arm", fn: "Pitches the upper arm.", spec: "J2, large torque joint." },
@@ -97,7 +98,7 @@ export const ASSEMBLE_STEPS = [
   { n: 10, title: "Add the arm links and elbow", part: "elbowServo", note: "Check that the elbow can fold without hitting the deck." },
   { n: 11, title: "Attach the wrist servo", part: "wristServo", note: "Leave cable slack so the wrist can tilt." },
   { n: 12, title: "Fit the gripper", part: "gripper", note: "Open and close it by hand before power." },
-  { n: 13, title: "Wire the rover", part: "driver", note: "Share ground, keep motor leads away from the sensor cable." },
+  { n: 13, title: "Wire the rover", part: "wires", note: "Share ground, keep motor leads away from the sensor cable." },
 ];
 
 export const WIRE_MISSIONS = [

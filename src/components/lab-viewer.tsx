@@ -4,13 +4,11 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { type EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { type OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
 import type { LabRecipe } from "@/lib/lab";
 import type { MachineId } from "@/lib/lab-data";
-import { HardwareKit } from "@/lib/lab-kit";
+import { createOutlineComposer, HardwareKit } from "@/lib/lab-kit";
 import { buildMachineById } from "@/lib/lab-machines";
 
 function machineForRecipe(recipe: LabRecipe): MachineId {
@@ -107,25 +105,71 @@ export function LabViewer({
     scene.add(built.model.root);
     built.model.finalize();
 
-    const [cx, cy, cz] = built.center;
-    const d = built.distance;
-    camera.position.set(cx + d * 0.62, cy + d * 0.44, cz + d * 0.68);
-    controls.target.set(cx, cy, cz);
-    controls.update();
+    const defaultState = {
+      joints: { base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 },
+      drive: 0,
+      turn: 0,
+      gait: "Stand",
+      gaitSpeed: 1,
+      height: 0.5,
+      throttle: 0.45,
+      armed: false,
+      blink: 0,
+      exploded: propsRef.current.exploded ? 1 : 0,
+      reduced: true,
+      sonarPing: false,
+      wallCm: 60,
+    };
+    built.update(0.016, 0, defaultState);
+    built.model.root.updateMatrixWorld(true);
+
+    const modelBounds = new THREE.Box3();
+    const meshBox = new THREE.Box3();
+    built.model.root.traverseVisible((obj) => {
+      const meshObj = obj as THREE.Mesh;
+      if (!meshObj.isMesh || meshObj.userData.noPick || meshObj.userData.decal) return;
+      if (!meshObj.geometry.boundingBox) meshObj.geometry.computeBoundingBox();
+      if (meshObj.geometry.boundingBox) {
+        meshBox.copy(meshObj.geometry.boundingBox).applyMatrix4(meshObj.matrixWorld);
+        modelBounds.union(meshBox);
+      }
+    });
+    const boundsCenter = modelBounds.isEmpty() ? new THREE.Vector3(...built.center) : modelBounds.getCenter(new THREE.Vector3());
+    const boundsSize = modelBounds.isEmpty() ? new THREE.Vector3(2, 2, 2) : modelBounds.getSize(new THREE.Vector3());
+    const viewDir = new THREE.Vector3(0.62, 0.36, 0.68).normalize();
+    let userOrbited = false;
+    const onControlStart = () => {
+      userOrbited = true;
+    };
+    controls.addEventListener("start", onControlStart);
+
+    const applyFraming = (w: number, h: number) => {
+      const aspect = Math.max(0.5, w / Math.max(1, h));
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+      const halfY = boundsSize.y * 0.5;
+      const halfXZ = Math.hypot(boundsSize.x, boundsSize.z) * 0.45;
+      const distV = (halfY * 1.32) / Math.tan(vFov / 2);
+      const distH = (halfXZ * 1.25) / Math.tan(hFov / 2);
+      const fitDist = Math.max(built.distance * 1.05, Math.max(distV, distH) + halfXZ * 0.55);
+      controls.target.copy(boundsCenter);
+      camera.position.copy(boundsCenter).addScaledVector(viewDir, fitDist);
+      controls.update();
+    };
+    applyFraming(canvas.clientWidth || 800, canvas.clientHeight || 460);
 
     let composer: EffectComposer | null = null;
     let outline: OutlinePass | null = null;
     try {
-      composer = new EffectComposer(renderer);
-      composer.addPass(new RenderPass(scene, camera));
-      outline = new OutlinePass(new THREE.Vector2(512, 512), scene, camera);
-      outline.edgeStrength = 5;
-      outline.edgeGlow = 0.35;
-      outline.edgeThickness = 1.6;
-      outline.visibleEdgeColor.set(0x1a73e8);
-      outline.hiddenEdgeColor.set(0x174ea6);
-      composer.addPass(outline);
-      composer.addPass(new OutputPass());
+      const created = createOutlineComposer(
+        renderer,
+        scene,
+        camera,
+        canvas.clientWidth || 800,
+        canvas.clientHeight || 460,
+      );
+      composer = created.composer;
+      outline = created.outline;
     } catch {
       composer = null;
     }
@@ -161,10 +205,16 @@ export function LabViewer({
     const resize = () => {
       const w = canvas.clientWidth || 640;
       const h = canvas.clientHeight || 420;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
-      composer?.setSize(w, h);
+      if (composer) {
+        composer.setPixelRatio(dpr);
+        composer.setSize(w, h);
+      }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      if (!userOrbited) applyFraming(w, h);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
@@ -225,6 +275,7 @@ export function LabViewer({
       disposed = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      controls.removeEventListener("start", onControlStart);
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointerup", onPointerUp);
       controls.dispose();

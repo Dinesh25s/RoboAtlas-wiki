@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 
 export type AxisDirection = "x" | "-x" | "y" | "-y" | "z" | "-z";
 
@@ -898,4 +902,45 @@ export class HardwareKit {
     this.trackedMaterials.length = 0;
     this.trackedTextures.length = 0;
   }
+}
+
+export function createOutlineComposer(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  width: number,
+  height: number,
+  outlineOptions?: { hiddenColor?: number | string },
+): { composer: EffectComposer; outline: OutlinePass } {
+  const dpr = renderer.getPixelRatio();
+  const rw = Math.max(1, Math.round(width * dpr));
+  const rh = Math.max(1, Math.round(height * dpr));
+  let rt: THREE.WebGLRenderTarget | undefined;
+  if (renderer.capabilities.isWebGL2) {
+    const samples = Math.min(4, renderer.capabilities.maxSamples || 4);
+    if (samples > 1) {
+      rt = new THREE.WebGLRenderTarget(rw, rh, { type: THREE.HalfFloatType, samples });
+    }
+  }
+  let composer: EffectComposer;
+  try {
+    composer = new EffectComposer(renderer, rt);
+  } catch {
+    rt?.dispose();
+    composer = new EffectComposer(renderer);
+  }
+  composer.setPixelRatio(dpr);
+  composer.setSize(Math.max(1, width), Math.max(1, height));
+  composer.addPass(new RenderPass(scene, camera));
+
+  const outline = new OutlinePass(new THREE.Vector2(Math.max(1, width), Math.max(1, height)), scene, camera);
+  outline.edgeStrength = 5;
+  outline.edgeGlow = 0.35;
+  outline.edgeThickness = 1.6;
+  outline.pulsePeriod = 0;
+  outline.visibleEdgeColor.set(0x1a73e8);
+  outline.hiddenEdgeColor.set(outlineOptions?.hiddenColor ?? 0x174ea6);
+  composer.addPass(outline);
+  composer.addPass(new OutputPass());
+  return { composer, outline };
 }

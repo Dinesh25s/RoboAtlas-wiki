@@ -64,7 +64,32 @@ const HOW: Record<Mode, [string, string, string]> = {
 };
 
 const STORE = "roboatlas_lab_progress";
-const DEFAULT_JOINTS = { base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 };
+const DEFAULT_JOINTS = { base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90, armGrip: 60 };
+
+function expandScriptLines(source: string): string[] {
+  const out: string[] = [];
+  const rawLines = source.split("\n");
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const line = rawLines[i].trim();
+    if (!line || line.startsWith("//")) continue;
+    const repeatMatch = line.match(/^repeat\s*\(\s*(\d+)\s*\)\s*\{$/);
+    if (repeatMatch) {
+      const count = Math.min(20, Math.max(0, Number(repeatMatch[1])));
+      const block: string[] = [];
+      let j = i + 1;
+      while (j < rawLines.length && !rawLines[j].trim().startsWith("}")) {
+        const inner = rawLines[j].trim();
+        if (inner && !inner.startsWith("//")) block.push(inner);
+        j += 1;
+      }
+      for (let k = 0; k < count; k += 1) out.push(...block);
+      i = j;
+      continue;
+    }
+    if (line !== "}") out.push(line);
+  }
+  return out;
+}
 
 type Progress = { assemble: number; quiz: number; lessons: string[] };
 
@@ -102,6 +127,11 @@ export function LabApp() {
   const [assemble, setAssemble] = useState(0);
   const [sonarPing, setSonarPing] = useState(false);
   const [wallCm, setWallCm] = useState(60);
+  const [sweep, setSweep] = useState(false);
+  const [armDemo, setArmDemo] = useState(false);
+  const [ledMode, setLedMode] = useState<"auto" | "on" | "off">("auto");
+  const [ledBlinkUntil, setLedBlinkUntil] = useState(0);
+  const [txFlashUntil, setTxFlashUntil] = useState(0);
   const [progress, setProgress] = useState<Progress>({ assemble: 0, quiz: 0, lessons: [] });
 
   useEffect(() => {
@@ -162,6 +192,11 @@ export function LabApp() {
     reduced,
     sonarPing,
     wallCm,
+    sweep,
+    armDemo,
+    ledMode,
+    ledBlinkUntil,
+    txFlashUntil,
   };
   const part = LAB_PARTS.find((item) => item.id === selected) || null;
   const partIndex = part ? partsFor(part.machine).findIndex((item) => item.id === part.id) + 1 : 0;
@@ -218,7 +253,12 @@ export function LabApp() {
                   type="button"
                   onClick={() => {
                     setMode(id);
-                    if (id !== "sensors") setSonarPing(false);
+                    if (id === "sensors") {
+                      setMachine("rover");
+                      setSonarPing(true);
+                    } else {
+                      setSonarPing(false);
+                    }
                   }}
                   className={`flex shrink-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors ${
                     active
@@ -269,6 +309,8 @@ export function LabApp() {
                       setSelected(null);
                       setHighlight(null);
                       setLabels(false);
+                      setSweep(false);
+                      setArmDemo(false);
                     }}
                     className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                       active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -348,6 +390,9 @@ export function LabApp() {
                   setAutoRotate(false);
                   setSelected(null);
                   setHighlight(null);
+                  setSweep(false);
+                  setArmDemo(false);
+                  setLedMode("auto");
                   setJoints(DEFAULT_JOINTS);
                 }}
                 className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-foreground"
@@ -402,6 +447,14 @@ export function LabApp() {
               setSonarPing={setSonarPing}
               wallCm={wallCm}
               setWallCm={setWallCm}
+              sweep={sweep}
+              setSweep={setSweep}
+              armDemo={armDemo}
+              setArmDemo={setArmDemo}
+              ledMode={ledMode}
+              setLedMode={setLedMode}
+              setLedBlinkUntil={setLedBlinkUntil}
+              setTxFlashUntil={setTxFlashUntil}
               progress={progress}
               setProgress={setProgress}
             />
@@ -473,6 +526,14 @@ function ModePanel(props: {
   setSonarPing: (value: boolean) => void;
   wallCm: number;
   setWallCm: (value: number) => void;
+  sweep: boolean;
+  setSweep: (value: boolean) => void;
+  armDemo: boolean;
+  setArmDemo: (value: boolean) => void;
+  ledMode: "auto" | "on" | "off";
+  setLedMode: (value: "auto" | "on" | "off") => void;
+  setLedBlinkUntil: (value: number) => void;
+  setTxFlashUntil: (value: number) => void;
   progress: Progress;
   setProgress: (value: Progress | ((current: Progress) => Progress)) => void;
 }) {
@@ -481,7 +542,7 @@ function ModePanel(props: {
   if (mode === "assemble") return <AssemblePanel {...props} />;
   if (mode === "wire") return <WirePanel {...props} />;
   if (mode === "code") return <CodePanel {...props} />;
-  if (mode === "sensors") return <SensorsPanel wallCm={props.wallCm} setWallCm={props.setWallCm} setSonarPing={props.setSonarPing} setMachine={props.setMachine} setJoints={props.setJoints} />;
+  if (mode === "sensors") return <SensorsPanel wallCm={props.wallCm} setWallCm={props.setWallCm} setSonarPing={props.setSonarPing} sweep={props.sweep} setSweep={props.setSweep} setMachine={props.setMachine} setJoints={props.setJoints} />;
   if (mode === "schem") return <SchemPanel setJoints={props.setJoints} setMachine={props.setMachine} />;
   if (mode === "calc") return <CalcPanel />;
   if (mode === "parts") return <PartsPanel setMachine={props.setMachine} setSelected={props.setSelected} />;
@@ -503,7 +564,12 @@ function Slider({ label, value, min, max, unit, display, onChange }: { label: st
 }
 
 function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
-  const set = (key: string, value: number) => props.setJoints((current) => ({ ...current, [key]: value }));
+  const [uploadNote, setUploadNote] = useState<string | null>(null);
+  const set = (key: string, value: number) => {
+    if (key === "base") props.setSweep(false);
+    if (key.startsWith("j") || key === "armGrip") props.setArmDemo(false);
+    props.setJoints((current) => ({ ...current, [key]: value }));
+  };
   return (
     <div>
       {props.machine === "rover" ? (
@@ -516,10 +582,11 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
             <Slider label="4 Wrist" value={props.joints.wrist} min={0} max={180} unit="°" onChange={(value) => set("wrist", value)} />
             <Slider label="5 Gripper" value={props.joints.grip} min={0} max={100} unit="%" onChange={(value) => set("grip", value)} />
             <div className="mt-3 flex flex-wrap gap-1.5">
-              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40 }))}>Home</button>
-              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 40, elbow: 140, wrist: 80, grip: 20 }))}>Reach</button>
-              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 160, elbow: 40, wrist: 90, grip: 40 }))}>Point up</button>
-              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 165, elbow: 20, wrist: 150, grip: 70 }))}>Fold</button>
+              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => { props.setSweep(false); props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40 })); }}>Home</button>
+              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => { props.setSweep(false); props.setJoints((c) => ({ ...c, base: 90, shoulder: 40, elbow: 140, wrist: 80, grip: 20 })); }}>Reach</button>
+              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => { props.setSweep(false); props.setJoints((c) => ({ ...c, base: 90, shoulder: 160, elbow: 40, wrist: 90, grip: 40 })); }}>Point up</button>
+              <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold hover:border-foreground" onClick={() => { props.setSweep(false); props.setJoints((c) => ({ ...c, base: 90, shoulder: 165, elbow: 20, wrist: 150, grip: 70 })); }}>Fold</button>
+              <button type="button" aria-pressed={props.sweep} className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${props.sweep ? "border-primary bg-primary text-white" : "border-input hover:border-foreground"}`} onClick={() => props.setSweep(!props.sweep)}>{props.sweep ? "Sweeping" : "Sweep"}</button>
             </div>
           </div>
           <div className="mt-3 rounded-xl border border-border p-3">
@@ -542,8 +609,8 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
             <Slider key={key} label={`J${index + 1}`} value={props.joints[key]} min={0} max={180} unit="°" onChange={(value) => set(key, value)} />
           ))}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white" onClick={() => props.setJoints((c) => ({ ...c, j1: 125, j2: 45, j3: 130, j5: 65 }))}>Pick and place</button>
-            <button type="button" className="rounded-lg border border-input px-3 py-1.5 text-xs font-semibold" onClick={() => props.setJoints((c) => ({ ...c, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 }))}>Home</button>
+            <button type="button" aria-pressed={props.armDemo} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${props.armDemo ? "border border-foreground bg-foreground text-background" : "bg-primary text-white"}`} onClick={() => props.setArmDemo(!props.armDemo)}>{props.armDemo ? "Stop demo" : "Pick and place"}</button>
+            <button type="button" className="rounded-lg border border-input px-3 py-1.5 text-xs font-semibold hover:border-foreground" onClick={() => { props.setArmDemo(false); props.setJoints((c) => ({ ...c, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90, armGrip: 60 })); }}>Home</button>
           </div>
         </div>
       ) : null}
@@ -578,8 +645,39 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
       {props.machine === "board" ? (
         <div className="rounded-xl border border-border p-3">
           <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Uno sketch</p>
-          <button type="button" className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white" onClick={() => props.setBlinkDelay(400)}>Upload sketch</button>
-          <Slider label="Blink delay" value={props.blinkDelay} min={100} max={1200} unit="ms" onChange={props.setBlinkDelay} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+              onClick={() => {
+                props.setBlinkDelay(400);
+                props.setLedMode("auto");
+                props.setTxFlashUntil(Date.now() + 900);
+                props.setLedBlinkUntil(Date.now() + 1800);
+                setUploadNote("Uploaded Blink (D13) · TX/RX synced");
+              }}
+            >
+              Upload sketch
+            </button>
+            {(
+              [
+                ["auto", "L blink"],
+                ["on", "L on"],
+                ["off", "L off"],
+              ] as const
+            ).map(([val, text]) => (
+              <button
+                key={val}
+                type="button"
+                className={`rounded-lg border px-2 py-1 text-xs font-semibold ${props.ledMode === val ? "border-foreground bg-foreground text-background" : "border-input hover:border-foreground"}`}
+                onClick={() => props.setLedMode(val)}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          <Slider label="Blink delay" value={props.blinkDelay} min={100} max={1200} unit="ms" onChange={(v) => { props.setBlinkDelay(v); props.setLedMode("auto"); }} />
+          {uploadNote ? <p className="mt-2 font-mono text-[11px] text-primary">{uploadNote}</p> : null}
         </div>
       ) : null}
     </div>
@@ -713,27 +811,73 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
   const [sketch, setSketch] = useState("Servo sweep");
   const [log, setLog] = useState("Ready.");
   const [activeLine, setActiveLine] = useState<number | null>(null);
+  const runIdRef = useRef(0);
+  useEffect(() => () => { runIdRef.current += 1; }, []);
+
   async function run() {
+    const myRun = ++runIdRef.current;
     props.setMachine("rover");
-    const lines = script.split("\n");
+    props.setSweep(false);
+    const lines = expandScriptLines(script);
+    let loggedDistance = false;
     for (let index = 0; index < lines.length; index += 1) {
+      if (runIdRef.current !== myRun) return;
       setActiveLine(index);
-      const call = lines[index].trim();
-      const num = Number(call.match(/\d+/)?.[0] || 0);
-      if (call.startsWith("base")) props.setJoints((c) => ({ ...c, base: num }));
-      if (call.startsWith("shoulder")) props.setJoints((c) => ({ ...c, shoulder: num }));
-      if (call.startsWith("elbow")) props.setJoints((c) => ({ ...c, elbow: num }));
-      if (call.startsWith("wrist")) props.setJoints((c) => ({ ...c, wrist: num }));
-      if (call.startsWith("grip")) props.setJoints((c) => ({ ...c, grip: call.includes("open") ? 80 : call.includes("close") ? 10 : num }));
-      if (call.startsWith("home")) props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100 }));
-      if (call.startsWith("drive")) props.setDrive(call.includes("back") ? -1 : 1);
-      if (call.startsWith("wait")) await new Promise((resolve) => setTimeout(resolve, Math.min(num || 300, 1200)));
-      else await new Promise((resolve) => setTimeout(resolve, 280));
-      if (call.startsWith("print")) setLog("distance 60 cm");
+      const call = lines[index];
+      const nums = call.match(/\d+/g)?.map(Number) || [];
+      const firstNum = nums[0] ?? 0;
+      const durMs = nums.length > 1 ? Math.min(nums[nums.length - 1], 1400) : 340;
+      if (call.startsWith("base")) {
+        props.setSweep(false);
+        props.setJoints((c) => ({ ...c, base: firstNum }));
+      } else if (call.startsWith("shoulder")) {
+        props.setJoints((c) => ({ ...c, shoulder: firstNum }));
+      } else if (call.startsWith("elbow")) {
+        props.setJoints((c) => ({ ...c, elbow: firstNum }));
+      } else if (call.startsWith("wrist")) {
+        props.setJoints((c) => ({ ...c, wrist: firstNum }));
+      } else if (call.startsWith("grip")) {
+        props.setJoints((c) => ({ ...c, grip: call.includes("open") ? 80 : call.includes("close") ? 10 : firstNum }));
+      } else if (call.startsWith("home")) {
+        props.setSweep(false);
+        props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100 }));
+      } else if (call.startsWith("sweep")) {
+        props.setSweep(!call.includes("off"));
+      } else if (call.startsWith("led")) {
+        props.setLedMode(call.includes("off") ? "off" : call.includes("blink") ? "auto" : "on");
+        if (call.includes("blink")) props.setLedBlinkUntil(Date.now() + 2000);
+      } else if (call.startsWith("blink")) {
+        props.setLedMode("auto");
+        const ms = firstNum > 20 ? Math.min(firstNum, 4000) : Math.max(400, (firstNum || 2) * 1000);
+        props.setLedBlinkUntil(Date.now() + ms);
+      } else if (call.startsWith("ping")) {
+        props.setSonarPing(true);
+      } else if (call.startsWith("drive")) {
+        props.setDrive(call.includes("back") ? -1 : 1);
+        await new Promise((resolve) => setTimeout(resolve, durMs));
+        props.setDrive(0);
+        continue;
+      } else if (call.startsWith("turn")) {
+        props.setTurn(call.includes("right") ? -1 : 1);
+        await new Promise((resolve) => setTimeout(resolve, durMs));
+        props.setTurn(0);
+        continue;
+      } else if (call.startsWith("print")) {
+        props.setSonarPing(true);
+        loggedDistance = true;
+        setLog(`distance ${props.wallCm.toFixed(1)} cm`);
+      }
+      if (call.startsWith("wait")) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(firstNum || 300, 1400)));
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 280));
+      }
     }
+    if (runIdRef.current !== myRun) return;
     props.setDrive(0);
+    props.setTurn(0);
     setActiveLine(null);
-    setLog((current) => (current === "distance 60 cm" ? current : "Script finished."));
+    if (!loggedDistance) setLog("Script finished.");
   }
   return (
     <div>
@@ -757,7 +901,29 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
           <pre className="mt-2 max-h-40 overflow-auto rounded-xl border border-border bg-[#050505] p-2.5 font-mono text-[11px] text-white">{ARDUINO_SKETCHES[sketch]}</pre>
           <div className="mt-2 flex gap-2">
             <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold" onClick={() => void navigator.clipboard.writeText(ARDUINO_SKETCHES[sketch])}>Copy</button>
-            <button type="button" className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold" onClick={() => { props.setMachine("rover"); props.setJoints((c) => ({ ...c, base: 140 })); }}>Show on robot</button>
+            <button
+              type="button"
+              className="rounded-lg border border-input px-2.5 py-1 text-xs font-semibold"
+              onClick={() => {
+                props.setMachine("rover");
+                props.setTxFlashUntil(Date.now() + 800);
+                if (sketch === "Servo sweep") {
+                  props.setSonarPing(false);
+                  props.setSweep(true);
+                } else if (sketch === "Read distance") {
+                  props.setSweep(false);
+                  props.setSonarPing(true);
+                  setLog(`Serial: ${props.wallCm.toFixed(1)} cm`);
+                } else {
+                  props.setSweep(false);
+                  props.setSonarPing(false);
+                  props.setDrive(1);
+                  window.setTimeout(() => props.setDrive(0), 650);
+                }
+              }}
+            >
+              Show on robot
+            </button>
           </div>
         </>
       )}
@@ -770,12 +936,16 @@ function SensorsPanel({
   wallCm,
   setWallCm,
   setSonarPing,
+  sweep,
+  setSweep,
   setMachine,
   setJoints,
 }: {
   wallCm: number;
   setWallCm: (v: number) => void;
   setSonarPing: (v: boolean) => void;
+  sweep: boolean;
+  setSweep: (v: boolean) => void;
   setMachine: (id: MachineId) => void;
   setJoints: (value: Record<string, number> | ((current: Record<string, number>) => Record<string, number>)) => void;
 }) {
@@ -791,12 +961,23 @@ function SensorsPanel({
     <div>
       <div className="flex flex-wrap gap-1.5">
         {([["distance", "Distance"], ["servo", "Servo PWM"], ["battery", "Battery"]] as const).map(([id, label]) => (
-          <button key={id} type="button" className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${kind === id ? "border-foreground bg-foreground text-background" : "border-input"}`} onClick={() => { setKind(id); setSonarPing(id === "distance"); }}>{label}</button>
+          <button
+            key={id}
+            type="button"
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${kind === id ? "border-foreground bg-foreground text-background" : "border-input"}`}
+            onClick={() => {
+              setKind(id);
+              setSonarPing(id === "distance");
+              if (id !== "servo") setSweep(false);
+            }}
+          >
+            {label}
+          </button>
         ))}
       </div>
       {kind === "distance" ? (
         <>
-          <Slider label="Wall" value={wallCm} min={2} max={400} unit="cm" onChange={(v) => { setWallCm(v); setSonarPing(true); }} />
+          <Slider label="Wall" value={wallCm} min={2} max={400} unit="cm" onChange={(v) => { setWallCm(v); setMachine("rover"); setSonarPing(true); }} />
           <p className="mt-1 font-mono text-xs">Echo {echo} µs · reads {wallCm.toFixed(1)} cm</p>
           <Scope kind="echo" value={echo} />
           <button type="button" className="mt-2 rounded-lg bg-primary px-3 py-1 text-xs font-semibold text-white" onClick={() => { setMachine("rover"); setSonarPing(true); }}>Ping in 3D</button>
@@ -804,9 +985,17 @@ function SensorsPanel({
       ) : null}
       {kind === "servo" ? (
         <>
-          <Slider label="Pulse" value={pulse} min={1000} max={2000} unit="µs" onChange={(v) => { setPulse(v); setMachine("rover"); setJoints((c) => ({ ...c, base: Math.round(((v - 1000) / 1000) * 180) })); }} />
+          <Slider label="Pulse" value={pulse} min={1000} max={2000} unit="µs" onChange={(v) => { setPulse(v); setSweep(false); setMachine("rover"); setJoints((c) => ({ ...c, base: Math.round(((v - 1000) / 1000) * 180) })); }} />
           <p className="mt-1 font-mono text-xs">Angle {angle}° · duty {duty}%</p>
           <Scope kind="pwm" value={pulse} />
+          <button
+            type="button"
+            aria-pressed={sweep}
+            className={`mt-2 rounded-lg border px-3 py-1 text-xs font-semibold ${sweep ? "border-primary bg-primary text-white" : "border-input hover:border-foreground"}`}
+            onClick={() => { setMachine("rover"); setSweep(!sweep); }}
+          >
+            {sweep ? "Stop sweep" : "Servo sweep"}
+          </button>
         </>
       ) : null}
       {kind === "battery" ? (
