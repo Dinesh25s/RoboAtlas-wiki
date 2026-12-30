@@ -239,18 +239,20 @@ export function SchematicBoard({
 }
 
 export function stepResponse(kp: number, ki: number, kd: number, setpoint: number) {
-  const dt = 0.02;
+  const dt = 0.01;
   let y = 0;
+  let vel = 0;
   let integral = 0;
-  let prev = 0;
+  let prevY = 0;
   const points: number[] = [];
-  for (let i = 0; i < 180; i += 1) {
+  for (let i = 0; i < 800; i += 1) {
     const error = setpoint - y;
-    integral += error * dt;
-    const derivative = (error - prev) / dt;
-    prev = error;
+    integral = Math.max(-3, Math.min(3, integral + error * dt));
+    const derivative = -(y - prevY) / dt;
+    prevY = y;
     const u = kp * error + ki * integral + kd * derivative;
-    y += (u - 0.35 * y) * dt * 4;
+    vel += (u - 0.8 * vel) * dt * 10;
+    y += vel * dt;
     points.push(y);
   }
   const peak = Math.max(...points);

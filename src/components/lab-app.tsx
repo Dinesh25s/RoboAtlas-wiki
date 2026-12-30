@@ -603,7 +603,7 @@ function SchemPanel({ setJoints, setMachine }: { setJoints: Parameters<typeof Mo
           <Slider label="Kd" value={Math.round(kd * 100)} min={0} max={80} display={kd.toFixed(2)} onChange={(value) => setKd(value / 100)} />
           <div className="mt-2 flex flex-wrap gap-1">
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(0.6); setKi(0); setKd(0); }}>P only</button>
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(3.2); setKi(0); setKd(0); }}>Too much P</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(6); setKi(0); setKd(0); }}>Too much P</button>
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(1.4); setKi(0); setKd(0.4); }}>PD</button>
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(1.8); setKi(0.3); setKd(0.2); }}>Tuned PID</button>
           </div>
