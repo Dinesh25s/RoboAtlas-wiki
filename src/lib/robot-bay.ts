@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { HardwareKit } from "@/lib/lab-kit";
 
 export type RobotKind = "ground" | "air" | "water" | "space" | "humanoids";
 export type BayParams = Record<string, number>;
@@ -9,165 +11,124 @@ type BayHandle = {
   dispose: () => void;
 };
 
-function material(color: string, metal = 0.28, rough = 0.46) {
-  return new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough });
-}
-
-function enableShadows(root: THREE.Object3D) {
-  root.traverse((object) => {
-    const mesh = object as THREE.Mesh;
-    if (mesh.isMesh) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-    }
-  });
-}
-
-function box(w: number, h: number, d: number, color: string) {
-  return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color));
-}
-
-function cyl(r: number, h: number, color: string, segments = 20) {
-  return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, segments), material(color, 0.5, 0.35));
-}
-
-function buildGround() {
+function buildGroundBay(kit: HardwareKit) {
   const root = new THREE.Group();
-  const chassis = box(1.5, 0.28, 0.9, "#1b2833");
-  chassis.position.y = 0.38;
-  const bumper = box(1.56, 0.08, 0.96, "#243240");
-  bumper.position.y = 0.28;
-  const deck = box(1.18, 0.07, 0.68, "#c5d0d8");
-  deck.position.y = 0.56;
-  const lidarBase = cyl(0.18, 0.05, "#243140");
-  lidarBase.position.y = 0.62;
-  const lidar = cyl(0.15, 0.12, "#3dbe9a");
-  lidar.position.y = 0.7;
-  const wheels: THREE.Mesh[] = [];
-  for (const [x, z] of [[-0.48, 0.52], [0.48, 0.52], [-0.48, -0.52], [0.48, -0.52]] as const) {
-    const wheel = cyl(0.22, 0.16, "#3d474f");
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(x, 0.22, z);
-    const hub = cyl(0.08, 0.18, "#d5dee4");
-    wheel.add(hub);
-    wheels.push(wheel);
-    root.add(wheel);
+  const deckMat = kit.mat(0x222428, { metalness: 0.52, roughness: 0.38 });
+  kit.addMesh(kit.geom.roundedBox(1.5, 0.08, 0.9, 0.025, 2), deckMat, 0, 0.44, 0, root);
+  kit.addMesh(kit.geom.roundedBox(1.22, 0.05, 0.68, 0.02, 2), kit.pal.brushedAluminum, 0, 0.54, 0, root);
+  for (const [sx, sz] of [[-0.55, -0.3], [0.55, -0.3], [-0.55, 0.3], [0.55, 0.3]]) {
+    kit.standoff(root, sx, 0.49, sz, 0.08, 0.022);
+    kit.socketBolt(root, sx, 0.565, sz, 0.85);
   }
-  root.add(chassis, bumper, deck, lidarBase, lidar);
+  kit.addMesh(kit.geom.roundedBox(0.42, 0.12, 0.28, 0.02, 2), kit.mat(0x14161a, { roughness: 0.55 }), -0.25, 0.59, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.38, 0.025, 0.26, 0.008, 2), kit.mat(0x00838c, { roughness: 0.42 }), 0.24, 0.58, 0, root);
+  kit.icChip(root, 0.12, 0.12, 0.24, 0.592, 0, "MCU", { pinCount: 8, fontSize: 34 });
+  kit.addMesh(kit.geom.cylinder(0.14, 0.15, 0.07, 28), kit.pal.anodizedBlack, 0, 0.6, 0, root);
+  const lidar = kit.group(root, 0, 0.66, 0);
+  kit.addMesh(kit.geom.cylinder(0.11, 0.12, 0.07, 28), kit.mat(0x23252a, { metalness: 0.45, roughness: 0.32 }), 0, 0, 0, lidar);
+  kit.addMesh(kit.geom.roundedBox(0.08, 0.035, 0.025, 0.005, 1), kit.pal.lensGlass, 0, 0, 0.11, lidar);
+
+  const wheels: THREE.Group[] = [];
+  for (const [x, z] of [[-0.48, 0.52], [0.48, 0.52], [-0.48, -0.52], [0.48, -0.52]] as const) {
+    const wg = kit.group(root, x, 0.22, z);
+    kit.addMesh(kit.geom.cylinder(0.22, 0.22, 0.14, 32), kit.pal.rubber, 0, 0, 0, wg, Math.PI / 2, 0, 0);
+    kit.addMesh(kit.geom.cylinder(0.14, 0.14, 0.15, 24), kit.pal.aluminum, 0, 0, 0, wg, Math.PI / 2, 0, 0);
+    kit.socketBolt(wg, 0, 0, z > 0 ? 0.08 : -0.08, 0.9, z > 0 ? "z" : "-z");
+    wheels.push(wg);
+  }
   return { root, wheels, lidar };
 }
 
-function buildAir() {
+function buildAirBay(kit: HardwareKit) {
   const root = new THREE.Group();
-  const body = box(0.72, 0.2, 0.46, "#243140");
-  body.position.y = 0.92;
-  const canopy = box(0.42, 0.1, 0.28, "#d5dee4");
-  canopy.position.y = 1.06;
-  const camera = box(0.16, 0.12, 0.16, "#0d1216");
-  camera.position.set(0, 0.76, 0.2);
+  const carbon = kit.mat(0xffffff, { map: kit.carbonWeaveTexture(), roughness: 0.35, metalness: 0.3 });
+  kit.addMesh(kit.geom.roundedBox(0.6, 0.04, 0.84, 0.02, 2), carbon, 0, 0.72, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.54, 0.03, 0.76, 0.02, 2), carbon, 0, 0.96, 0, root);
+  for (const [sx, sz] of [[-0.2, -0.3], [0.2, -0.3], [-0.2, 0.3], [0.2, 0.3]]) {
+    kit.standoff(root, sx, 0.84, sz, 0.22, 0.02, kit.pal.brushedAluminum);
+    kit.socketBolt(root, sx, 0.975, sz, 0.7);
+  }
+  kit.addMesh(kit.geom.roundedBox(0.32, 0.14, 0.52, 0.03, 2), kit.mat(0x1f2126, { roughness: 0.5 }), 0, 1.04, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.14, 0.14, 0.14, 0.02, 2), kit.pal.anodizedBlack, 0, 0.84, 0.36, root);
+  kit.addMesh(kit.geom.cylinder(0.05, 0.055, 0.05, 24), kit.pal.lensGlass, 0, 0.84, 0.44, root, Math.PI / 2, 0, 0);
+
   const props: THREE.Group[] = [];
-  for (const [x, z] of [[-0.7, 0.7], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7]] as const) {
-    const arm = box(0.78, 0.05, 0.08, "#8aa0ad");
-    arm.position.set(x / 2, 0.94, z / 2);
-    arm.rotation.y = -Math.atan2(z, x);
-    const hub = new THREE.Group();
-    hub.position.set(x, 1.0, z);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.015, 28), material("#c5d0d6", 0.15, 0.35));
-    const blade = box(0.62, 0.02, 0.06, "#e7eef2");
-    const motor = cyl(0.07, 0.08, "#3dbe9a");
-    hub.add(disc, blade, motor);
+  for (const [x, z] of [[-0.68, 0.68], [0.68, 0.68], [-0.68, -0.68], [0.68, -0.68]] as const) {
+    kit.addMesh(kit.geom.roundedBox(0.96, 0.04, 0.11, 0.015, 2), carbon, x * 0.5, 0.72, z * 0.5, root, 0, -Math.atan2(z, x), 0);
+    kit.addMesh(kit.geom.cylinder(0.1, 0.1, 0.09, 24), kit.pal.copper, x, 0.77, z, root);
+    kit.addMesh(kit.geom.cylinder(0.11, 0.11, 0.04, 24), kit.pal.accentBlue, x, 0.82, z, root);
+    const hub = kit.group(root, x, 0.86, z);
+    kit.addMesh(kit.geom.cylinder(0.04, 0.04, 0.03, 18), kit.pal.steel, 0, 0, 0, hub);
+    for (let k = 0; k < 3; k += 1) {
+      const b = kit.group(hub);
+      b.rotation.y = (k * Math.PI * 2) / 3;
+      kit.addMesh(kit.geom.roundedBox(0.38, 0.01, 0.07, 0.005, 1), kit.pal.accentBlue, 0.22, 0, 0, b, 0.25, 0, 0);
+    }
     props.push(hub);
-    root.add(arm, hub);
   }
-  for (const side of [-1, 1] as const) {
-    const skid = box(0.08, 0.04, 0.72, "#8aa0ad");
-    skid.position.set(side * 0.28, 0.52, 0);
-    const strutA = cyl(0.02, 0.28, "#8aa0ad");
-    strutA.position.set(side * 0.28, 0.68, 0.22);
-    const strutB = cyl(0.02, 0.28, "#8aa0ad");
-    strutB.position.set(side * 0.28, 0.68, -0.22);
-    root.add(skid, strutA, strutB);
-  }
-  root.add(body, canopy, camera);
   return { root, props };
 }
 
-function buildWater() {
+function buildWaterBay(kit: HardwareKit) {
   const root = new THREE.Group();
-  const hull = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.1, 6, 16), material("#d6a23a", 0.18, 0.38));
-  hull.rotation.z = Math.PI / 2;
-  hull.position.y = 0.7;
-  const frame = box(1.15, 0.08, 0.5, "#1b242c");
-  frame.position.y = 0.98;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 16), material("#9fd7ff", 0.1, 0.15));
-  dome.position.set(0.62, 0.7, 0);
-  const thrusters: THREE.Mesh[] = [];
-  for (const [y, z] of [[0.55, 0.38], [0.55, -0.38], [0.85, 0.38], [0.85, -0.38]] as const) {
-    const thruster = cyl(0.08, 0.22, "#1b242c");
-    thruster.rotation.z = Math.PI / 2;
-    thruster.position.set(-0.7, y, z);
-    thrusters.push(thruster);
-    root.add(thruster);
+  const hullMat = kit.mat(0xf2b51d, { roughness: 0.36, metalness: 0.12 });
+  kit.addMesh(kit.geom.roundedBox(1.2, 0.1, 0.65, 0.02, 2), kit.pal.anodizedBlack, 0, 0.94, 0, root);
+  kit.addMesh(kit.geom.cylinder(0.26, 0.26, 0.95, 28), hullMat, 0, 0.7, 0, root, 0, 0, Math.PI / 2);
+  kit.addMesh(kit.geom.sphere(0.24, 24), kit.pal.lensGlass, 0.48, 0.7, 0, root);
+  for (const sx of [-0.3, 0.3]) {
+    kit.addMesh(kit.geom.roundedBox(0.06, 0.32, 0.56, 0.02, 2), kit.pal.brushedAluminum, sx, 0.72, 0, root);
+    kit.socketBolt(root, sx, 0.99, 0.22, 0.8);
+    kit.socketBolt(root, sx, 0.99, -0.22, 0.8);
   }
-  const tether = cyl(0.015, 1.4, "#c5d0d6");
-  tether.position.set(-0.1, 1.5, 0);
-  root.add(hull, frame, dome, tether);
-  return { root, thrusters, hull };
+  const thrusters: THREE.Mesh[] = [];
+  for (const [y, z] of [[0.56, 0.36], [0.56, -0.36], [0.84, 0.36], [0.84, -0.36]] as const) {
+    const t = kit.addMesh(kit.geom.cylinder(0.09, 0.09, 0.22, 24), kit.pal.darkSteel, -0.66, y, z, root, 0, 0, Math.PI / 2);
+    kit.addMesh(kit.geom.torus(0.09, 0.015, 8, 24), kit.pal.accentBlue, -0.56, y, z, root, 0, Math.PI / 2, 0);
+    thrusters.push(t);
+  }
+  kit.cableTube(root, [[-0.55, 0.92, 0], [-0.3, 1.35, 0], [0.1, 1.75, 0]], 0.018, kit.pal.wireYellow, 20);
+  return { root, thrusters };
 }
 
-function buildSpace() {
+function buildSpaceBay(kit: HardwareKit) {
   const root = new THREE.Group();
-  const body = box(1.3, 0.32, 0.8, "#e8edf2");
-  body.position.y = 0.48;
-  const mast = cyl(0.04, 0.7, "#9aa7b2");
-  mast.position.set(0.2, 0.95, 0);
-  const head = box(0.28, 0.16, 0.2, "#1b242c");
-  head.position.set(0.2, 1.32, 0);
-  const panel = box(1.1, 0.04, 0.55, "#1d4f8f");
-  panel.position.set(-0.1, 0.7, 0);
+  kit.addMesh(kit.geom.roundedBox(1.3, 0.32, 0.8, 0.04, 3), kit.pal.ceramicWhite, 0, 0.5, 0, root);
+  kit.addMesh(kit.geom.roundedBox(1.1, 0.04, 0.55, 0.01, 2), kit.mat(0x1b4586, { metalness: 0.4, roughness: 0.25 }), -0.1, 0.69, 0, root);
+  kit.addMesh(kit.geom.cylinder(0.04, 0.045, 0.72, 18), kit.pal.brushedAluminum, 0.24, 0.98, 0, root);
+  const head = kit.group(root, 0.24, 1.34, 0);
+  kit.addMesh(kit.geom.roundedBox(0.28, 0.16, 0.22, 0.03, 2), kit.pal.anodizedBlack, 0, 0, 0, head);
+  for (const zOff of [-0.055, 0.055]) {
+    kit.addMesh(kit.geom.cylinder(0.032, 0.032, 0.02, 18), kit.pal.lensGlass, 0.145, 0, zOff, head, 0, 0, Math.PI / 2);
+  }
   const wheels: THREE.Mesh[] = [];
   for (const x of [-0.48, 0, 0.48]) {
     for (const z of [-0.52, 0.52]) {
-      const wheel = cyl(0.2, 0.16, "#6b7782");
-      wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(x, 0.2, z);
-      const hub = cyl(0.07, 0.18, "#d5dee4");
-      wheel.add(hub);
+      const wheel = kit.addMesh(kit.geom.cylinder(0.2, 0.2, 0.15, 28), kit.pal.darkSteel, x, 0.2, z, root, Math.PI / 2, 0, 0);
+      kit.addMesh(kit.geom.cylinder(0.08, 0.08, 0.17, 18), kit.pal.aluminum, 0, 0, 0, wheel);
       wheels.push(wheel);
-      root.add(wheel);
     }
   }
-  root.add(body, mast, head, panel);
   return { root, wheels, head };
 }
 
-function buildHumanoid() {
+function buildHumanoidBay(kit: HardwareKit) {
   const root = new THREE.Group();
-  const pelvis = box(0.42, 0.18, 0.24, "#d5dee4");
-  pelvis.position.y = 1.05;
-  const torso = box(0.5, 0.55, 0.28, "#243140");
-  torso.position.y = 1.42;
-  const chest = box(0.28, 0.18, 0.08, "#3dbe9a");
-  chest.position.set(0, 1.48, 0.16);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), material("#e7efe8", 0.2, 0.4));
-  head.position.y = 1.84;
-  const visor = box(0.2, 0.06, 0.04, "#1b242c");
-  visor.position.set(0, 1.86, 0.14);
+  const shell = kit.mat(0xe4e6e9, { roughness: 0.38, metalness: 0.08 });
+  const joint = kit.mat(0x222428, { metalness: 0.5, roughness: 0.35 });
+  kit.addMesh(kit.geom.roundedBox(0.42, 0.18, 0.24, 0.04, 2), shell, 0, 1.05, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.5, 0.55, 0.28, 0.06, 3), joint, 0, 1.42, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.28, 0.16, 0.05, 0.02, 2), kit.pal.accentBlue, 0, 1.48, 0.15, root);
+  kit.addMesh(kit.geom.sphere(0.16, 24), shell, 0, 1.85, 0, root);
+  kit.addMesh(kit.geom.roundedBox(0.22, 0.07, 0.04, 0.02, 2), kit.pal.lensGlass, 0, 1.86, 0.14, root);
   const limbs: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
-    const thigh = box(0.12, 0.42, 0.12, "#8aa0ad");
-    thigh.position.set(side * 0.12, 0.78, 0);
-    const shin = box(0.1, 0.4, 0.1, "#c5d0d6");
-    shin.position.set(side * 0.12, 0.38, 0);
-    const foot = box(0.12, 0.06, 0.22, "#243140");
-    foot.position.set(side * 0.12, 0.16, 0.04);
-    const arm = box(0.1, 0.48, 0.1, "#8aa0ad");
-    arm.position.set(side * 0.36, 1.38, 0);
+    const thigh = kit.addMesh(kit.geom.roundedBox(0.12, 0.42, 0.12, 0.03, 2), kit.pal.brushedAluminum, side * 0.12, 0.78, 0, root);
+    const shin = kit.addMesh(kit.geom.roundedBox(0.1, 0.4, 0.1, 0.03, 2), shell, side * 0.12, 0.38, 0, root);
+    kit.addMesh(kit.geom.roundedBox(0.12, 0.06, 0.22, 0.02, 2), joint, side * 0.12, 0.16, 0.04, root);
+    const arm = kit.addMesh(kit.geom.roundedBox(0.1, 0.48, 0.1, 0.03, 2), kit.pal.brushedAluminum, side * 0.36, 1.38, 0, root);
     limbs.push(thigh, shin, arm);
-    root.add(thigh, shin, foot, arm);
   }
-  root.add(pelvis, torso, chest, head, visor);
-  return { root, limbs, torso, head };
+  return { root, limbs };
 }
 
 export function mountRobotBay(
@@ -176,69 +137,86 @@ export function mountRobotBay(
   theme: "light" | "dark",
   reducedMotion: boolean,
 ): BayHandle {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.05;
+
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x2a343d, 1.05);
-  const key = new THREE.DirectionalLight(0xffffff, 1.45);
-  key.position.set(3.2, 5.4, 2.4);
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    envRT = pmrem.fromScene(room, 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
+    room.dispose();
+    pmrem.dispose();
+  } catch {
+    // Ignore PMREM failure
+  }
+
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x3a3a3a, 0.6);
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(4, 8, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.near = 0.5;
-  key.shadow.camera.far = 16;
-  key.shadow.camera.left = -4;
-  key.shadow.camera.right = 4;
-  key.shadow.camera.top = 4;
-  key.shadow.camera.bottom = -4;
-  const rim = new THREE.DirectionalLight(0x9fd7ff, 0.35);
-  rim.position.set(-3, 2, -2);
-  scene.add(hemi, key, rim);
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 4;
+  const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+  fill.position.set(-5, 3, -4);
+  const rim = new THREE.DirectionalLight(0xffe3d6, 0.35);
+  rim.position.set(-2, 4, 7);
+  scene.add(hemi, key, fill, rim);
 
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(2.6, 48),
-    new THREE.MeshStandardMaterial({ color: theme === "dark" ? "#151c22" : "#e4ecef", roughness: 0.92 }),
-  );
+  const floorGeo = new THREE.PlaneGeometry(60, 60);
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.95 });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-  const grid = new THREE.GridHelper(8, 16, theme === "dark" ? 0x8cb4e0 : 0x1a4f8b, theme === "dark" ? 0x243038 : 0xc5d0d6);
-  grid.position.y = 0.01;
+  let grid = new THREE.GridHelper(40, 80, 0x2e2e2e, 0x1a1a1a);
+  grid.position.y = 0.002;
   scene.add(grid);
 
+  const kit = new HardwareKit();
+  const ground = kind === "ground" ? buildGroundBay(kit) : null;
+  const air = kind === "air" ? buildAirBay(kit) : null;
+  const water = kind === "water" ? buildWaterBay(kit) : null;
+  const space = kind === "space" ? buildSpaceBay(kit) : null;
+  const human = kind === "humanoids" ? buildHumanoidBay(kit) : null;
+  const modelRoot = ground?.root || air?.root || water?.root || space?.root || human?.root;
+  if (modelRoot) scene.add(modelRoot);
+
+  const applyTheme = (next: "light" | "dark") => {
+    const dark = next === "dark";
+    const bg = dark ? 0x050505 : 0xf4f4f4;
+    scene.background = new THREE.Color(bg);
+    scene.fog = new THREE.Fog(bg, 14, 34);
+    floorMat.color.setHex(dark ? 0x0c0c0c : 0xe9e9e9);
+    scene.remove(grid);
+    grid.geometry.dispose();
+    (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((m) => m.dispose());
+    grid = new THREE.GridHelper(40, 80, dark ? 0x2e2e2e : 0xc4c4c4, dark ? 0x1a1a1a : 0xdadada);
+    grid.position.y = 0.002;
+    scene.add(grid);
+  };
+  applyTheme(theme);
+
   let params: BayParams = {};
-  let yaw = 0.7;
+  let yaw = 0.72;
   let pitch = 0.38;
-  const dist = kind === "humanoids" ? 3.8 : 3.3;
+  const dist = kind === "humanoids" ? 4.4 : 3.8;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
   let frame = 0;
   let raf = 0;
-
-  const ground = kind === "ground" ? buildGround() : null;
-  const air = kind === "air" ? buildAir() : null;
-  const water = kind === "water" ? buildWater() : null;
-  const space = kind === "space" ? buildSpace() : null;
-  const human = kind === "humanoids" ? buildHumanoid() : null;
-  const model = ground?.root || air?.root || water?.root || space?.root || human?.root;
-  if (model) {
-    enableShadows(model);
-    scene.add(model);
-  }
-
-  const applyTheme = (next: "light" | "dark") => {
-    scene.background = new THREE.Color(next === "dark" ? "#10161c" : "#e7eef0");
-    scene.fog = new THREE.Fog(next === "dark" ? "#10161c" : "#e7eef0", 8, 16);
-    (floor.material as THREE.MeshStandardMaterial).color.set(next === "dark" ? "#1c262e" : "#e4ecef");
-    hemi.intensity = next === "dark" ? 1.15 : 0.85;
-    key.intensity = next === "dark" ? 1.55 : 1.15;
-  };
-  applyTheme(theme);
 
   const resize = () => {
     const width = canvas.clientWidth || 640;
@@ -254,7 +232,7 @@ export function mountRobotBay(
       Math.sin(pitch) * dist + 0.7,
       Math.cos(yaw) * Math.cos(pitch) * dist,
     );
-    camera.lookAt(0, kind === "humanoids" ? 1 : 0.5, 0);
+    camera.lookAt(0, kind === "humanoids" ? 1 : 0.55, 0);
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -298,39 +276,36 @@ export function mountRobotBay(
         prop.rotation.y = reducedMotion ? index : t * (8 + throttle * 22) * (index % 2 === 0 ? 1 : -1);
       });
       air.root.position.y = reducedMotion ? 0.15 : 0.15 + Math.sin(t * 1.6) * 0.05;
-      air.root.rotation.z = ((params.roll ?? 0) * Math.PI) / 180;
+      air.root.rotation.z = -((params.roll ?? 0) * Math.PI) / 180;
       air.root.rotation.x = ((params.pitch ?? 0) * Math.PI) / 180;
     }
     if (water) {
-      const depth = Math.min(2.2, Math.max(0.2, (params.depth ?? 8) / 12));
-      water.root.position.y = 0.2 - depth * 0.15;
-      water.root.rotation.z = Math.sin(t * 0.8) * 0.04;
-      water.thrusters.forEach((thruster) => {
-        thruster.rotation.x = reducedMotion ? 0 : t * (params.surge ?? 0.4) * 8;
+      const surge = params.surge ?? 0.4;
+      water.thrusters.forEach((thruster, index) => {
+        thruster.rotation.x = reducedMotion ? 0 : t * (3 + surge * 6) * (index % 2 === 0 ? 1 : -1);
       });
+      water.root.position.y = reducedMotion ? 0 : Math.sin(t * 1.2) * 0.06;
     }
     if (space) {
-      space.root.rotation.x = -(((params.slope ?? 8) * Math.PI) / 180) * 0.35;
+      const slope = ((params.slope ?? 10) * Math.PI) / 180;
+      const speed = params.speed ?? 0.2;
+      space.root.rotation.z = Math.max(-0.55, Math.min(0.55, slope * 0.45));
       space.wheels.forEach((wheel) => {
-        wheel.rotation.x = reducedMotion ? 0.2 : t * (params.speed ?? 0.2) * 6;
+        wheel.rotation.x = reducedMotion ? 0.2 : t * speed * 4;
       });
-      space.head.rotation.y = reducedMotion ? 0 : Math.sin(t * 0.6) * 0.5;
+      space.head.rotation.y = reducedMotion ? 0 : Math.sin(t * 0.6) * 0.35;
     }
     if (human) {
-      const cadence = params.cadence ?? 1.4;
-      const swing = reducedMotion ? 0.15 : Math.sin(t * cadence * 2.2);
-      human.limbs[0].rotation.x = swing * 0.45;
-      human.limbs[1].rotation.x = swing * 0.3;
-      human.limbs[3].rotation.x = -swing * 0.45;
-      human.limbs[4].rotation.x = -swing * 0.3;
-      human.limbs[2].rotation.x = -swing * 0.35;
-      human.limbs[5].rotation.x = swing * 0.35;
-      human.root.rotation.z = ((params.lean ?? 0) * Math.PI) / 180;
-      human.root.position.y = reducedMotion ? 0 : Math.abs(swing) * 0.03;
+      const cadence = params.cadence ?? 1.5;
+      const lean = ((params.lean ?? 4) * Math.PI) / 180;
+      human.root.rotation.z = -lean * 0.6;
+      human.limbs.forEach((limb, index) => {
+        limb.rotation.x = reducedMotion ? 0 : Math.sin(t * cadence * 3 + index) * 0.22;
+      });
     }
+    frame += 1;
     placeCamera();
     renderer.render(scene, camera);
-    frame += 1;
     raf = requestAnimationFrame(tick);
   };
 
@@ -341,7 +316,9 @@ export function mountRobotBay(
     setParams(next) {
       params = next;
     },
-    setTheme: applyTheme,
+    setTheme(next) {
+      applyTheme(next);
+    },
     dispose() {
       cancelAnimationFrame(raf);
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -349,13 +326,12 @@ export function mountRobotBay(
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointerleave", onPointerUp);
       window.removeEventListener("resize", resize);
-      scene.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        if (mesh.geometry) mesh.geometry.dispose();
-        const mat = mesh.material;
-        if (Array.isArray(mat)) mat.forEach((item) => item.dispose());
-        else if (mat) mat.dispose();
-      });
+      kit.dispose();
+      envRT?.dispose();
+      floorGeo.dispose();
+      floorMat.dispose();
+      grid.geometry.dispose();
+      (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((m) => m.dispose());
       renderer.dispose();
     },
   };

@@ -6,14 +6,19 @@ import { SiteHeader } from "@/components/site-header";
 import { SITE_NAME, SITE_ORIGIN, SITE_TAGLINE } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-sans",
 });
 
-const jetbrains = JetBrains_Mono({
+const display = Inter({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-display",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -40,11 +45,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`dark ${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=localStorage.getItem("roboatlas_theme")||localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":false;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("roboatlas_theme")||localStorage.getItem("wepidi_theme")||localStorage.getItem("sarisa_theme");var d=s?s==="dark":true;document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`,
           }}
         />
       </head>

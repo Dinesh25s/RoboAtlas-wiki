@@ -5,30 +5,28 @@ const GROUPS = [
   {
     title: "Browse",
     links: [
-      { href: "/explore", label: "Catalog" },
       { href: "/domains", label: "Domains" },
-      { href: "/learn", label: "Learn" },
-      { href: "/lab", label: "Lab" },
       { href: "/library", label: "Library" },
-      { href: "/wiki/papers", label: "Papers" },
-      { href: "/wiki/papers/landmark", label: "Landmark papers" },
+      { href: "/lab", label: "Lab" },
+      { href: "/tools", label: "Tools" },
+      { href: "/about", label: "About" },
     ],
   },
   {
-    title: "Tools",
+    title: "Keep reading",
     links: [
-      { href: "/workbench", label: "Workbench" },
+      { href: "/learn", label: "Learning paths" },
+      { href: "/wiki/papers", label: "Papers" },
+      { href: "/wiki/papers/landmark", label: "Landmark papers" },
       { href: "/labs/ground", label: "3D bays" },
       { href: "/compare", label: "Compare" },
-      { href: "/start", label: "Start" },
       { href: "/saved", label: "Saved" },
     ],
   },
   {
     title: "Site",
     links: [
-      { href: "/about", label: "About" },
-      { href: "/catalog", label: "Maintained list" },
+      { href: "/start", label: "Start" },
       { href: "/open-source", label: "Open source" },
       { href: "/changelog", label: "Changelog" },
       { href: "/support", label: "Support" },
@@ -38,8 +36,8 @@ const GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-black/5">
-      <div className="shell grid gap-6 py-8 md:grid-cols-4">
+    <footer className="mt-auto border-t border-border">
+      <div className="shell grid gap-6 py-10 md:grid-cols-4">
         <p className="text-sm text-muted-foreground">{SITE_NAME} · all robotics in one place · Catalog checked {CATALOG_CHECKED}</p>
         {GROUPS.map((group) => (
           <div key={group.title}>

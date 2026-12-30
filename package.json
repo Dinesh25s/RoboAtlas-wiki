@@ -8,11 +8,15 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 43127",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "ingest": "node scripts/ingest-feeds.mjs",
-    "validate": "node scripts/validate-feeds.mjs && node scripts/validate-lab.mjs"
+    "validate": "node scripts/validate-feeds.mjs && node scripts/validate-lab.mjs && node scripts/validate-library.mjs",
+    "check": "npm run lint && npm run typecheck && npm run validate && npm run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",

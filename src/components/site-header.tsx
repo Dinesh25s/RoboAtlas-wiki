@@ -3,30 +3,35 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Coffee, Menu, Search, Volume2, VolumeX } from "lucide-react";
-import { useExperience } from "@/components/experience";
-import { SavedCount } from "@/components/saved-count";
+import { Menu, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { searchHub, searchHubGroups } from "@/lib/search-index";
-import { GITHUB_CATALOG_URL, GITHUB_SITE_URL, SITE_NAME, SITE_WORDMARK } from "@/lib/site";
+import { SITE_NAME, SITE_WORDMARK } from "@/lib/site";
 
 const NAV = [
-  { href: "/explore", label: "Catalog" },
   { href: "/domains", label: "Domains" },
-  { href: "/learn", label: "Learn" },
+  { href: "/library", label: "Library" },
   { href: "/lab", label: "Lab" },
-  { href: "/workbench", label: "Tools" },
+  { href: "/tools", label: "Tools" },
   { href: "/about", label: "About" },
 ];
+
+function navActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  if (href === "/domains") return pathname.startsWith("/domains") || pathname.startsWith("/resources") || pathname.startsWith("/learn") || pathname.startsWith("/guides") || pathname.startsWith("/wiki");
+  if (href === "/lab") return pathname === "/lab" || pathname.startsWith("/lab/") || pathname.startsWith("/labs");
+  if (href === "/tools") return pathname.startsWith("/tools") || pathname.startsWith("/workbench") || pathname.startsWith("/compare");
+  if (href === "/library") return pathname.startsWith("/library");
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const experience = useExperience();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
@@ -64,61 +69,45 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-black/5 bg-background/85 backdrop-blur-md">
-      <div className="flex h-[53px] items-center justify-between gap-3 px-5">
-        <Link href="/" className="flex items-center gap-2" onClick={() => experience.cue("page")}>
-          <span className="text-[15px] font-medium tracking-[-0.03em]">{SITE_WORDMARK}</span>
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="mx-auto flex h-[60px] w-[min(1560px,100%)] items-center justify-between gap-3 px-4">
+        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="grid size-8 place-items-center rounded-[9px] bg-primary text-xs font-bold text-primary-foreground">R</span>
+          <span className="text-[15px] font-semibold tracking-[-0.02em]">{SITE_WORDMARK}</span>
         </Link>
-        <nav className="hidden items-center gap-4 lg:flex" aria-label="Primary">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? "page" : undefined}
-              className={`text-sm ${pathname === item.href || pathname.startsWith(`${item.href}/`) ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-1 rounded-xl border border-border bg-card p-1 lg:flex" aria-label="Primary">
+          {NAV.map((item) => {
+            const activeItem = navActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={activeItem ? "page" : undefined}
+                className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="flex items-center gap-1">
-          <Button variant="outline" className="hidden h-8 min-w-52 justify-between px-3 text-muted-foreground sm:inline-flex" onClick={openSearch}>
-            <span className="flex items-center gap-2">
-              <Search className="size-3.5" />
-              Search
-            </span>
-            <kbd className="font-mono text-[11px]">/</kbd>
-          </Button>
-          <Link href="/support" aria-label="Support the wiki" className={buttonVariants({ variant: "ghost", size: "icon" })}>
-            <Coffee />
-          </Link>
-          <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={experience.soundOn ? "Mute interface sound" : "Turn on interface sound"}
-            aria-pressed={experience.soundOn}
-            onClick={() => {
-              if (experience.soundOn) experience.powerOff();
-              else void experience.powerOn();
-            }}
-          >
-            {experience.soundOn ? <Volume2 /> : <VolumeX />}
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={openSearch}>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" className="hidden rounded-[10px] border border-border sm:inline-flex" aria-label="Search the catalog" onClick={openSearch}>
             <Search />
           </Button>
-          <SavedCount />
+          <ThemeToggle />
+          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="rounded-[10px] border border-border sm:hidden" onClick={openSearch}>
+            <Search />
+          </Button>
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" />}>
+            <SheetTrigger render={<Button variant="ghost" size="icon" className="rounded-[10px] border border-border lg:hidden" aria-label="Open menu" />}>
               <Menu />
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">
               <SheetHeader>
                 <SheetTitle>{SITE_NAME}</SheetTitle>
               </SheetHeader>
-              <nav className="mt-4 flex flex-col px-3">
-                <Link href="/" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+              <nav className="mt-4 flex flex-col px-3" aria-label="Primary">
+                <Link href="/" onClick={() => setMenu(false)} className="border-b border-border px-2 py-3 text-base">
                   Home
                 </Link>
                 {NAV.map((item) => (
@@ -126,32 +115,17 @@ export function SiteHeader() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenu(false)}
-                    className="border-b border-border px-2 py-2.5 text-sm"
+                    aria-current={navActive(pathname, item.href) ? "page" : undefined}
+                    className="border-b border-border px-2 py-3 text-base"
                   >
                     {item.label}
                   </Link>
                 ))}
-                <Link href="/library" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Library
+                <Link href="/learn" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Learning paths
                 </Link>
-                <Link href="/open-source" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Open source
-                </Link>
-                {GITHUB_SITE_URL ? (
-                  <a href={GITHUB_SITE_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
-                    Wiki on GitHub
-                  </a>
-                ) : null}
-                {GITHUB_CATALOG_URL ? (
-                  <a href={GITHUB_CATALOG_URL} onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm" rel="noreferrer">
-                    Catalog on GitHub
-                  </a>
-                ) : null}
-                <Link href="/support" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Support
-                </Link>
-                <Link href="/changelog" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
-                  Changelog
+                <Link href="/wiki/papers" onClick={() => setMenu(false)} className="border-b border-border px-2 py-2.5 text-sm">
+                  Papers
                 </Link>
                 <Link href="/saved" onClick={() => setMenu(false)} className="px-2 py-2.5 text-sm">
                   Saved stacks
@@ -170,7 +144,7 @@ export function SiteHeader() {
       >
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Search stacks, library, paths, papers, and lab recipes</DialogTitle>
+            <DialogTitle>Search stacks, books, domains, lab recipes, and papers</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -197,7 +171,7 @@ export function SiteHeader() {
                 else router.push(href);
               }
             }}
-            placeholder="Nav2, PX4, Jazzy, URDF…"
+            placeholder="Nav2, Modern Robotics, PX4, URDF…"
           />
           <div className="max-h-80 overflow-y-auto">
             {query.trim() ? (

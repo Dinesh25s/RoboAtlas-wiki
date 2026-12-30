@@ -11,7 +11,7 @@ function subscribe(onStoreChange: () => void) {
 }
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, currentTheme, () => "light" as ThemeName);
+  const theme = useSyncExternalStore(subscribe, currentTheme, () => "dark" as ThemeName);
   const next = theme === "dark" ? "light" : "dark";
 
   return (

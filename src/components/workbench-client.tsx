@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import { PidTuner } from "@/components/pid-tuner";
 import { CompatTool, DriveTool, QosTool, UrdfTool } from "@/components/workbench-extra";
 import { resources } from "@/lib/catalog";
 import {
@@ -36,6 +37,7 @@ const TOOLS = [
   ["tftree", "TF tree"],
   ["yaml", "Card YAML"],
   ["inspector", "Stack inspector"],
+  ["pid", "PID tuner"],
 ] as const;
 
 type ToolId = (typeof TOOLS)[number][0];
@@ -69,9 +71,9 @@ export function WorkbenchClient() {
 
   return (
     <div className="shell py-8">
-      <p className="text-xs font-medium text-muted-foreground">Workbench · 100% local · no login · zero upload</p>
-      <h1 className="mt-1 text-[1.75rem] leading-tight">Workbench</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Compatibility, URDF checks, QoS configs, drive sizing, pose, inertia, and the rest of the local instruments stay in this browser. Invalid inputs hide the result. Files never leave the machine.</p>
+      <p className="text-xs font-medium text-muted-foreground">Tools · 100% local · no login · zero upload</p>
+      <h1 className="mt-1 text-[2rem] leading-tight">Tools</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">Compatibility, URDF checks, QoS configs, drive sizing, pose, inertia, PID, and the rest of the local instruments stay in this browser. Invalid inputs hide the result. Files never leave the machine.</p>
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
         <Link href="/lab" className="text-primary hover:underline">Open Lab recipes</Link>
         <Link href="/labs/ground" className="text-primary hover:underline">Open the 3D bays for ground, air, water, space, and humanoids</Link>
@@ -102,6 +104,7 @@ export function WorkbenchClient() {
         {tool === "tftree" ? <TfTool /> : null}
         {tool === "yaml" ? <YamlTool /> : null}
         {tool === "inspector" ? <InspectorTool /> : null}
+        {tool === "pid" ? <PidTuner /> : null}
       </div>
     </div>
   );

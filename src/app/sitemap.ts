@@ -9,6 +9,7 @@ import {
   resources,
 } from "@/lib/catalog";
 import { labRecipes } from "@/lib/lab";
+import { shelfBooks } from "@/lib/books";
 import { absoluteUrl, CATALOG_CHECKED } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/domains",
     "/explore",
+    "/tools",
     "/workbench",
     "/compare",
     "/learn",
@@ -45,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPaths.map((path) => ({ url: absoluteUrl(path), lastModified })),
+    { url: absoluteUrl("/domains/core-stack"), lastModified },
     ...domains.map((domain) => ({ url: absoluteUrl(`/domains/${domain.slug}`), lastModified })),
     ...resources.map((resource) => ({ url: absoluteUrl(`/resources/${resource.slug}`), lastModified })),
     ...learningPaths.map((path) => ({ url: absoluteUrl(`/learn/${path.slug}`), lastModified })),
@@ -53,5 +56,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...collections.map((item) => ({ url: absoluteUrl(`/collections/${item.slug}`), lastModified })),
     ...caseStudies.map((item) => ({ url: absoluteUrl(`/case-studies/${item.slug}`), lastModified })),
     ...labRecipes.map((recipe) => ({ url: absoluteUrl(`/lab/${recipe.id}`), lastModified })),
+    ...shelfBooks.map((book) => ({ url: absoluteUrl(`/library/${book.id}`), lastModified })),
   ];
 }

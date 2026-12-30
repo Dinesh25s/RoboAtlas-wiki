@@ -1,5 +1,7 @@
 import { COMPAT_ROWS } from "@/lib/compat";
-import { domains, learningPaths, resources, searchResources } from "@/lib/catalog";
+import { learningPaths, resources, searchResources } from "@/lib/catalog";
+import { atlasDomains } from "@/lib/atlas";
+import { shelfBooks } from "@/lib/books";
 import { landmarkPapers, wikiPapers, wikiRepositories } from "@/lib/feeds";
 import { labRecipes } from "@/lib/lab";
 import { libraryItems } from "@/lib/library";
@@ -12,16 +14,17 @@ export type SearchHit = {
 };
 
 const TOOLS: SearchHit[] = [
-  { href: "/workbench?tool=compat", title: "ROS 2 compatibility matrix", detail: "Ubuntu, Gazebo, JetPack, and a Dockerfile", kind: "Tool" },
-  { href: "/workbench?tool=urdf", title: "URDF / Xacro sanity check", detail: "Inertia, mesh scale, and joint-tree checks in the browser", kind: "Tool" },
-  { href: "/workbench?tool=qos", title: "DDS / QoS config generator", detail: "CycloneDDS, Fast DDS, and Zenoh presets", kind: "Tool" },
-  { href: "/workbench?tool=drive", title: "Drive, torque, and battery sizing", detail: "Slope, rolling resistance, gearbox, and 85% depth of discharge", kind: "Tool" },
-  { href: "/workbench?tool=quaternion", title: "Pose converter", detail: "Quaternion and NED/ENU conversion", kind: "Tool" },
-  { href: "/workbench?tool=inertia", title: "Inertia calculator", detail: "Box, cylinder, and sphere inertia", kind: "Tool" },
-  { href: "/workbench?tool=bandwidth", title: "Sensor bandwidth", detail: "Topic rate against link capacity", kind: "Tool" },
-  { href: "/workbench?tool=diffdrive", title: "Differential drive", detail: "Wheel speed and saturation", kind: "Tool" },
-  { href: "/workbench?tool=uav", title: "UAV thrust and hover", detail: "Thrust-to-weight and hover time", kind: "Tool" },
-  { href: "/workbench?tool=costmap", title: "Nav2 costmap", detail: "Inflation against the footprint", kind: "Tool" },
+  { href: "/tools?tool=compat", title: "ROS 2 compatibility matrix", detail: "Ubuntu, Gazebo, JetPack, and a Dockerfile", kind: "Tool" },
+  { href: "/tools?tool=urdf", title: "URDF / Xacro sanity check", detail: "Inertia, mesh scale, and joint-tree checks in the browser", kind: "Tool" },
+  { href: "/tools?tool=qos", title: "DDS / QoS config generator", detail: "CycloneDDS, Fast DDS, and Zenoh presets", kind: "Tool" },
+  { href: "/tools?tool=drive", title: "Drive, torque, and battery sizing", detail: "Slope, rolling resistance, gearbox, and 85% depth of discharge", kind: "Tool" },
+  { href: "/tools?tool=quaternion", title: "Pose converter", detail: "Quaternion and NED/ENU conversion", kind: "Tool" },
+  { href: "/tools?tool=inertia", title: "Inertia calculator", detail: "Box, cylinder, and sphere inertia", kind: "Tool" },
+  { href: "/tools?tool=bandwidth", title: "Sensor bandwidth", detail: "Topic rate against link capacity", kind: "Tool" },
+  { href: "/tools?tool=diffdrive", title: "Differential drive", detail: "Wheel speed and saturation", kind: "Tool" },
+  { href: "/tools?tool=uav", title: "UAV thrust and hover", detail: "Thrust-to-weight and hover time", kind: "Tool" },
+  { href: "/tools?tool=costmap", title: "Nav2 costmap", detail: "Inflation against the footprint", kind: "Tool" },
+  { href: "/tools?tool=pid", title: "PID tuner", detail: "Tune a second-order plant and watch overshoot settle", kind: "Tool" },
   { href: "/compare", title: "Compare stacks", detail: "License, ROS, hardware notes, and activity", kind: "Tool" },
   { href: "/start", title: "Start path", detail: "Foundations, simulator, ROS 2, one demo, then a domain", kind: "Page" },
   { href: "/library", title: "Resource library", detail: "Courses, official docs, simulators, books, and starter projects", kind: "Page" },
@@ -49,13 +52,22 @@ export function searchHub(query: string): SearchHit[] {
   const exactStacks = stacks.filter((hit) => hit.title.toLowerCase().includes(q) || hit.href.toLowerCase().includes(q));
   const otherStacks = stacks.filter((hit) => !exactStacks.includes(hit));
 
-  const domainHits = domains
+  const domainHits = atlasDomains()
     .filter((domain) => `${domain.name} ${domain.shortLabel} ${domain.tagline} ${domain.deck}`.toLowerCase().includes(q))
     .map((domain) => ({
       href: `/domains/${domain.slug}`,
       title: domain.name,
       detail: domain.tagline,
       kind: "Domain",
+    }));
+  const bookHits = shelfBooks
+    .filter((book) => `${book.title} ${book.authors.join(" ")} ${book.topics.join(" ")} ${book.license}`.toLowerCase().includes(q))
+    .slice(0, 4)
+    .map((book) => ({
+      href: `/library/${book.id}`,
+      title: book.title,
+      detail: `${book.authors.join(", ")} · ${book.license}`,
+      kind: "Book",
     }));
   const pathHits = learningPaths
     .filter((path) => `${path.title} ${path.description} ${path.target_audience}`.toLowerCase().includes(q))
@@ -76,7 +88,7 @@ export function searchHub(query: string): SearchHit[] {
       kind: "Library",
     }));
   const compatHits = COMPAT_ROWS.filter((row) => `${row.ros} ${row.ubuntu} ${row.gazebo} ${row.jetson} ${row.eol}`.toLowerCase().includes(q)).map((row) => ({
-    href: `/workbench?tool=compat&distro=${row.id}`,
+    href: `/tools?tool=compat&distro=${row.id}`,
     title: row.ros,
     detail: `${row.ubuntu} · ${row.gazebo} · EOL ${row.eol}`,
     kind: "Matrix",
@@ -118,7 +130,7 @@ export function searchHub(query: string): SearchHit[] {
       kind: "Project",
     }));
 
-  return [...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...recipeHits, ...landmarkHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
+  return [...bookHits, ...exactStacks, ...toolHits, ...domainHits, ...libraryHits, ...recipeHits, ...landmarkHits, ...paperHits, ...projectHits, ...compatHits, ...pathHits, ...otherStacks].slice(0, 12);
 }
 
 export type SearchGroup = {
@@ -138,6 +150,18 @@ export function searchHubGroups(query: string): SearchGroup[] {
         detail: resource.short_description,
         kind: "Stack",
       })),
+    },
+    {
+      label: "Books",
+      hits: shelfBooks
+        .filter((book) => `${book.title} ${book.authors.join(" ")} ${book.topics.join(" ")}`.toLowerCase().includes(q))
+        .slice(0, 6)
+        .map((book) => ({
+          href: `/library/${book.id}`,
+          title: book.title,
+          detail: `${book.authors.join(", ")} · ${book.license}`,
+          kind: "Book",
+        })),
     },
     {
       label: "Library",

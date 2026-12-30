@@ -191,8 +191,10 @@ export function LabsClient({ kind }: { kind: RobotKind }) {
             key={item.kind}
             href={`/labs/${item.kind}`}
             aria-current={item.kind === bay.kind ? "page" : undefined}
-            className={`rounded-full border px-3 py-1.5 text-sm ${
-              item.kind === bay.kind ? "border-[#1b49ed] bg-[linear-gradient(180deg,#a9d2ff_0%,#4a9bff_55%,#1b49ed_100%)] font-medium text-white" : "border-black/15 bg-card text-muted-foreground hover:text-foreground dark:border-white/15"
+            className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors ${
+              item.kind === bay.kind
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground"
             }`}
           >
             {item.label}
