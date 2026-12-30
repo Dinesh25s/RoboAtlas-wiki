@@ -461,34 +461,6 @@ export function LabStage({
     syncHighlight();
     applyView(viewRef.current, true);
 
-    // Expose read-only inspection helpers for headless verification without affecting production UX
-    (window as unknown as Record<string, unknown>).__ROBOATLAS_STAGE__ = {
-      setView: (v: StageView) => applyView(v, true),
-      focusPart: (pid: string) => {
-        const entry = currentBuilt.model.parts[pid];
-        if (!entry) return false;
-        const targetPos = getAnchorWorld(pid).clone();
-        const dir =
-          entry.dir.lengthSq() > 0.01
-            ? entry.dir.clone()
-            : new THREE.Vector3(0.55, 0.75, 0.65);
-        dir.y = Math.max(dir.y, 0.45) + 0.55;
-        dir.normalize();
-        const dist = Math.max(1.15, Math.min(3.8, (entry.size || 1) * 1.9 + 0.55));
-        camera.position.copy(targetPos).addScaledVector(dir, dist);
-        controls.target.copy(targetPos);
-        controls.update();
-        return true;
-      },
-      setCamera: (pos: [number, number, number], target: [number, number, number]) => {
-        camera.position.set(...pos);
-        controls.target.set(...target);
-        controls.update();
-      },
-      partIds: () => Object.keys(currentBuilt.model.parts),
-      machineId: () => currentId,
-    };
-
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     let pointerDownXY: [number, number] | null = null;
@@ -752,7 +724,6 @@ export function LabStage({
       grid.geometry.dispose();
       (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((m) => m.dispose());
       renderer.dispose();
-      delete (window as unknown as Record<string, unknown>).__ROBOATLAS_STAGE__;
     };
   }, []);
 

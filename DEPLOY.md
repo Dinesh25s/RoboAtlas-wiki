@@ -6,15 +6,19 @@ The wiki is a Next.js App Router app. `package.json` runs `next build`, and `nex
 
 The wiki is pinned to Next.js 15.5.31, which is inside the Amplify Hosting SSR range of Next.js 12 through 15. Do not switch this app to a static export.
 
-## Build
+## Build & CI/CD
 
-`amplify.yml` pins Node.js 22, which Amplify Hosting supports, then runs:
+`amplify.yml` and `.github/workflows/validate.yml` pin Node.js 22 (`.nvmrc`), then run:
 
 ```bash
 npm ci
+npm run lint
+npm run typecheck
 npm run validate
 npm run build
 ```
+
+For Amplify Gen 3 Hosting (`amplify.jsonc`), deployment additionally runs `npx @aws-amplifygen3/adapter-nextjs && node scripts/split-amplify-routes.mjs` into `.amplify/`. `next.config.ts` applies `Cache-Control: public, max-age=0, must-revalidate` across HTML routes while `/_next/static/*` stays `immutable`.
 
 The Amplify build does not run `npm run ingest`. Ingest calls public arXiv and GitHub URLs and is a catalog refresh, not a hosting step. The production build uses the committed files under `src/data/` and `catalog/data/`.
 

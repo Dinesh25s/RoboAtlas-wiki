@@ -1,20 +1,54 @@
-name: Validate catalog
+name: CI
 
 on:
   push:
+    branches:
+      - antigravity
+      - main
   pull_request:
+    branches:
+      - antigravity
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  validate:
+  verify:
+    name: Lint, typecheck, validate & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run validate
-      - run: npm run lint
-      - run: npx tsc --noEmit
-      - run: npm run build
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Validate datasets
+        run: npm run validate
+
+      - name: Build Next.js app
+        run: npm run build
+
+      - name: Verify Amplify Hosting Gen 3 adapter manifest
+        run: |
+          npx @aws-amplifygen3/adapter-nextjs
+          node scripts/split-amplify-routes.mjs

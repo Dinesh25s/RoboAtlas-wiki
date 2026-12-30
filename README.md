@@ -21,40 +21,27 @@ npm run dev
 The development server listens on [http://127.0.0.1:43127](http://127.0.0.1:43127).
 
 ```bash
-npm run ingest
-npm run validate
-npm run build
+npm run check
 npm start
 ```
 
-`npm run ingest` pulls public arXiv `cs.RO` titles and rechecks catalog GitHub URLs. It stores metadata only.
+`npm run check` runs ESLint (`npm run lint`), TypeScript (`npm run typecheck`), catalog/lab/library validation (`npm run validate`), and the production Next.js build (`npm run build`). CI ([.github/workflows/validate.yml](.github/workflows/validate.yml)) also verifies the AWS Amplify Gen 3 adapter manifest via `npx @aws-amplifygen3/adapter-nextjs && node scripts/split-amplify-routes.mjs`. `npm run ingest` pulls public arXiv `cs.RO` titles and rechecks catalog GitHub URLs, storing metadata only.
 
 Amplify Hosting notes for the `antigravity` branch are in [DEPLOY.md](DEPLOY.md).
 
 ## What to open
 
-- `/` — headline, live counts, search, domain cards, and learning paths
-- `/wiki` — encyclopedia index
-- `/wiki/papers` — landmark papers, then recent arXiv robotics papers
-- `/wiki/papers/landmark` — landmark papers view, separate from the daily feed
-- `/lab` — build recipes, with links into the 3D bays and workbench tools
-- `/wiki/projects` — catalog GitHub records
-- `/start` — beginner sequence from software tools to one documented demo
-- `/library` — foundations, courses, official docs, simulators, books, communities, and starter projects
-- `/domains/[slug]` — envelope, stacks, architecture, books, courses, and reported deployments
-- `/explore` — catalog browser with counted tabs, domain pills, and cards
-- `/resources/[slug]` — license, ROS, trust badge, and known gotchas
-- `/workbench` — compatibility matrix, URDF check, QoS generator, drive sizing, and the earlier calculators
-- `/compare` — side-by-side recorded fields
-- `/learn` — eight paths with local progress
-- `/catalog` — maintained stacks, books, courses, library records, and papers
-- `/open-source` — licenses and contribution notes
-- `/support` — keep the wiki free
+- `/` — interactive 3D hero rover, live stack/book/paper/recipe metrics, domain cards, and search
+- `/domains` & `/domains/[slug]` — robotics domain envelopes, catalog stacks, architectures, books, and reported deployments
+- `/library` & `/library/[book]` — open textbooks, courses, official docs, and landmark robotics papers
+- `/lab` & `/lab/[recipe]` — 3D robotics studio with 5 procedural machines (`Rover + arm`, `6-axis arm`, `Robot dog`, `5-inch quad`, `Controller board`), 11 interactive modes (`Explore`, `Assemble`, `Wire it`, `Code it`, `Sensors`, `Schematics`, `Calculators`, `Parts`, `Find the part`, `Quiz`, `Compare`), VLA Sandbox, PID Tuner, Sim-to-Real Lab, and build recipes
+- `/labs/[kind]` — domain-specific 3D engineering bays (`ground`, `air`, `water`, `space`, `humanoids`)
+- `/tools` — compatibility matrix, URDF check, QoS generator, drive sizing, and engineering calculators
+- `/resources/[slug]` — catalog stack records (`191` stacks), license status, and known gotchas
+- `/learn/[slug]`, `/compare`, `/about`, `/saved`, `/open-source`, `/support` — structured tracks, stack comparisons, and contribution details
 - `/llms.txt`, `/llms-full.txt`, and `/hub-index.json` — machine-readable index generated from the catalog
 
-The header is Catalog, Domains, Learn, Lab, Tools, and About.
-
-The interface uses a light desktop canvas with a faint dot grid, white floating cards, and a dark mode toggle. Saved stacks, path progress, and workbench inputs stay in the browser. Invalid calculator inputs show an error and hide the result.
+Primary header links are **Domains**, **Library**, **Lab**, **Tools**, and **About**, backed by a monochrome `Inter` / `JetBrains Mono` design system (`#1a73e8` single blue accent) with a dark/light toggle. Saved stacks, path progress, and lab state stay in `localStorage`.
 
 ## Data notes
 

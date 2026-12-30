@@ -259,6 +259,10 @@ export function LabApp() {
                     } else {
                       setSonarPing(false);
                     }
+                    if (id === "assemble" || id === "wire" || id === "find" || id === "quiz") {
+                      setSweep(false);
+                      setArmDemo(false);
+                    }
                   }}
                   className={`flex shrink-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors ${
                     active
@@ -608,6 +612,7 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
           {["j1", "j2", "j3", "j4", "j5", "j6"].map((key, index) => (
             <Slider key={key} label={`J${index + 1}`} value={props.joints[key]} min={0} max={180} unit="°" onChange={(value) => set(key, value)} />
           ))}
+          <Slider label="Gripper" value={props.joints.armGrip ?? 60} min={0} max={100} unit="%" onChange={(value) => set("armGrip", value)} />
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" aria-pressed={props.armDemo} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${props.armDemo ? "border border-foreground bg-foreground text-background" : "bg-primary text-white"}`} onClick={() => props.setArmDemo(!props.armDemo)}>{props.armDemo ? "Stop demo" : "Pick and place"}</button>
             <button type="button" className="rounded-lg border border-input px-3 py-1.5 text-xs font-semibold hover:border-foreground" onClick={() => { props.setArmDemo(false); props.setJoints((c) => ({ ...c, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90, armGrip: 60 })); }}>Home</button>
