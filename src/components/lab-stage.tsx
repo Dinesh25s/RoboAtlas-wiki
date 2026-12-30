@@ -527,7 +527,7 @@ export function LabStage({
 }) {
   const bg = useMemo(() => "#070908", []);
   return (
-    <div className="h-full min-h-[520px] overflow-hidden bg-[#070908]">
+    <div className="h-full min-h-[420px] overflow-hidden bg-[#070908]">
       <Canvas shadows camera={{ position: [2.2, 1.6, 2.4], fov: 40 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
         <color attach="background" args={[bg]} />
         <fog attach="fog" args={[bg, 8, 16]} />
@@ -573,8 +573,8 @@ export function SimDogStage({ friction, payload, reduced }: { friction: number; 
     reduced,
   };
   return (
-    <div className="h-56 overflow-hidden rounded-[22px] border border-border bg-[#070908]">
-      <Canvas camera={{ position: [1.6, 1.1, 1.8], fov: 40 }} dpr={[1, 1.5]}>
+    <div className="h-72 overflow-hidden rounded-[22px] border border-border bg-[#070908]">
+      <Canvas camera={{ position: [1.7, 1.15, 1.9], fov: 42 }} dpr={[1, 1.5]}>
         <color attach="background" args={["#070908"]} />
         <hemisphereLight args={["#f4f7f2", "#121614", 0.8]} />
         <directionalLight position={[2, 4, 2]} intensity={1.2} />

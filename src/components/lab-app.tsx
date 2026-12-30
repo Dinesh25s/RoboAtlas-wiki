@@ -171,11 +171,11 @@ export function LabApp() {
         ))}
       </nav>
       <div id="lab-stage" className="relative overflow-hidden rounded-[28px] border border-border bg-[#070908]">
-        <div className="absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-[420px] lg:inset-0 lg:h-auto">
           <LabStage machine={machine} pose={pose} view={view} autoRotate={autoRotate && !reduced} onSelect={selectPart} />
         </div>
-        <div className="relative z-10 grid min-h-[720px] gap-3 p-3 lg:grid-cols-[168px_minmax(0,1fr)_340px]">
-        <nav className="glass order-2 max-h-[680px] min-w-0 overflow-y-auto p-2 lg:order-1" aria-label="Pick a mode">
+        <div className="pointer-events-none relative z-10 grid gap-3 p-3 pt-[430px] lg:min-h-[720px] lg:grid-cols-[168px_minmax(0,1fr)_340px] lg:pt-3">
+        <nav className="glass pointer-events-auto order-2 max-h-[680px] min-w-0 overflow-y-auto p-2 lg:order-1" aria-label="Pick a mode">
           <p className="px-2 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Pick a mode</p>
           {MODES.map(([id, label, detail], index) => (
             <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 flex w-full items-baseline gap-2 rounded-2xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
@@ -188,7 +188,7 @@ export function LabApp() {
           ))}
         </nav>
 
-        <div className="pointer-events-none order-1 flex min-h-[420px] min-w-0 flex-col justify-between lg:order-2">
+        <div className="pointer-events-none order-1 flex min-h-0 min-w-0 flex-col justify-between lg:order-2 lg:min-h-[640px]">
           <div className="pointer-events-auto flex flex-wrap gap-2">
             {MACHINES.map((item) => (
               <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); setLabels(false); }} className={`rounded-full border px-3 py-1.5 text-sm backdrop-blur ${machine === item.id ? "border-transparent bg-foreground font-medium text-background" : "border-white/15 bg-black/35 text-white"}`}>
@@ -207,7 +207,7 @@ export function LabApp() {
           </div>
         </div>
 
-        <aside className={`glass order-3 h-fit min-w-0 max-w-full p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "lg:col-span-3" : ""}`}>
+        <aside className="glass pointer-events-auto order-3 h-fit max-h-[680px] min-w-0 max-w-full overflow-y-auto p-4">
           <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Mode {MODES.findIndex((item) => item[0] === mode) + 1}</p>
           <h2 className="mt-1 text-2xl font-medium">{MODES.find((item) => item[0] === mode)?.[1]}</h2>
           <ol className="mt-3 space-y-1 text-sm text-muted-foreground">
@@ -998,7 +998,7 @@ function BuildLabs() {
           <div className="mt-3 flex h-24 items-end gap-1" aria-label="Cost by part">
             {rows.map((item) => <div key={item.name} className="flex-1 rounded-t bg-primary" style={{ height: `${Math.max(8, (item.cost / Math.max(...rows.map((row) => row.cost), 1)) * 100)}%` }} title={`${item.name} $${item.cost}`} />)}
           </div>
-          <p className="sticky bottom-2 mt-3 rounded-lg bg-card text-sm">Total ${totals.cost} · {totals.mass} g · {totals.power} W peak</p>
+          <p className="mt-3 text-sm">Total ${totals.cost} · {totals.mass} g · {totals.power} W peak</p>
           <button type="button" className="mt-2 rounded-full border px-3 py-1 text-sm" onClick={() => { void navigator.clipboard.writeText(rows.map((item) => `${item.group}, ${item.name}, $${item.cost}`).join("\n")); setCopied(true); }}>Copy BOM</button>
           {copied ? <p className="mt-1 text-xs text-muted-foreground">BOM copied.</p> : null}
         </div>
