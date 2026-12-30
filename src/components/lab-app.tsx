@@ -157,7 +157,9 @@ export function LabApp() {
       return;
     }
     setMode(next as Mode);
-    document.getElementById("lab-stage")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    window.requestAnimationFrame(() => {
+      document.getElementById("lab-stage")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
   }
 
   return (
@@ -168,7 +170,7 @@ export function LabApp() {
         ))}
       </nav>
       <div id="lab-stage" className={`grid gap-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:grid-cols-[200px_minmax(0,1fr)]" : "xl:grid-cols-[200px_minmax(0,1fr)_400px]"}`}>
-        <nav className="float-card max-h-[680px] overflow-y-auto p-2" aria-label="Pick a mode">
+        <nav className="float-card order-2 max-h-[680px] min-w-0 overflow-y-auto p-2 xl:order-1" aria-label="Pick a mode">
           <p className="px-2 py-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Pick a mode</p>
           {MODES.map(([id, label, detail], index) => (
             <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 flex w-full items-baseline gap-2 rounded-xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
@@ -181,7 +183,7 @@ export function LabApp() {
           ))}
         </nav>
 
-        <div>
+        <div className="order-1 min-w-0 xl:order-2">
           <div className="mb-3 flex flex-wrap gap-2">
             {MACHINES.map((item) => (
               <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); setLabels(false); }} className={`rounded-full border px-3 py-1.5 text-sm ${machine === item.id ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>
@@ -201,7 +203,7 @@ export function LabApp() {
           </div>
         </div>
 
-        <aside className={`float-card h-fit p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:col-span-2" : ""}`}>
+        <aside className={`float-card order-3 h-fit min-w-0 max-w-full p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:col-span-2" : ""}`}>
           <p className="font-mono text-xs text-muted-foreground">Mode {MODES.findIndex((item) => item[0] === mode) + 1}</p>
           <h2 className="mt-1 text-xl">{MODES.find((item) => item[0] === mode)?.[1]}</h2>
           <ol className="mt-3 list-decimal space-y-1 pl-4 text-sm text-muted-foreground">
@@ -237,7 +239,7 @@ export function LabApp() {
               setProgress={setProgress}
             />
           </div>
-          {part ? (
+          {part && (mode === "explore" || mode === "parts" || mode === "find" || mode === "assemble") ? (
             <div className="mt-4 border-t border-border pt-4">
               <p className="text-sm font-medium">{part.name}</p>
               <p className="mt-1 text-sm text-muted-foreground">{part.fn}</p>
@@ -778,8 +780,8 @@ function ComparePanel({ setHighlight, setMachine }: { setHighlight: (id: string 
       <div className="flex gap-1">
         {(["motors", "sensors", "boards"] as const).map((item) => <button key={item} type="button" className={`rounded-full border px-2 py-1 text-xs ${kind === item ? "bg-muted" : ""}`} onClick={() => { setKind(item); setPicked(null); }}>{item}</button>)}
       </div>
-      <div className="mt-2 overflow-x-auto">
-        <table className="data-table">
+      <div className="mt-2 max-w-full overflow-x-auto">
+        <table className="data-table min-w-[520px]">
           <thead>
             <tr><th>Attribute</th>{columns.map((column) => <th key={column.name}><button type="button" className={picked === column.name ? "font-semibold text-primary" : ""} onClick={() => { setPicked(column.name); setMachine(column.machine); setHighlight(column.part); }}>{column.name}</button></th>)}</tr>
           </thead>

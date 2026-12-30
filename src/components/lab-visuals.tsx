@@ -77,25 +77,24 @@ export function CodeEditor({
             <div key={index} className={`px-2 ${activeLine === index ? "bg-[#3d4c2a] text-[#f0d7a2]" : ""}`}>{index + 1}</div>
           ))}
         </div>
-        <textarea
-          className="min-h-40 w-full resize-y bg-transparent p-2 font-mono text-[12px] leading-6 text-[#f4f0e6] outline-none"
-          spellCheck={false}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label="Lab script"
-        />
+        {activeLine == null ? (
+          <textarea
+            className="min-h-40 w-full resize-y bg-transparent p-2 font-mono text-[12px] leading-6 text-[#f4f0e6] outline-none"
+            spellCheck={false}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            aria-label="Lab script"
+          />
+        ) : (
+          <pre className="min-h-40 p-2" aria-live="polite">
+            {lines.map((line, index) => (
+              <div key={index} className={activeLine === index ? "bg-[#3d4c2a] text-[#f0d7a2]" : ""}>{line || " "}</div>
+            ))}
+          </pre>
+        )}
       </div>
-      <pre className="hidden" aria-hidden>
-        {lines.map((line, index) => (
-          <div key={index}>{highlight(line)}</div>
-        ))}
-      </pre>
     </div>
   );
-}
-
-function highlight(line: string) {
-  return line.replace(/\b(base|shoulder|elbow|wrist|grip|home|drive|wait|print|repeat|turn)\b/g, "▸$1");
 }
 
 export function Scope({ kind, value }: { kind: "echo" | "pwm"; value: number }) {

@@ -467,7 +467,7 @@ function CameraRig({ view, machine, autoRotate, reduced }: { view: ViewId; machi
       const radius = Math.max(size.x, size.y, size.z, 0.9);
       const dirSource = machine === "board" && view === "three" ? ([0.55, 1.35, 1.05] as const) : VIEW_DIR[view];
       const dir = new Vector3(...dirSource).normalize();
-      const dist = radius * (machine === "arm" ? 2.35 : 2.05);
+      const dist = radius * (machine === "arm" ? 2.35 : machine === "board" ? 2.45 : 2.05);
       goal.current.copy(center).addScaledVector(dir, dist);
       look.current.copy(center);
       fitted.current = key;
