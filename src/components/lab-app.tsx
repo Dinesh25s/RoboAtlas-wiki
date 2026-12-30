@@ -9,11 +9,13 @@ import {
   BOARD_PINS,
   BOM_PRESETS,
   CODE_PRESETS,
+  LAB_LIBRARY,
   LAB_PARTS,
   LESSONS,
   MACHINES,
   PLATFORMS,
   PWM_PINS,
+  QUICKSTART_STEPS,
   QUICKSTARTS,
   QUIZ,
   ROADMAP,
@@ -23,6 +25,7 @@ import {
 } from "@/lib/lab-data";
 import { labRecipes } from "@/lib/lab";
 import type { StagePose } from "@/components/lab-stage";
+import { CodeEditor, DogSim, ResponseChart, SchematicBoard, Scope, VlaWorkspace, WireCanvas, stepResponse, useEpisodeChart } from "@/components/lab-visuals";
 
 const LabStage = dynamic(() => import("@/components/lab-stage").then((mod) => mod.LabStage), {
   ssr: false,
@@ -134,13 +137,14 @@ export function LabApp() {
   }, [blinkDelay]);
 
   const shown = mode === "assemble" ? ASSEMBLE_STEPS.slice(0, assemble).map((step) => step.part) : null;
-  const pose: StagePose = { joints, drive, turn, gait, gaitSpeed, height, throttle, armed, blink, exploded, labels, highlight, selected, shown };
+  const pose: StagePose = { joints, drive, turn, gait, gaitSpeed, height, throttle, armed, blink, exploded, labels, highlight, selected, shown, reduced };
   const part = LAB_PARTS.find((item) => item.id === selected) || null;
 
   function selectPart(id: string) {
     setSelected(id);
     const found = LAB_PARTS.find((item) => item.id === id);
     if (found) setMachine(found.machine);
+    if (mode === "find") window.dispatchEvent(new CustomEvent("lab-find", { detail: id }));
   }
 
   function jump(next: string) {
@@ -158,14 +162,21 @@ export function LabApp() {
 
   return (
     <div>
-      <div id="lab-stage" className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_280px]">
-        <nav className="float-card max-h-[640px] overflow-y-auto p-2" aria-label="Pick a mode">
+      <nav className="mb-4 flex flex-wrap gap-2" aria-label="Lab sections">
+        {[["#lab-stage", "Modes"], ["#control-labs", "Control labs"], ["#build-labs", "Build & compare"], ["#roadmap", "Roadmap"], ["#lessons", "Lessons"], ["#lab-library", "Library"]].map(([href, label]) => (
+          <a key={href} href={href} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:bg-muted">{label}</a>
+        ))}
+      </nav>
+      <div id="lab-stage" className={`grid gap-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:grid-cols-[200px_minmax(0,1fr)]" : "xl:grid-cols-[200px_minmax(0,1fr)_400px]"}`}>
+        <nav className="float-card max-h-[680px] overflow-y-auto p-2" aria-label="Pick a mode">
           <p className="px-2 py-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Pick a mode</p>
           {MODES.map(([id, label, detail], index) => (
-            <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 block w-full rounded-xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
+            <button key={id} type="button" onClick={() => setMode(id)} className={`mb-1 flex w-full items-baseline gap-2 rounded-xl px-3 py-2 text-left ${mode === id ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
               <span className="font-mono text-[11px] opacity-70">{index + 1}</span>
-              <span className="mt-0.5 block text-sm font-medium">{label}</span>
-              <span className="block text-xs opacity-80">{detail}</span>
+              <span>
+                <span className="block text-sm font-medium">{label}</span>
+                <span className="block text-xs opacity-80">{detail}</span>
+              </span>
             </button>
           ))}
         </nav>
@@ -173,7 +184,7 @@ export function LabApp() {
         <div>
           <div className="mb-3 flex flex-wrap gap-2">
             {MACHINES.map((item) => (
-              <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); }} className={`rounded-full border px-3 py-1.5 text-sm ${machine === item.id ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>
+              <button key={item.id} type="button" onClick={() => { setMachine(item.id); setSelected(null); setHighlight(null); setLabels(false); }} className={`rounded-full border px-3 py-1.5 text-sm ${machine === item.id ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>
                 {item.label}
               </button>
             ))}
@@ -184,13 +195,13 @@ export function LabApp() {
               <button key={id} type="button" onClick={() => setView(id)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{label}</button>
             ))}
             <button type="button" onClick={() => setAutoRotate((value) => !value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{autoRotate ? "Stop rotate" : "Auto-rotate"}</button>
-            <button type="button" onClick={() => setExploded((value) => !value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{exploded ? "Assemble view" : "Exploded view"}</button>
-            <button type="button" onClick={() => setLabels((value) => !value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">{labels ? "Hide labels" : "Labels"}</button>
+            <button type="button" aria-pressed={exploded} onClick={() => setExploded((value) => !value)} className={`rounded-full border px-3 py-1.5 text-sm ${exploded ? "border-foreground bg-muted" : "border-border bg-card"}`}>{exploded ? "Assemble view" : "Exploded view"}</button>
+            <button type="button" aria-pressed={labels} onClick={() => setLabels((value) => !value)} className={`rounded-full border px-3 py-1.5 text-sm ${labels ? "border-foreground bg-muted" : "border-border bg-card"}`}>{labels ? "Hide labels" : "Labels"}</button>
             <button type="button" onClick={() => { setView("three"); setExploded(false); setLabels(false); setAutoRotate(false); setJoints({ base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 }); }} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">Reset</button>
           </div>
         </div>
 
-        <aside className="float-card h-fit p-4">
+        <aside className={`float-card h-fit p-4 ${mode === "schem" || mode === "wire" || mode === "code" || mode === "compare" ? "xl:col-span-2" : ""}`}>
           <p className="font-mono text-xs text-muted-foreground">Mode {MODES.findIndex((item) => item[0] === mode) + 1}</p>
           <h2 className="mt-1 text-xl">{MODES.find((item) => item[0] === mode)?.[1]}</h2>
           <ol className="mt-3 list-decimal space-y-1 pl-4 text-sm text-muted-foreground">
@@ -290,11 +301,11 @@ function ModePanel(props: {
   return <ComparePanel setHighlight={props.setHighlight} setMachine={props.setMachine} />;
 }
 
-function Slider({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
+function Slider({ label, value, min, max, unit, display, onChange }: { label: string; value: number; min: number; max: number; unit?: string; display?: string; onChange: (value: number) => void }) {
   return (
     <label className="mt-2 block text-sm">
-      <span className="flex justify-between"><span>{label}</span><span className="font-mono text-xs">{Math.round(value)}</span></span>
-      <input className="w-full" type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <span className="flex justify-between gap-3"><span>{label}</span><span className="font-mono text-xs">{display ?? `${Math.round(value)}${unit ? ` ${unit}` : ""}`}</span></span>
+      <input className="lab-range mt-1 w-full" type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
     </label>
   );
 }
@@ -305,16 +316,16 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
     <div>
       {props.machine === "rover" ? (
         <>
-          <Slider label="Base" value={props.joints.base} min={0} max={180} onChange={(value) => set("base", value)} />
-          <Slider label="Shoulder" value={props.joints.shoulder} min={0} max={180} onChange={(value) => set("shoulder", value)} />
-          <Slider label="Elbow" value={props.joints.elbow} min={0} max={180} onChange={(value) => set("elbow", value)} />
-          <Slider label="Wrist" value={props.joints.wrist} min={0} max={180} onChange={(value) => set("wrist", value)} />
-          <Slider label="Gripper" value={props.joints.grip} min={0} max={100} onChange={(value) => set("grip", value)} />
+          <Slider label="Base" value={props.joints.base} min={0} max={180} unit="°" onChange={(value) => set("base", value)} />
+          <Slider label="Shoulder" value={props.joints.shoulder} min={0} max={180} unit="°" onChange={(value) => set("shoulder", value)} />
+          <Slider label="Elbow" value={props.joints.elbow} min={0} max={180} unit="°" onChange={(value) => set("elbow", value)} />
+          <Slider label="Wrist" value={props.joints.wrist} min={0} max={180} unit="°" onChange={(value) => set("wrist", value)} />
+          <Slider label="Gripper" value={props.joints.grip} min={0} max={100} unit="%" onChange={(value) => set("grip", value)} />
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40 }))}>Home</button>
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 40, elbow: 140, wrist: 80, grip: 20 }))}>Reach</button>
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 160, elbow: 40, wrist: 90, grip: 40 }))}>Point up</button>
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 20, elbow: 160, wrist: 40, grip: 80 }))}>Fold</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setJoints((c) => ({ ...c, base: 90, shoulder: 165, elbow: 20, wrist: 150, grip: 70 }))}>Fold</button>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-1">
             <span />
@@ -329,7 +340,7 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
       {props.machine === "arm" ? (
         <>
           {["j1", "j2", "j3", "j4", "j5", "j6"].map((key, index) => (
-            <Slider key={key} label={`J${index + 1}`} value={props.joints[key]} min={0} max={180} onChange={(value) => set(key, value)} />
+            <Slider key={key} label={`J${index + 1}`} value={props.joints[key]} min={0} max={180} unit="°" onChange={(value) => set(key, value)} />
           ))}
           <button type="button" className="mt-3 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground" onClick={() => props.setJoints((c) => ({ ...c, j2: 40, j3: 130, j5: 70 }))}>Pick and place</button>
         </>
@@ -341,8 +352,8 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
               <button key={item} type="button" onClick={() => props.setGait(item)} className={`rounded-full border px-2 py-1 text-xs ${props.gait === item ? "bg-muted" : ""}`}>{item}</button>
             ))}
           </div>
-          <Slider label="Gait speed" value={props.gaitSpeed * 50} min={10} max={100} onChange={(value) => props.setGaitSpeed(value / 50)} />
-          <Slider label="Body height" value={props.height * 100} min={10} max={100} onChange={(value) => props.setHeight(value / 100)} />
+          <Slider label="Gait speed" value={props.gaitSpeed * 50} min={10} max={100} unit="%" onChange={(value) => props.setGaitSpeed(value / 50)} />
+          <Slider label="Body height" value={props.height * 100} min={10} max={100} unit="%" onChange={(value) => props.setHeight(value / 100)} />
         </>
       ) : null}
       {props.machine === "drone" ? (
@@ -352,7 +363,7 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { props.setArmed(true); props.setThrottle(0.7); }}>Take off</button>
             <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { props.setThrottle(0); props.setArmed(false); }}>Land</button>
           </div>
-          <Slider label="Throttle" value={props.throttle * 100} min={0} max={100} onChange={(value) => props.setThrottle(value / 100)} />
+          <Slider label="Throttle" value={props.throttle * 100} min={0} max={100} unit="%" onChange={(value) => props.setThrottle(value / 100)} />
           <Hold label="Roll" onHold={() => props.setTurn(1)} onRelease={() => props.setTurn(0)} />
           <Hold label="Forward" onHold={() => props.setDrive(1)} onRelease={() => props.setDrive(0)} />
           <Hold label="Yaw" onHold={() => props.setTurn(-1)} onRelease={() => props.setTurn(0)} />
@@ -361,7 +372,7 @@ function ExplorePanel(props: Parameters<typeof ModePanel>[0]) {
       {props.machine === "board" ? (
         <>
           <button type="button" className="rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground" onClick={() => props.setBlinkDelay(400)}>Upload sketch</button>
-          <Slider label="Blink delay ms" value={props.blinkDelay} min={100} max={1200} onChange={props.setBlinkDelay} />
+          <Slider label="Blink delay" value={props.blinkDelay} min={100} max={1200} unit="ms" onChange={props.setBlinkDelay} />
         </>
       ) : null}
     </div>
@@ -426,28 +437,25 @@ function WirePanel(props: Parameters<typeof ModePanel>[0]) {
         ))}
       </div>
       <p className="mt-2 text-sm">{mission.goal}</p>
-      <p className="mt-2 text-xs text-muted-foreground">Part pins</p>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {mission.need.map((item) => (
-          <button key={item.part} type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setPending(item.part)}>{item.part}{wires[item.part] ? ` → ${wires[item.part]}` : ""}</button>
-        ))}
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">Board pins</p>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {BOARD_PINS.map((pin) => (
-          <button key={pin} type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => {
-            if (!pending) return;
-            const need = mission.need.find((item) => item.part === pending);
-            if (need && "pwm" in need && need.pwm && !PWM_PINS.has(pin)) {
-              setTip(`${pending} needs a PWM pin such as D9 or D3.`);
-              return;
-            }
-            setWires((current) => ({ ...current, [pending]: pin }));
-            setPending(null);
-            setTip("");
-          }}>{pin}</button>
-        ))}
-      </div>
+      <WireCanvas
+        parts={mission.need.map((item) => item.part)}
+        pins={[...BOARD_PINS]}
+        wires={wires}
+        pending={pending}
+        onPart={setPending}
+        onPin={(pin) => {
+          if (!pending) return;
+          const need = mission.need.find((item) => item.part === pending);
+          if (need && "pwm" in need && need.pwm && !PWM_PINS.has(pin)) {
+            setTip(`${pending} needs a PWM pin such as D9 or D3.`);
+            return;
+          }
+          setWires((current) => ({ ...current, [pending]: pin }));
+          setPending(null);
+          setTip("");
+        }}
+      />
+      <p className="mt-2 text-xs text-muted-foreground">{pending ? `Now click a board pin for ${pending}.` : "Click a component pin, then a board pin."}</p>
       {tip ? <p className="mt-2 text-sm text-destructive">{tip}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="rounded-full bg-primary px-2 py-1 text-xs text-primary-foreground" onClick={() => {
@@ -468,11 +476,13 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
   const [script, setScript] = useState(CODE_PRESETS["Wave hello"]);
   const [sketch, setSketch] = useState("Servo sweep");
   const [log, setLog] = useState("Ready.");
+  const [activeLine, setActiveLine] = useState<number | null>(null);
   async function run() {
     props.setMachine("rover");
     const lines = script.split("\n");
-    for (const line of lines) {
-      const call = line.trim();
+    for (let index = 0; index < lines.length; index += 1) {
+      setActiveLine(index);
+      const call = lines[index].trim();
       const num = Number(call.match(/\d+/)?.[0] || 0);
       if (call.startsWith("base")) props.setJoints((c) => ({ ...c, base: num }));
       if (call.startsWith("shoulder")) props.setJoints((c) => ({ ...c, shoulder: num }));
@@ -482,9 +492,11 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
       if (call.startsWith("home")) props.setJoints((c) => ({ ...c, base: 90, shoulder: 75, elbow: 120, wrist: 100 }));
       if (call.startsWith("drive")) props.setDrive(call.includes("back") ? -1 : 1);
       if (call.startsWith("wait")) await new Promise((resolve) => setTimeout(resolve, Math.min(num || 300, 1200)));
+      else await new Promise((resolve) => setTimeout(resolve, 280));
       if (call.startsWith("print")) setLog("distance 60 cm");
     }
     props.setDrive(0);
+    setActiveLine(null);
     setLog((current) => (current === "distance 60 cm" ? current : "Script finished."));
   }
   return (
@@ -498,7 +510,7 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
           <div className="mt-2 flex flex-wrap gap-1">
             {Object.keys(CODE_PRESETS).map((name) => <button key={name} type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setScript(CODE_PRESETS[name])}>{name}</button>)}
           </div>
-          <textarea className="mt-2 h-32 w-full rounded-lg border border-border bg-card p-2 font-mono text-xs" value={script} onChange={(event) => setScript(event.target.value)} />
+          <CodeEditor value={script} onChange={setScript} activeLine={activeLine} />
           <button type="button" className="mt-2 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground" onClick={() => void run()}>Run</button>
         </>
       ) : (
@@ -519,6 +531,7 @@ function CodePanel(props: Parameters<typeof ModePanel>[0]) {
 }
 
 function SensorsPanel() {
+  const [kind, setKind] = useState<"distance" | "servo" | "battery">("distance");
   const [wall, setWall] = useState(60);
   const [pulse, setPulse] = useState(1500);
   const [mah, setMah] = useState(2500);
@@ -529,89 +542,84 @@ function SensorsPanel() {
   const hours = (0.8 * mah) / ma;
   return (
     <div>
-      <Slider label="Wall cm" value={wall} min={2} max={400} onChange={setWall} />
-      <p className="text-sm">Echo {echo} µs · reads {wall.toFixed(1)} cm</p>
-      <p className="text-xs text-muted-foreground">distance = echo × 0.0343 cm/µs ÷ 2</p>
-      <Slider label="Pulse µs" value={pulse} min={1000} max={2000} onChange={setPulse} />
-      <p className="text-sm">Angle {angle}° · duty {duty}%</p>
-      <Slider label="Capacity mAh" value={mah} min={500} max={6000} onChange={setMah} />
-      <Slider label="Current mA" value={ma} min={100} max={3000} onChange={setMa} />
-      <p className="text-sm">Runtime {hours.toFixed(2)} h at 80% · pack 7.4 V</p>
+      <div className="flex flex-wrap gap-1">
+        {([["distance", "Distance"], ["servo", "Servo PWM"], ["battery", "Battery"]] as const).map(([id, label]) => (
+          <button key={id} type="button" className={`rounded-full border px-2 py-1 text-xs ${kind === id ? "bg-muted" : ""}`} onClick={() => setKind(id)}>{label}</button>
+        ))}
+      </div>
+      {kind === "distance" ? (
+        <>
+          <Slider label="Wall" value={wall} min={2} max={400} unit="cm" onChange={setWall} />
+          <p className="text-sm">Echo {echo} µs · reads {wall.toFixed(1)} cm</p>
+          <Scope kind="echo" value={echo} />
+        </>
+      ) : null}
+      {kind === "servo" ? (
+        <>
+          <Slider label="Pulse" value={pulse} min={1000} max={2000} unit="µs" onChange={setPulse} />
+          <p className="text-sm">Angle {angle}° · duty {duty}%</p>
+          <Scope kind="pwm" value={pulse} />
+        </>
+      ) : null}
+      {kind === "battery" ? (
+        <>
+          <Slider label="Capacity" value={mah} min={500} max={6000} unit="mAh" onChange={setMah} />
+          <Slider label="Current" value={ma} min={100} max={3000} unit="mA" onChange={setMa} />
+          <p className="text-sm">Runtime {hours.toFixed(2)} h at 80% · pack 7.4 V</p>
+        </>
+      ) : null}
     </div>
-  );
-}
-
-function SchematicDrawing({ name }: { name: string }) {
-  const blocks: Record<string, string[]> = {
-    "System block diagram": ["Sensor", "Controller", "Driver", "Motor"],
-    "H-bridge motor driver": ["IN1", "IN2", "PWM", "Motor"],
-    "Sensor wiring": ["5V", "TRIG", "ECHO", "GND"],
-    "Power distribution": ["Battery", "Switch", "Driver", "5V rail"],
-    "Board pinout": ["D9 PWM", "D10", "D11", "GND"],
-    "PID control loop": ["Setpoint", "Error", "PID", "Plant"],
-    "Arm kinematics": ["Target", "Shoulder", "Elbow", "Hand"],
-    "Vision-language-action pipeline": ["Camera", "Instruction", "Plan", "Joints"],
-    "6-axis arm kinematics": ["J1", "J2-J3", "J4-J6", "Tool"],
-    "Sim-to-real loop": ["Sim", "Policy", "Robot", "Logs"],
-  };
-  const items = blocks[name] || blocks["System block diagram"];
-  return (
-    <svg viewBox="0 0 260 120" className="mt-3 h-32 w-full rounded-lg border border-border bg-card" role="img" aria-label={name}>
-      {items.map((label, index) => {
-        const x = 12 + index * 62;
-        return (
-          <g key={label}>
-            <rect x={x} y="36" width="52" height="36" rx="6" fill={index % 2 ? "#a67c42" : "#0f4c5c"} />
-            <text x={x + 6} y="58" fill="white" fontSize="9">{label}</text>
-            {index < items.length - 1 ? <path d={`M${x + 52} 54 H${x + 62}`} stroke="currentColor" strokeWidth="2" /> : null}
-          </g>
-        );
-      })}
-      <text x="12" y="22" fontSize="11">{name}</text>
-    </svg>
   );
 }
 
 function SchemPanel({ setJoints, setMachine }: { setJoints: Parameters<typeof ModePanel>[0]["setJoints"]; setMachine: (id: MachineId) => void }) {
   const [diagram, setDiagram] = useState("PID control loop");
   const [kp, setKp] = useState(1.2);
-  const [target, setTarget] = useState(0.4);
+  const [ki, setKi] = useState(0.2);
+  const [kd, setKd] = useState(0.1);
+  const [target, setTarget] = useState({ x: 0.4, y: 0.25 });
+  const [inspect, setInspect] = useState("Click a block to inspect it.");
   const diagrams = ["System block diagram", "H-bridge motor driver", "Sensor wiring", "Power distribution", "Board pinout", "PID control loop", "Arm kinematics", "Vision-language-action pipeline", "6-axis arm kinematics", "Sim-to-real loop"];
   const l1 = 0.5;
   const l2 = 0.4;
-  const x = target;
-  const y = 0.2;
-  const d = Math.min(l1 + l2 - 0.01, Math.hypot(x, y));
+  const d = Math.min(l1 + l2 - 0.01, Math.hypot(target.x, target.y));
   const elbow = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2))));
-  const shoulder = Math.atan2(y, x) + Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const shoulder = Math.atan2(target.y, target.x) + Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const response = stepResponse(kp, ki, kd, 1);
   return (
     <div>
       <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto">
         {diagrams.map((item) => <button key={item} type="button" className={`rounded-full border px-2 py-1 text-xs ${diagram === item ? "bg-muted" : ""}`} onClick={() => setDiagram(item)}>{item}</button>)}
       </div>
       <p className="mt-3 text-sm font-medium">{diagram}</p>
+      <SchematicBoard name={diagram} kp={kp} ki={ki} kd={kd} target={target} onInspect={setInspect} />
+      <p className="mt-2 text-sm text-muted-foreground">{inspect}</p>
       {diagram === "PID control loop" ? (
         <>
-          <Slider label="Kp" value={kp * 10} min={0} max={40} onChange={(value) => setKp(value / 10)} />
+          <Slider label="Kp" value={Math.round(kp * 10)} min={0} max={40} display={kp.toFixed(1)} onChange={(value) => setKp(value / 10)} />
+          <Slider label="Ki" value={Math.round(ki * 100)} min={0} max={80} display={ki.toFixed(2)} onChange={(value) => setKi(value / 100)} />
+          <Slider label="Kd" value={Math.round(kd * 100)} min={0} max={80} display={kd.toFixed(2)} onChange={(value) => setKd(value / 100)} />
           <div className="mt-2 flex flex-wrap gap-1">
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setKp(0.6)}>P only</button>
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setKp(3.2)}>Too much P</button>
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setKp(1.4)}>PD</button>
-            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setKp(1.8)}>Tuned PID</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(0.6); setKi(0); setKd(0); }}>P only</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(3.2); setKi(0); setKd(0); }}>Too much P</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(1.4); setKi(0); setKd(0.4); }}>PD</button>
+            <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setKp(1.8); setKi(0.3); setKd(0.2); }}>Tuned PID</button>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Kp {kp.toFixed(1)}. Higher P reaches faster and overshoots more.</p>
+          <ResponseChart points={response.points} setpoint={1} />
         </>
       ) : null}
-      <SchematicDrawing name={diagram} />
       {diagram === "Arm kinematics" ? (
         <>
-          <Slider label="Target x" value={target * 100} min={10} max={80} onChange={(value) => setTarget(value / 100)} />
-          <p className="text-sm">Shoulder {(shoulder * 180 / Math.PI).toFixed(0)}° · elbow {(elbow * 180 / Math.PI).toFixed(0)}°</p>
+          <Slider label="Target x" value={Math.round(target.x * 100)} min={10} max={80} unit="cm" onChange={(value) => {
+            const next = { ...target, x: value / 100 };
+            setTarget(next);
+            setMachine("arm");
+            setJoints((c) => ({ ...c, j2: shoulder * 180 / Math.PI, j3: elbow * 180 / Math.PI }));
+          }} />
+          <Slider label="Target y" value={Math.round(target.y * 100)} min={5} max={60} unit="cm" onChange={(value) => setTarget((current) => ({ ...current, y: value / 100 }))} />
           <button type="button" className="mt-2 rounded-full border px-2 py-1 text-xs" onClick={() => { setMachine("arm"); setJoints((c) => ({ ...c, j2: shoulder * 180 / Math.PI, j3: elbow * 180 / Math.PI })); }}>Send to the 3D arm</button>
         </>
-      ) : (
-        <p className="mt-2 text-sm text-muted-foreground">This diagram is a teaching sketch. Click a related part on the stage to open its card.</p>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -632,31 +640,22 @@ function CalcPanel() {
   const [r2, setR2] = useState(1000);
   const [wheelRpm, setWheelRpm] = useState(120);
   const [radius, setRadius] = useState(0.033);
+  const [kind, setKind] = useState<"ohm" | "led" | "gear" | "torque" | "battery" | "divider" | "wheel">("ohm");
   const ledR = ((v - vf) / (ma / 1000));
   return (
     <div className="space-y-3 text-sm">
-      <Slider label="Voltage" value={v} min={1} max={12} onChange={setV} />
-      <Slider label="Resistance" value={r} min={10} max={1000} onChange={setR} />
-      <p>Current {(v / r * 1000).toFixed(1)} mA · power {(v * v / r).toFixed(2)} W</p>
-      <Slider label="LED Vf" value={vf * 10} min={15} max={35} onChange={(value) => setVf(value / 10)} />
-      <Slider label="LED mA" value={ma} min={5} max={20} onChange={setMa} />
-      <p>LED resistor {ledR.toFixed(0)} Ω</p>
-      <Slider label="Gear ratio" value={ratio} min={1} max={100} onChange={setRatio} />
-      <Slider label="Motor rpm" value={rpm} min={20} max={400} onChange={setRpm} />
-      <p>Output {(rpm / ratio).toFixed(1)} rpm</p>
-      <Slider label="Load N" value={force} min={1} max={20} onChange={setForce} />
-      <Slider label="Arm cm" value={arm} min={1} max={20} onChange={setArm} />
-      <p>Torque {(force * arm / 100).toFixed(2)} N·m</p>
-      <Slider label="Cells" value={cells} min={1} max={6} onChange={setCells} />
-      <Slider label="mAh" value={mah} min={500} max={6000} onChange={setMah} />
-      <Slider label="Draw A" value={draw} min={1} max={40} onChange={setDraw} />
-      <p>{(cells * 3.7).toFixed(1)} V · runtime {((0.8 * mah) / (draw * 1000) * 60).toFixed(1)} min</p>
-      <Slider label="R1" value={r1} min={100} max={10000} onChange={setR1} />
-      <Slider label="R2" value={r2} min={100} max={10000} onChange={setR2} />
-      <p>Divider out {(v * r2 / (r1 + r2)).toFixed(2)} V</p>
-      <Slider label="Wheel rpm" value={wheelRpm} min={10} max={300} onChange={setWheelRpm} />
-      <p>Wheel speed {(wheelRpm * 2 * Math.PI * radius / 60).toFixed(2)} m/s at r {radius} m</p>
-      <button type="button" className="text-xs text-primary" onClick={() => setRadius(0.05)}>Use 50 mm radius</button>
+      <div className="flex flex-wrap gap-1">
+        {([["ohm", "Ohm"], ["led", "LED"], ["gear", "Gear"], ["torque", "Torque"], ["battery", "Battery"], ["divider", "Divider"], ["wheel", "Wheel"]] as const).map(([id, label]) => (
+          <button key={id} type="button" className={`rounded-full border px-2 py-1 text-xs ${kind === id ? "bg-muted" : ""}`} onClick={() => setKind(id)}>{label}</button>
+        ))}
+      </div>
+      {kind === "ohm" ? <><Slider label="Voltage" value={v} min={1} max={12} unit="V" onChange={setV} /><Slider label="Resistance" value={r} min={10} max={1000} unit="Ω" onChange={setR} /><p>Current {(v / r * 1000).toFixed(1)} mA · power {(v * v / r).toFixed(2)} W</p></> : null}
+      {kind === "led" ? <><Slider label="Supply" value={v} min={1} max={12} unit="V" onChange={setV} /><Slider label="LED Vf" value={Math.round(vf * 10)} min={15} max={35} display={`${vf.toFixed(1)} V`} onChange={(value) => setVf(value / 10)} /><Slider label="LED current" value={ma} min={5} max={20} unit="mA" onChange={setMa} /><p>LED resistor {ledR.toFixed(0)} Ω</p></> : null}
+      {kind === "gear" ? <><Slider label="Gear ratio" value={ratio} min={1} max={100} onChange={setRatio} /><Slider label="Motor" value={rpm} min={20} max={400} unit="rpm" onChange={setRpm} /><p>Output {(rpm / ratio).toFixed(1)} rpm</p></> : null}
+      {kind === "torque" ? <><Slider label="Load" value={force} min={1} max={20} unit="N" onChange={setForce} /><Slider label="Arm" value={arm} min={1} max={20} unit="cm" onChange={setArm} /><p>Torque {(force * arm / 100).toFixed(2)} N·m</p></> : null}
+      {kind === "battery" ? <><Slider label="Cells" value={cells} min={1} max={6} onChange={setCells} /><Slider label="Capacity" value={mah} min={500} max={6000} unit="mAh" onChange={setMah} /><Slider label="Draw" value={draw} min={1} max={40} unit="A" onChange={setDraw} /><p>{(cells * 3.7).toFixed(1)} V · runtime {((0.8 * mah) / (draw * 1000) * 60).toFixed(1)} min</p></> : null}
+      {kind === "divider" ? <><Slider label="Voltage" value={v} min={1} max={12} unit="V" onChange={setV} /><Slider label="R1" value={r1} min={100} max={10000} unit="Ω" onChange={setR1} /><Slider label="R2" value={r2} min={100} max={10000} unit="Ω" onChange={setR2} /><p>Divider out {(v * r2 / (r1 + r2)).toFixed(2)} V</p></> : null}
+      {kind === "wheel" ? <><Slider label="Wheel" value={wheelRpm} min={10} max={300} unit="rpm" onChange={setWheelRpm} /><p>Wheel speed {(wheelRpm * 2 * Math.PI * radius / 60).toFixed(2)} m/s at r {radius} m</p><button type="button" className="text-xs text-primary" onClick={() => setRadius(0.05)}>Use 50 mm radius</button></> : null}
     </div>
   );
 }
@@ -690,19 +689,41 @@ function FindPanel({ setMachine, setHighlight }: { setMachine: (id: MachineId) =
   const pool = useMemo(() => LAB_PARTS.slice(0, 24), []);
   const [round, setRound] = useState(0);
   const [score, setScore] = useState(0);
-  const [start] = useState(() => Date.now());
+  const [elapsed, setElapsed] = useState(0);
+  const [note, setNote] = useState("Click the named part on the 3D machine.");
   const target = pool[round % pool.length];
+  useEffect(() => {
+    const id = window.setInterval(() => setElapsed((value) => value + 1), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    setMachine(target.machine);
+  }, [target.machine, setMachine]);
+  useEffect(() => {
+    const onFind = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (round >= 8) return;
+      if (id === target.id) {
+        setScore((value) => value + 1);
+        setRound((value) => value + 1);
+        setHighlight(null);
+        setNote("Found it.");
+      } else {
+        setNote("That is a different part. Keep looking.");
+      }
+    };
+    window.addEventListener("lab-find", onFind);
+    return () => window.removeEventListener("lab-find", onFind);
+  }, [round, target.id, setHighlight]);
   return (
     <div>
-      <p className="text-sm">Round {Math.min(round + 1, 8)} / 8 · score {score}</p>
-      <p className="mt-2 text-sm">Click the {target.name}.</p>
-      <p className="text-xs text-muted-foreground">Timer runs while you search. Use the stage click, or the buttons here.</p>
+      <p className="text-sm">Round {Math.min(round + 1, 8)} / 8 · score {score} · {elapsed} s</p>
+      <p className="mt-2 text-sm">{round >= 8 ? "Round complete." : `Click the ${target.name}.`}</p>
+      <p className="text-xs text-muted-foreground">{note}</p>
       <div className="mt-2 flex gap-2">
         <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setMachine(target.machine); setHighlight(target.id); }}>Hint</button>
         <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setRound((value) => Math.min(8, value + 1))}>Skip</button>
-        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setScore((value) => value + 1); setRound((value) => value + 1); setHighlight(null); }}>Mark found</button>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{Math.round((Date.now() - start) / 1000)} s elapsed</p>
     </div>
   );
 }
@@ -722,38 +743,53 @@ function QuizPanel({ progress, setProgress }: { progress: Progress; setProgress:
           }}>{choice}</button>
         ))}
       </div>
-      {picked != null ? <p className="mt-2 text-sm text-muted-foreground">{picked === item.a ? "Correct. " : "Not that one. "}{item.why}</p> : null}
-      <button type="button" className="mt-2 rounded-full border px-2 py-1 text-xs" onClick={() => { setIndex((value) => Math.min(QUIZ.length - 1, value + 1)); setPicked(null); }}>Next</button>
-      <p className="mt-2 text-xs text-muted-foreground">Saved score {progress.quiz} / 12</p>
+      {picked != null ? <p className="mt-2 text-sm text-muted-foreground">{picked === item.a ? "Correct. " : "Not that one. "}{item.why}</p> : <p className="mt-2 text-xs text-muted-foreground">Pick an answer before continuing.</p>}
+      <button type="button" className="mt-2 rounded-full border px-2 py-1 text-xs disabled:opacity-40" disabled={picked == null} onClick={() => { setIndex((value) => Math.min(QUIZ.length - 1, value + 1)); setPicked(null); }}>Next</button>
+      <p className="mt-2 text-xs text-muted-foreground">Question {index + 1} / {QUIZ.length} · saved score {progress.quiz} / 12</p>
     </div>
   );
 }
 
 function ComparePanel({ setHighlight, setMachine }: { setHighlight: (id: string | null) => void; setMachine: (id: MachineId) => void }) {
   const [kind, setKind] = useState<"motors" | "sensors" | "boards">("motors");
-  const rows = {
-    motors: [["DC gear motor", "Wheels, cheap, needs a driver"], ["Hobby servo", "Arm joints, PWM angle"], ["Stepper", "Open-loop position"], ["Brushless", "Drone lift, needs an ESC"]],
-    sensors: [["Ultrasonic", "Cheap range, 2 to 400 cm"], ["IR distance", "Short range, light dependent"], ["Lidar", "Scan for mapping"], ["Camera", "Images for perception"]],
-    boards: [["Microcontroller", "Pins, PWM, sketches"], ["Single-board computer", "Linux and ROS 2"], ["Flight controller", "Attitude loop on the craft"], ["PC + ROS 2", "Planning and logging"]],
+  const [picked, setPicked] = useState<string | null>(null);
+  const columns = {
+    motors: [
+      { name: "DC gear motor", use: "Wheels", power: "Driver + battery", control: "PWM speed", part: "motors", machine: "rover" as const },
+      { name: "Hobby servo", use: "Arm joints", power: "5 V", control: "Pulse angle", part: "baseServo", machine: "rover" as const },
+      { name: "Stepper", use: "Open-loop axes", power: "Driver", control: "Step pulses", part: "j2", machine: "arm" as const },
+      { name: "Brushless", use: "Drone lift", power: "ESC", control: "Throttle", part: "m1", machine: "drone" as const },
+    ],
+    sensors: [
+      { name: "Ultrasonic", use: "2–400 cm", power: "5 V", control: "Echo time", part: "sonar", machine: "rover" as const },
+      { name: "IR distance", use: "Short range", power: "5 V", control: "Analog volts", part: "sonar", machine: "rover" as const },
+      { name: "IMU", use: "Tilt and yaw", power: "3.3 V", control: "I2C", part: "imu", machine: "rover" as const },
+      { name: "Camera", use: "Images", power: "5 V", control: "Frames", part: "droneCam", machine: "drone" as const },
+    ],
+    boards: [
+      { name: "Microcontroller", use: "Pins and PWM", power: "USB or 7–12 V", control: "Sketch", part: "mcu", machine: "board" as const },
+      { name: "Flight controller", use: "Attitude loop", power: "Battery", control: "PX4", part: "fc", machine: "drone" as const },
+      { name: "Onboard computer", use: "Gait and ROS 2", power: "Pack", control: "Linux", part: "dogCompute", machine: "dog" as const },
+      { name: "Rover controller", use: "Sensors and servos", power: "5 V rail", control: "Sketch", part: "controller", machine: "rover" as const },
+    ],
   }[kind];
   return (
     <div>
       <div className="flex gap-1">
-        {(["motors", "sensors", "boards"] as const).map((item) => <button key={item} type="button" className={`rounded-full border px-2 py-1 text-xs ${kind === item ? "bg-muted" : ""}`} onClick={() => setKind(item)}>{item}</button>)}
+        {(["motors", "sensors", "boards"] as const).map((item) => <button key={item} type="button" className={`rounded-full border px-2 py-1 text-xs ${kind === item ? "bg-muted" : ""}`} onClick={() => { setKind(item); setPicked(null); }}>{item}</button>)}
       </div>
-      <ul className="mt-2 space-y-1 text-sm">
-        {rows.map(([name, detail]) => (
-          <li key={name}>
-            <button type="button" className="text-left" onClick={() => {
-              if (name.includes("servo")) { setMachine("rover"); setHighlight("baseServo"); }
-              else if (name.includes("Ultrasonic")) { setMachine("rover"); setHighlight("sonar"); }
-              else if (name.includes("Microcontroller")) { setMachine("board"); setHighlight("mcu"); }
-              else if (name.includes("Brushless")) { setMachine("drone"); setHighlight("m1"); }
-              else setHighlight("driver");
-            }}>{name} — {detail}</button>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-2 overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr><th>Attribute</th>{columns.map((column) => <th key={column.name}><button type="button" className={picked === column.name ? "font-semibold text-primary" : ""} onClick={() => { setPicked(column.name); setMachine(column.machine); setHighlight(column.part); }}>{column.name}</button></th>)}</tr>
+          </thead>
+          <tbody>
+            {(["use", "power", "control"] as const).map((row) => (
+              <tr key={row}><th className="capitalize">{row}</th>{columns.map((column) => <td key={column.name} className={picked === column.name ? "bg-muted" : ""}>{column[row]}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -775,7 +811,7 @@ function ControlLabs({ setJoints, reduced }: { setJoints: (value: Record<string,
   }, [friction, latency, backlash, payload, randomize]);
 
   return (
-    <section className="mt-12">
+    <section id="control-labs" className="mt-12">
       <h2 className="text-2xl">Interactive control labs</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <button id="vla" type="button" className={`rounded-full border px-3 py-1.5 text-sm ${tab === "vla" ? "bg-muted" : ""}`} onClick={() => setTab("vla")}>VLA Sandbox</button>
@@ -783,45 +819,114 @@ function ControlLabs({ setJoints, reduced }: { setJoints: (value: Record<string,
         <button id="sim" type="button" className={`rounded-full border px-3 py-1.5 text-sm ${tab === "sim" ? "bg-muted" : ""}`} onClick={() => setTab("sim")}>Sim-to-Real Lab</button>
       </div>
       <div className="float-card mt-4 p-5">
-        {tab === "vla" ? (
-          <div>
-            <p className="text-sm text-muted-foreground">Browser simulation, not a trained vision-language-action model. The page parses the instruction, writes a short plan, and moves the 3D arm with inverse kinematics.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <input className="h-10 flex-1 rounded-full border border-border px-3 text-sm" value={instruction} onChange={(event) => setInstruction(event.target.value)} />
-              <button type="button" className="rounded-full bg-primary px-4 text-sm text-primary-foreground" onClick={() => {
-                const text = instruction.toLowerCase();
-                const next = text.includes("stack") ? ["look", "grasp", "lift", "stack"] : text.includes("bin") ? ["look", "grasp", "carry", "drop"] : ["look", "reach", "grasp", "lift"];
-                setPlan(next);
-                setJoints((c) => ({ ...c, j2: 50, j3: 120, j5: 80 }));
-              }}>Run instruction</button>
-            </div>
-            <ol className="mt-3 list-decimal pl-5 text-sm">{plan.map((step) => <li key={step}>{step}</li>)}</ol>
-            {plan.length ? <p className="mt-2 font-mono text-xs">tokens: dx 0.02 · dy 0.00 · dz -0.04 · grip close · steps {plan.length} · planning score 0.74</p> : null}
-          </div>
-        ) : null}
-        {tab === "pid" ? (
-          <div>
-            <Slider label="Kp" value={kp * 10} min={0} max={60} onChange={(value) => setKp(value / 10)} />
-            <p className="mt-2 text-sm">Overshoot {Math.max(0, (kp - 1.5) * 8).toFixed(1)}% · settling {Math.max(0.4, 2.4 - kp * 0.3).toFixed(2)} s · steady-state error {Math.max(0, 0.08 - kp * 0.02).toFixed(3)}</p>
-            <div className="mt-3 h-3 rounded-full bg-muted"><div className="h-3 rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, 40 + kp * 12)}%`, transitionDuration: reduced ? "0ms" : "400ms" }} /></div>
-          </div>
-        ) : null}
+        {tab === "vla" ? <VlaLab instruction={instruction} setInstruction={setInstruction} plan={plan} setPlan={setPlan} setJoints={setJoints} /> : null}
+        {tab === "pid" ? <PidLab kp={kp} setKp={setKp} setJoints={setJoints} reduced={reduced} /> : null}
         {tab === "sim" ? (
-          <div>
-            <Slider label="Floor friction" value={friction * 100} min={10} max={100} onChange={(value) => setFriction(value / 100)} />
-            <Slider label="Camera latency ms" value={latency} min={0} max={120} onChange={setLatency} />
-            <Slider label="Backlash deg" value={backlash} min={0} max={12} onChange={setBacklash} />
-            <Slider label="Payload kg" value={payload * 10} min={0} max={40} onChange={(value) => setPayload(value / 10)} />
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setFriction(0.8); setLatency(10); setBacklash(1); setPayload(0.5); }}>Ideal</button>
-              <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { setFriction(0.25); setLatency(80); setBacklash(8); setPayload(3); }}>Harsh</button>
-              <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setRandomize((value) => !value)}>{randomize ? "Domain randomization on" : "Domain randomization off"}</button>
-            </div>
-            <p className="mt-3 text-sm">20 episodes · success {(metrics.success * 100).toFixed(0)}% · tracking error {metrics.track.toFixed(3)} · tilt {metrics.tilt.toFixed(1)}° · foot slip {metrics.slip.toFixed(3)}</p>
-          </div>
+          <SimLab friction={friction} setFriction={setFriction} latency={latency} setLatency={setLatency} backlash={backlash} setBacklash={setBacklash} payload={payload} setPayload={setPayload} randomize={randomize} setRandomize={setRandomize} metrics={metrics} />
         ) : null}
       </div>
     </section>
+  );
+}
+
+function VlaLab({ instruction, setInstruction, plan, setPlan, setJoints }: { instruction: string; setInstruction: (value: string) => void; plan: string[]; setPlan: (value: string[]) => void; setJoints: (value: Record<string, number> | ((current: Record<string, number>) => Record<string, number>)) => void }) {
+  const [playing, setPlaying] = useState(false);
+  const [step, setStep] = useState(0);
+  const presets = ["Pick red cube", "Pick blue cube", "Stack the cubes", "Drop in the bin"];
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => setStep((value) => value + 1), 500);
+    return () => window.clearInterval(id);
+  }, [playing]);
+  const tokens = [
+    ["look", "0.00", "0.00", "0.04", "0", "0", "0", "open"],
+    ["reach", "0.08", "0.00", "-0.03", "0", "0.1", "0", "open"],
+    ["grasp", "0.02", "0.00", "-0.04", "0", "0", "0", "close"],
+    ["lift", "0.00", "0.00", "0.06", "0", "0", "0", "close"],
+  ];
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">Browser simulation, not a trained vision-language-action model. The page parses the instruction, writes a short plan, and moves the 3D arm with inverse kinematics.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {presets.map((item) => <button key={item} type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => setInstruction(item)}>{item}</button>)}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input className="h-10 flex-1 rounded-full border border-border px-3 text-sm" value={instruction} onChange={(event) => setInstruction(event.target.value)} />
+        <button type="button" className="rounded-full bg-primary px-4 text-sm text-primary-foreground" onClick={() => {
+          const text = instruction.toLowerCase();
+          const next = text.includes("stack") ? ["look", "grasp", "lift", "stack"] : text.includes("bin") ? ["look", "grasp", "carry", "drop"] : ["look", "reach", "grasp", "lift"];
+          setPlan(next);
+          setPlaying(true);
+          setStep(0);
+          setJoints((c) => ({ ...c, j2: 50, j3: 120, j5: 80 }));
+        }}>Run instruction</button>
+        <button type="button" className="rounded-full border px-3 text-sm" onClick={() => setPlaying((value) => !value)}>{playing ? "Pause" : "Play"}</button>
+        <button type="button" className="rounded-full border px-3 text-sm" onClick={() => { setPlaying(false); setStep(0); setPlan([]); }}>Reset</button>
+      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <VlaWorkspace instruction={instruction} playing={playing} step={step} />
+        <div>
+          <p className="text-sm">Vision → language → action</p>
+          <ol className="mt-2 list-decimal pl-5 text-sm">{(plan.length ? plan : ["look", "reach", "grasp", "lift"]).map((item) => <li key={item}>{item}</li>)}</ol>
+        </div>
+      </div>
+      <table className="data-table mt-3">
+        <thead><tr><th>Step</th><th>dx</th><th>dy</th><th>dz</th><th>rx</th><th>ry</th><th>rz</th><th>grip</th></tr></thead>
+        <tbody>{tokens.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function PidLab({ kp, setKp, setJoints, reduced }: { kp: number; setKp: (value: number) => void; setJoints: (value: Record<string, number> | ((current: Record<string, number>) => Record<string, number>)) => void; reduced: boolean }) {
+  const [ki, setKi] = useState(0.2);
+  const [kd, setKd] = useState(0.15);
+  const [setpoint, setSetpoint] = useState(1);
+  const response = stepResponse(kp, ki, kd, setpoint);
+  useEffect(() => {
+    const latest = stepResponse(kp, ki, kd, setpoint);
+    const angle = 40 + latest.points[latest.points.length - 1] * 50;
+    setJoints((current) => ({ ...current, j2: angle }));
+  }, [kp, ki, kd, setpoint, setJoints]);
+  return (
+    <div>
+      <Slider label="Kp" value={Math.round(kp * 10)} min={0} max={60} display={kp.toFixed(1)} onChange={(value) => setKp(value / 10)} />
+      <Slider label="Ki" value={Math.round(ki * 100)} min={0} max={80} display={ki.toFixed(2)} onChange={(value) => setKi(value / 100)} />
+      <Slider label="Kd" value={Math.round(kd * 100)} min={0} max={80} display={kd.toFixed(2)} onChange={(value) => setKd(value / 100)} />
+      <Slider label="Setpoint" value={Math.round(setpoint * 100)} min={20} max={140} display={setpoint.toFixed(2)} onChange={(value) => setSetpoint(value / 100)} />
+      <ResponseChart points={response.points} setpoint={setpoint} />
+      <p className="mt-2 text-sm">Overshoot {response.overshoot.toFixed(1)}% · settling {response.settle.toFixed(2)} s · steady-state error {response.steady.toFixed(3)} · current error {response.current.toFixed(3)}</p>
+      <div className="mt-3 h-3 rounded-full bg-muted"><div className="h-3 rounded-full bg-primary" style={{ width: `${Math.min(100, (response.points.at(-1) || 0) / Math.max(setpoint, 0.1) * 70)}%`, transitionDuration: reduced ? "0ms" : "400ms" }} /></div>
+    </div>
+  );
+}
+
+function SimLab(props: {
+  friction: number; setFriction: (value: number) => void;
+  latency: number; setLatency: (value: number) => void;
+  backlash: number; setBacklash: (value: number) => void;
+  payload: number; setPayload: (value: number) => void;
+  randomize: boolean; setRandomize: (value: boolean | ((current: boolean) => boolean)) => void;
+  metrics: { success: number; track: number; tilt: number; slip: number };
+}) {
+  const episodes = useEpisodeChart(props.metrics.success);
+  return (
+    <div>
+      <DogSim friction={props.friction} payload={props.payload} playing />
+      <Slider label="Floor friction" value={props.friction * 100} min={10} max={100} unit="%" onChange={(value) => props.setFriction(value / 100)} />
+      <Slider label="Camera latency" value={props.latency} min={0} max={120} unit="ms" onChange={props.setLatency} />
+      <Slider label="Backlash" value={props.backlash} min={0} max={12} unit="°" onChange={props.setBacklash} />
+      <Slider label="Payload" value={props.payload * 10} min={0} max={40} display={`${props.payload.toFixed(1)} kg`} onChange={(value) => props.setPayload(value / 10)} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { props.setFriction(0.8); props.setLatency(10); props.setBacklash(1); props.setPayload(0.5); }}>Ideal</button>
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => { props.setFriction(0.25); props.setLatency(80); props.setBacklash(8); props.setPayload(3); }}>Harsh</button>
+        <button type="button" className="rounded-full border px-2 py-1 text-xs" onClick={() => props.setRandomize((value) => !value)}>{props.randomize ? "Domain randomization on" : "Domain randomization off"}</button>
+      </div>
+      <p className="mt-3 text-sm">20 episodes · success {(props.metrics.success * 100).toFixed(0)}% · tracking error {props.metrics.track.toFixed(3)} · tilt {props.metrics.tilt.toFixed(1)}° · foot slip {props.metrics.slip.toFixed(3)}</p>
+      <div className="mt-2 flex h-16 items-end gap-1">
+        {episodes.map((value, index) => <div key={index} className="flex-1 rounded-t bg-primary" style={{ height: `${value * 100}%` }} title={`Episode ${index + 1}`} />)}
+      </div>
+    </div>
   );
 }
 
@@ -836,7 +941,7 @@ function BuildLabs() {
   const a = PLATFORMS.find((item) => item.id === left) || PLATFORMS[0];
   const b = PLATFORMS.find((item) => item.id === right) || PLATFORMS[1];
   return (
-    <section className="mt-12">
+    <section id="build-labs" className="mt-12">
       <h2 className="text-2xl">Build and compare labs</h2>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <div className="float-card p-5">
@@ -846,9 +951,10 @@ function BuildLabs() {
             <select value={right} onChange={(event) => setRight(event.target.value)} className="h-10 border border-border px-3 text-sm">{PLATFORMS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
           </div>
           <table className="data-table mt-3">
+            <thead><tr><th>Attribute</th><th>{a.name}</th><th>{b.name}</th></tr></thead>
             <tbody>
-              {(["dof", "payload", "reach", "weight", "rate", "actuator"] as const).map((key) => (
-                <tr key={key}><th>{key}</th><td>{a[key]}</td><td>{b[key]}</td></tr>
+              {([["dof", "Degrees of freedom"], ["payload", "Payload"], ["reach", "Reach"], ["weight", "Weight"], ["rate", "Control rate"], ["actuator", "Actuator"]] as const).map(([key, label]) => (
+                <tr key={key}><th>{label}</th><td>{a[key]}</td><td>{b[key]}</td></tr>
               ))}
             </tbody>
           </table>
@@ -864,22 +970,25 @@ function BuildLabs() {
             {BOM_PRESETS[preset].map((item) => (
               <li key={item.name}>
                 <label className="flex gap-2"><input type="checkbox" checked={!off.includes(item.name)} onChange={() => setOff((current) => current.includes(item.name) ? current.filter((name) => name !== item.name) : [...current, item.name])} />{item.group}: {item.name} · ${item.cost}</label>
-                <div className="mt-1 h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, item.cost / 10)}%` }} /></div>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm">Total ${totals.cost} · {totals.mass} g · {totals.power} W peak</p>
+          <div className="mt-3 flex h-24 items-end gap-1" aria-label="Cost by part">
+            {rows.map((item) => <div key={item.name} className="flex-1 rounded-t bg-primary" style={{ height: `${Math.max(8, (item.cost / Math.max(...rows.map((row) => row.cost), 1)) * 100)}%` }} title={`${item.name} $${item.cost}`} />)}
+          </div>
+          <p className="sticky bottom-2 mt-3 rounded-lg bg-card text-sm">Total ${totals.cost} · {totals.mass} g · {totals.power} W peak</p>
           <button type="button" className="mt-2 rounded-full border px-3 py-1 text-sm" onClick={() => { void navigator.clipboard.writeText(rows.map((item) => `${item.group}, ${item.name}, $${item.cost}`).join("\n")); setCopied(true); }}>Copy BOM</button>
           {copied ? <p className="mt-1 text-xs text-muted-foreground">BOM copied.</p> : null}
         </div>
       </div>
       <div className="float-card mt-4 p-5">
         <h3 className="text-lg">Quick-start commands</h3>
-        <ul className="mt-3 grid gap-3 md:grid-cols-2">
+        <ul className="mt-3 grid min-w-0 gap-3 md:grid-cols-2">
           {QUICKSTARTS.map((item) => (
-            <li key={item.name}>
+            <li key={item.name} className="min-w-0">
               <Link href={`/resources/${item.stack}`} className="text-sm font-medium text-primary hover:underline">{item.name}</Link>
-              <pre className="mt-1 overflow-x-auto rounded-lg bg-muted p-2 font-mono text-[11px]">{item.cmd}</pre>
+              <ol className="mt-1 list-decimal pl-4 text-xs text-muted-foreground">{(QUICKSTART_STEPS[item.name] || []).map((step) => <li key={step}>{step}</li>)}</ol>
+              <pre className="mt-1 max-w-full overflow-x-auto rounded-lg bg-[#1b2228] p-2 font-mono text-[11px] text-[#f4f0e6]">{item.cmd}</pre>
               <button type="button" className="mt-1 text-xs text-primary" onClick={() => void navigator.clipboard.writeText(item.cmd)}>Copy</button>
             </li>
           ))}
@@ -892,19 +1001,20 @@ function BuildLabs() {
 function Learning({ jump, progress, setProgress }: { jump: (mode: string) => void; progress: Progress; setProgress: (value: Progress | ((current: Progress) => Progress)) => void }) {
   return (
     <section className="mt-12 pb-10">
-      <h2 className="text-2xl">Seven steps from zero to robot engineer</h2>
-      <ol className="mt-4 grid gap-3 md:grid-cols-2">
+      <h2 id="roadmap" className="text-2xl">Seven steps from zero to robot engineer</h2>
+      <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-7">
         {ROADMAP.map((step) => (
           <li key={step.n}>
-            <button type="button" className="float-card w-full p-4 text-left" onClick={() => jump(step.mode)}>
+            <button type="button" className="float-card h-full w-full p-4 text-left" onClick={() => jump(step.mode)}>
               <p className="font-mono text-xs text-muted-foreground">Step {step.n}</p>
               <h3 className="mt-1 text-base">{step.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{step.detail}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{progress.lessons.length >= step.n ? "Lesson progress reached this step" : "Open the matching lab"}</p>
             </button>
           </li>
         ))}
       </ol>
-      <h2 className="mt-10 text-2xl">Fourteen lessons</h2>
+      <h2 id="lessons" className="mt-10 text-2xl">Fourteen lessons</h2>
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
         {LESSONS.map((lesson) => (
           <li key={lesson.title} className="float-card p-4">
@@ -930,6 +1040,41 @@ function Learning({ jump, progress, setProgress }: { jump: (mode: string) => voi
         </ul>
         <p className="mt-4 text-sm"><Link href="/library/modern-robotics" className="text-primary hover:underline">Modern Robotics</Link> · <Link href="/wiki/papers/landmark" className="text-primary hover:underline">Landmark papers</Link> · <Link href="/labs/ground" className="text-primary hover:underline">Domain 3D bays</Link></p>
       </section>
+      <LabLibrary />
+    </section>
+  );
+}
+
+function LabLibrary() {
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("all");
+  const [playing, setPlaying] = useState<string | null>(null);
+  const items = LAB_LIBRARY.filter((item) => (kind === "all" || item.kind === kind) && `${item.title} ${item.topic}`.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <section id="lab-library" className="mt-10">
+      <h2 className="text-2xl">Lab library</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input className="h-10 rounded-full border border-border px-3 text-sm" placeholder="Search videos, courses, docs" value={query} onChange={(event) => setQuery(event.target.value)} />
+        {["all", "video", "course", "docs", "tool"].map((item) => <button key={item} type="button" className={`rounded-full border px-3 py-1 text-sm ${kind === item ? "bg-muted" : ""}`} onClick={() => setKind(item)}>{item}</button>)}
+      </div>
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {items.map((item) => (
+          <li key={item.title} className="float-card p-4">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{item.kind} · {item.topic}</p>
+            <h3 className="mt-1 text-base">{item.title}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{item.source}</p>
+            {"embed" in item ? <button type="button" className="mt-2 text-sm text-primary" onClick={() => setPlaying(item.embed)}>Play</button> : <a className="mt-2 inline-block text-sm text-primary hover:underline" href={item.href} rel="noreferrer">{item.href}</a>}
+          </li>
+        ))}
+      </ul>
+      {playing ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-3xl rounded-2xl bg-card p-3">
+            <iframe className="aspect-video w-full rounded-xl" src={`https://www.youtube.com/embed/${playing}`} title="Lab library video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+            <button type="button" className="mt-2 rounded-full border px-3 py-1 text-sm" onClick={() => setPlaying(null)}>Close</button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

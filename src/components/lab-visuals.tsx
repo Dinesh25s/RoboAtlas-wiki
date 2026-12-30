@@ -1,0 +1,335 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+
+const WIRE_COLOR: Record<string, string> = {
+  SIG: "#c9842a",
+  "V+": "#a33b32",
+  VCC: "#a33b32",
+  GND: "#3d474f",
+  TRIG: "#1f6b8a",
+  ECHO: "#1d6b45",
+  ENA: "#c9842a",
+  IN1: "#245c8a",
+  IN2: "#8d2f2a",
+};
+
+export function WireCanvas({
+  parts,
+  pins,
+  wires,
+  pending,
+  onPart,
+  onPin,
+}: {
+  parts: string[];
+  pins: string[];
+  wires: Record<string, string>;
+  pending: string | null;
+  onPart: (part: string) => void;
+  onPin: (pin: string) => void;
+}) {
+  const partY = (index: number) => 58 + index * 48;
+  const pinY = (index: number) => 52 + index * 24;
+  return (
+    <svg viewBox="0 0 640 340" className="mt-3 h-72 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label="Pin to pin wiring">
+      <rect x="24" y="16" width="180" height="308" rx="12" fill="#1d6b45" />
+      <text x="40" y="32" fill="#f4f0e6" fontSize="13">Component</text>
+      {parts.map((part, index) => (
+        <g key={part} onClick={() => onPart(part)} className="cursor-pointer">
+          <circle cx="180" cy={partY(index)} r="7" fill={pending === part ? "#f0d7a2" : WIRE_COLOR[part] || "#e7e1d4"} />
+          <text x="40" y={partY(index) + 4} fill="#f4f0e6" fontSize="12">{part}</text>
+        </g>
+      ))}
+      <rect x="430" y="16" width="186" height="308" rx="12" fill="#1b4f78" />
+      <text x="448" y="32" fill="#f4f0e6" fontSize="13">Uno pinout</text>
+      {pins.map((pin, index) => (
+        <g key={pin} onClick={() => onPin(pin)} className="cursor-pointer">
+          <circle cx="450" cy={pinY(index)} r="6" fill="#f4f0e6" />
+          <text x="466" y={pinY(index) + 4} fill="#f4f0e6" fontSize="12">{pin}</text>
+        </g>
+      ))}
+      {Object.entries(wires).map(([part, pin]) => {
+        const y1 = partY(parts.indexOf(part));
+        const y2 = pinY(pins.indexOf(pin));
+        if (parts.indexOf(part) < 0 || pins.indexOf(pin) < 0) return null;
+        return <path key={part} d={`M180 ${y1} C 280 ${y1}, 340 ${y2}, 450 ${y2}`} fill="none" stroke={WIRE_COLOR[part] || "#c9842a"} strokeWidth="3" />;
+      })}
+    </svg>
+  );
+}
+
+export function CodeEditor({
+  value,
+  onChange,
+  activeLine,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  activeLine: number | null;
+}) {
+  const lines = value.split("\n");
+  return (
+    <div className="mt-2 overflow-hidden rounded-xl border border-border bg-[#1b2228] text-[#f4f0e6]">
+      <div className="grid max-h-64 grid-cols-[2.2rem_1fr] overflow-auto font-mono text-[12px] leading-6">
+        <div className="select-none bg-[#141a1f] py-2 text-right text-[#8b969e]">
+          {lines.map((_, index) => (
+            <div key={index} className={`px-2 ${activeLine === index ? "bg-[#3d4c2a] text-[#f0d7a2]" : ""}`}>{index + 1}</div>
+          ))}
+        </div>
+        <textarea
+          className="min-h-40 w-full resize-y bg-transparent p-2 font-mono text-[12px] leading-6 text-[#f4f0e6] outline-none"
+          spellCheck={false}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label="Lab script"
+        />
+      </div>
+      <pre className="hidden" aria-hidden>
+        {lines.map((line, index) => (
+          <div key={index}>{highlight(line)}</div>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+function highlight(line: string) {
+  return line.replace(/\b(base|shoulder|elbow|wrist|grip|home|drive|wait|print|repeat|turn)\b/g, "▸$1");
+}
+
+export function Scope({ kind, value }: { kind: "echo" | "pwm"; value: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let frame = 0;
+    let raf = 0;
+    const draw = () => {
+      frame += 1;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = "#12181c";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#2c3940";
+      for (let x = 0; x < w; x += 24) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#f0d7a2";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += 2) {
+        const t = (x + frame) / 18;
+        let y = h * 0.72;
+        if (kind === "echo") {
+          const pulse = Math.sin(t) > 0.65 ? 1 : 0;
+          const echoAt = 0.35 + Math.min(0.5, value / 800);
+          y = pulse ? h * 0.28 : Math.abs((x % 160) / 160 - echoAt) < 0.04 ? h * 0.32 : h * 0.72;
+        } else {
+          const period = 80;
+          const duty = Math.min(0.9, Math.max(0.08, value / 2000));
+          y = (x % period) / period < duty * 0.2 ? h * 0.28 : h * 0.72;
+        }
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, [kind, value]);
+  return <canvas ref={ref} width={420} height={120} className="mt-2 h-28 w-full rounded-lg border border-border" aria-label={kind === "echo" ? "Echo pulse scope" : "Servo PWM scope"} />;
+}
+
+export function SchematicBoard({
+  name,
+  kp,
+  ki,
+  kd,
+  target,
+  onInspect,
+}: {
+  name: string;
+  kp: number;
+  ki: number;
+  kd: number;
+  target: { x: number; y: number };
+  onInspect: (label: string) => void;
+}) {
+  if (name === "H-bridge motor driver") {
+    return (
+      <svg viewBox="0 0 520 240" className="mt-3 h-64 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label={name}>
+        <text x="16" y="24" fontSize="14">H-bridge</text>
+        {[["Q1", 80, 60], ["Q2", 200, 60], ["Q3", 80, 150], ["Q4", 200, 150]].map(([label, x, y]) => (
+          <g key={String(label)} onClick={() => onInspect(String(label))} className="cursor-pointer">
+            <rect x={Number(x)} y={Number(y)} width="70" height="36" rx="6" fill="#0f4c5c" />
+            <text x={Number(x) + 18} y={Number(y) + 23} fill="white" fontSize="13">{label}</text>
+          </g>
+        ))}
+        <circle cx="360" cy="120" r="34" fill="none" stroke="#1b1d22" strokeWidth="3" onClick={() => onInspect("Motor")} className="cursor-pointer" />
+        <text x="344" y="124" fontSize="12">M</text>
+        <path d="M150 78 H200 M150 168 H200 M115 96 V150 M235 96 V150 M270 120 H326" stroke="#1b1d22" strokeWidth="2" fill="none" />
+        <text x="16" y="220" fontSize="12">IN1/IN2 choose direction. PWM on the enable switches the low side.</text>
+      </svg>
+    );
+  }
+  if (name === "PID control loop") {
+    return (
+      <svg viewBox="0 0 560 180" className="mt-3 h-52 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label={name}>
+        {[["Setpoint", 16], ["Error", 130], ["PID", 244], ["Plant", 370]].map(([label, x]) => (
+          <g key={String(label)} onClick={() => onInspect(String(label))} className="cursor-pointer">
+            <rect x={Number(x)} y="60" width="96" height="48" rx="8" fill={label === "PID" ? "#a67c42" : "#0f4c5c"} />
+            <text x={Number(x) + 12} y="90" fill="white" fontSize="13">{label}</text>
+          </g>
+        ))}
+        <path d="M112 84 H130 M226 84 H244 M340 84 H370 M466 84 H510 V140 H80 V108" stroke="#1b1d22" strokeWidth="2" fill="none" />
+        <text x="250" y="48" fontSize="12">Kp {kp.toFixed(1)} · Ki {ki.toFixed(2)} · Kd {kd.toFixed(2)}</text>
+      </svg>
+    );
+  }
+  if (name === "Arm kinematics") {
+    const l1 = 70;
+    const l2 = 56;
+    const tx = 180 + target.x * 140;
+    const ty = 150 - target.y * 140;
+    const d = Math.min(l1 + l2 - 2, Math.hypot(tx - 180, ty - 150));
+    const elbow = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2))));
+    const shoulder = Math.atan2(150 - ty, tx - 180) + Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+    const ex = 180 + Math.cos(shoulder) * l1;
+    const ey = 150 - Math.sin(shoulder) * l1;
+    return (
+      <svg viewBox="0 0 420 200" className="mt-3 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label={name}>
+        <line x1="180" y1="150" x2={ex} y2={ey} stroke="#0f4c5c" strokeWidth="8" strokeLinecap="round" />
+        <line x1={ex} y1={ey} x2={tx} y2={ty} stroke="#a67c42" strokeWidth="8" strokeLinecap="round" />
+        <circle cx={tx} cy={ty} r="8" fill="#a33b32" onClick={() => onInspect("Target")} className="cursor-pointer" />
+        <text x="16" y="24" fontSize="13">Drag the target in the controls. Shoulder {(shoulder * 180 / Math.PI).toFixed(0)}°, elbow {(elbow * 180 / Math.PI).toFixed(0)}°.</text>
+      </svg>
+    );
+  }
+  const maps: Record<string, string[]> = {
+    "System block diagram": ["Sensor", "Controller", "Driver", "Motor"],
+    "Sensor wiring": ["5V", "TRIG D10", "ECHO D11", "GND"],
+    "Power distribution": ["Battery", "Switch", "Driver", "5V rail"],
+    "Board pinout": ["D3 PWM", "D9 PWM", "D10", "GND"],
+    "Vision-language-action pipeline": ["Camera", "Instruction", "Plan", "Joints"],
+    "6-axis arm kinematics": ["J1 yaw", "J2 J3", "J4–J6", "Tool"],
+    "Sim-to-real loop": ["Sim", "Policy", "Robot", "Logs"],
+  };
+  const items = maps[name] || maps["System block diagram"];
+  return (
+    <svg viewBox="0 0 640 160" className="mt-3 w-full rounded-xl border border-border bg-[#f7f3ea]" role="img" aria-label={name}>
+      <text x="16" y="24" fontSize="14">{name}</text>
+      {items.map((label, index) => {
+        const x = 24 + index * 150;
+        return (
+          <g key={label} onClick={() => onInspect(label)} className="cursor-pointer">
+            <rect x={x} y="56" width="120" height="48" rx="8" fill={index % 2 ? "#a67c42" : "#0f4c5c"} />
+            <text x={x + 12} y="86" fill="white" fontSize="13">{label}</text>
+            {index < items.length - 1 ? <path d={`M${x + 120} 80 H${x + 150}`} stroke="#1b1d22" strokeWidth="2" /> : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function stepResponse(kp: number, ki: number, kd: number, setpoint: number) {
+  const dt = 0.02;
+  let y = 0;
+  let integral = 0;
+  let prev = 0;
+  const points: number[] = [];
+  for (let i = 0; i < 180; i += 1) {
+    const error = setpoint - y;
+    integral += error * dt;
+    const derivative = (error - prev) / dt;
+    prev = error;
+    const u = kp * error + ki * integral + kd * derivative;
+    y += (u - 0.35 * y) * dt * 4;
+    points.push(y);
+  }
+  const peak = Math.max(...points);
+  const overshoot = setpoint === 0 ? 0 : Math.max(0, ((peak - setpoint) / setpoint) * 100);
+  let settle = points.length * dt;
+  for (let i = points.length - 1; i >= 0; i -= 1) {
+    if (Math.abs(points[i] - setpoint) > Math.abs(setpoint) * 0.02) {
+      settle = (i + 1) * dt;
+      break;
+    }
+  }
+  const steady = Math.abs(setpoint - points[points.length - 1]);
+  return { points, overshoot, settle, steady, current: Math.abs(setpoint - points[points.length - 1]) };
+}
+
+export function ResponseChart({ points, setpoint }: { points: number[]; setpoint: number }) {
+  const w = 520;
+  const h = 160;
+  const max = Math.max(setpoint * 1.4, ...points, 0.2);
+  const path = points.map((value, index) => `${index === 0 ? "M" : "L"}${(index / (points.length - 1)) * w} ${h - (value / max) * (h - 16) - 8}`).join(" ");
+  const setY = h - (setpoint / max) * (h - 16) - 8;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mt-3 h-56 w-full rounded-xl border border-border bg-[#12181c]" role="img" aria-label="PID step response">
+      <line x1="0" y1={setY} x2={w} y2={setY} stroke="#8b969e" strokeDasharray="4 4" />
+      <path d={path} fill="none" stroke="#f0d7a2" strokeWidth="2" />
+    </svg>
+  );
+}
+
+export function VlaWorkspace({
+  instruction,
+  playing,
+  step,
+}: {
+  instruction: string;
+  playing: boolean;
+  step: number;
+}) {
+  const cube = instruction.toLowerCase().includes("blue") ? "#245c8a" : "#a33b32";
+  const progress = playing ? (step % 4) / 3 : 0;
+  const x = 40 + progress * 180;
+  const y = 150 - Math.sin(progress * Math.PI) * 70;
+  return (
+    <svg viewBox="0 0 320 200" className="h-52 w-full rounded-xl border border-border bg-[#1a2228]" role="img" aria-label="VLA workspace">
+      <rect x="16" y="160" width="288" height="16" fill="#2c3940" />
+      <rect x="230" y="132" width="28" height="28" fill={cube} />
+      <path d="M40 150 C 90 40, 180 40, 250 140" fill="none" stroke="#8b969e" strokeDasharray="4 4" />
+      <path d={`M40 150 Q ${x} ${y - 20} ${x} ${y}`} fill="none" stroke="#f0d7a2" strokeWidth="2" />
+      <rect x={x - 8} y={y - 8} width="16" height="16" fill="#f0d7a2" />
+      <text x="16" y="24" fill="#f4f0e6" fontSize="12">Planned path dashed · executed path solid</text>
+    </svg>
+  );
+}
+
+export function DogSim({ friction, payload, playing }: { friction: number; payload: number; playing: boolean }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => setTick((value) => value + 1), 80);
+    return () => window.clearInterval(id);
+  }, [playing]);
+  const slip = (1 - friction) * 8;
+  const bob = playing ? Math.abs(Math.sin(tick / 3)) * (6 - payload) : 0;
+  return (
+    <svg viewBox="0 0 320 160" className="h-40 w-full rounded-xl border border-border bg-[#1a2228]" role="img" aria-label="Quadruped gait">
+      <rect x="0" y="130" width="320" height="30" fill="#243038" />
+      <g transform={`translate(${40 + (playing ? (tick * (2 + friction * 3)) % 200 : 0)} ${70 - bob})`}>
+        <rect x="0" y="0" width="70" height="22" rx="6" fill="#e8edf1" />
+        <rect x="62" y="-8" width="18" height="14" rx="3" fill="#2c333a" />
+        {[8, 28, 48, 64].map((x, index) => (
+          <line key={x} x1={x} y1="20" x2={x + (index % 2 ? slip : -slip)} y2="52" stroke="#d5dde3" strokeWidth="4" />
+        ))}
+        <rect x="18" y="-10" width={10 + payload * 6} height="8" fill="#1f4f78" />
+      </g>
+    </svg>
+  );
+}
+
+export function useEpisodeChart(success: number) {
+  return useMemo(() => Array.from({ length: 20 }, (_, index) => Math.max(0.05, Math.min(1, success + Math.sin(index * 1.7) * 0.08))), [success]);
+}

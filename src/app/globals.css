@@ -258,6 +258,31 @@ select {
   color: var(--foreground);
 }
 
+.lab-range {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 28%, var(--muted));
+  accent-color: var(--primary);
+}
+
+.lab-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 2px solid var(--card);
+}
+
+.lab-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  border: 2px solid var(--card);
+}
+
 .shelf-board {
   height: 18px;
   border-radius: 3px;

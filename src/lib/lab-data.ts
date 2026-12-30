@@ -258,6 +258,34 @@ export const BOM_PRESETS = {
   ],
 } as const;
 
+export const LAB_LIBRARY = [
+  { kind: "video", topic: "ROS 2", title: "Open Robotics project updates at a PX4 keynote", href: "https://www.youtube.com/watch?v=Nk16W95ghS4", embed: "Nk16W95ghS4", source: "PX4 Autopilot" },
+  { kind: "video", topic: "Arduino", title: "Arduino CLI: Getting Started", href: "https://www.youtube.com/watch?v=J-qGn1eEidA", embed: "J-qGn1eEidA", source: "Arduino" },
+  { kind: "video", topic: "PX4", title: "PX4 development environment on Linux", href: "https://www.youtube.com/watch?v=OtValQdAdrU", embed: "OtValQdAdrU", source: "PX4 Autopilot" },
+  { kind: "video", topic: "PX4", title: "PX4 software-in-the-loop testing", href: "https://www.youtube.com/watch?v=j4EZoyoVZD8", embed: "j4EZoyoVZD8", source: "PX4 Autopilot" },
+  { kind: "video", topic: "Isaac Lab", title: "Accelerating robot learning with Isaac Lab", href: "https://www.youtube.com/watch?v=8NoJZkabpGA", embed: "8NoJZkabpGA", source: "NVIDIA Omniverse" },
+  { kind: "course", topic: "ROS 2", title: "ROS 2 Jazzy tutorials", href: "https://docs.ros.org/en/jazzy/Tutorials.html", source: "Open Robotics docs" },
+  { kind: "course", topic: "Arduino", title: "Arduino built-in examples", href: "https://docs.arduino.cc/built-in-examples/", source: "Arduino docs" },
+  { kind: "docs", topic: "PX4", title: "PX4 user guide", href: "https://docs.px4.io/main/en/", source: "PX4 docs" },
+  { kind: "docs", topic: "MoveIt", title: "MoveIt 2 tutorials", href: "https://moveit.picknik.ai/main/doc/tutorials/tutorials.html", source: "MoveIt docs" },
+  { kind: "tool", topic: "Simulation", title: "Gazebo", href: "https://gazebosim.org/", source: "Open Robotics" },
+  { kind: "tool", topic: "Control", title: "micro-ROS", href: "https://micro.ros.org/", source: "micro-ROS" },
+] as const;
+
+export const QUICKSTART_STEPS: Record<string, string[]> = {
+  "ROS 2 Jazzy": ["Install ROS 2 Jazzy from docs.ros.org.", "Source /opt/ros/jazzy/setup.bash.", "Run the talker demo, then start a listener in a second terminal."],
+  MuJoCo: ["Install the mujoco Python package.", "Open the viewer.", "Load a model XML and step the simulation."],
+  "Isaac Lab": ["Install Isaac Sim and Isaac Lab.", "Run the empty-scene tutorial.", "Confirm the viewport opens before training a task."],
+  LeRobot: ["Install lerobot.", "Download a public dataset.", "Visualize one episode before training."],
+  Genesis: ["Install genesis-world.", "Run the hello tutorial.", "Check that the scene steps without a GPU error."],
+  Drake: ["Install Drake.", "Launch Meldis or a tutorial notebook.", "Open one example system and step it."],
+  Nav2: ["Source ROS 2.", "Launch the TurtleBot simulation bringup.", "Send a navigation goal in RViz."],
+  PX4: ["Clone PX4-Autopilot.", "Build the SITL target.", "Take off in the simulator, then land."],
+  ArduPilot: ["Install the ArduPilot toolchain.", "Start sim_vehicle for ArduCopter.", "Arm, take off, and land in the console."],
+  "MoveIt 2": ["Source the MoveIt workspace.", "Launch the demo.", "Plan and execute one pose goal."],
+  Gazebo: ["Install Gazebo.", "Launch the shapes world.", "Confirm the server and GUI stay in sync."],
+};
+
 export const QUICKSTARTS = [
   { name: "ROS 2 Jazzy", stack: "ros2", cmd: "source /opt/ros/jazzy/setup.bash\nros2 run demo_nodes_cpp talker" },
   { name: "MuJoCo", stack: "mujoco", cmd: "python -m mujoco.viewer" },
