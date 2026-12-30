@@ -49,7 +49,7 @@ export function Bookshelf({
 
   return (
     <div>
-      <div className="sticky top-[60px] z-20 border-b border-border bg-background/92 py-3 backdrop-blur-md">
+      <div className="sticky top-[60px] z-20 border-b border-border bg-background py-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Library shelves">
             <button type="button" onClick={() => setShelf("all")} className={`rounded-full border px-3 py-1.5 text-sm ${shelf === "all" ? "border-foreground bg-muted font-medium" : "border-border bg-card"}`}>

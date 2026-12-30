@@ -1,33 +1,23 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import { useMemo, useState } from "react";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutlinePass } from "three/examples/jsm/postprocessing/OutlinePass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import type { LabRecipe } from "@/lib/lab";
+import type { MachineId } from "@/lib/lab-data";
+import { HardwareKit } from "@/lib/lab-kit";
+import { buildMachineById } from "@/lib/lab-machines";
 
-type PartMesh = {
-  name: string;
-  position: [number, number, number];
-  size: [number, number, number];
-  color: string;
-};
-
-function partsFor(recipe: LabRecipe, assembled: number, exploded: boolean): PartMesh[] {
-  const palette = ["#7eb8c4", "#e0c48a", "#8faf84", "#8fb4c8", "#d4a090", "#f0e6d2", "#c9d4dc", "#b7c9a8"];
-  return recipe.parts.map((part, index) => {
-    const visible = index < assembled;
-    const spread = exploded ? 0.55 : 0;
-    const angle = (index / Math.max(recipe.parts.length, 1)) * Math.PI * 2;
-    const x = Math.cos(angle) * (0.35 + spread);
-    const z = Math.sin(angle) * (0.35 + spread);
-    const y = 0.18 + (index % 3) * 0.16 + (exploded ? index * 0.08 : 0);
-    return {
-      name: part.name,
-      position: visible ? [x, y, z] : [x, y + 1.4, z],
-          size: [0.48, 0.18 + (index % 2) * 0.1, 0.32],
-      color: palette[index % palette.length],
-    };
-  });
+function machineForRecipe(recipe: LabRecipe): MachineId {
+  if (recipe.domain === "air") return "drone";
+  if (recipe.domain === "humanoids") return "dog";
+  if (recipe.domain === "core-stack") return "arm";
+  return "rover";
 }
 
 export function LabViewer({
@@ -43,40 +33,215 @@ export function LabViewer({
   selected: string | null;
   onSelect: (name: string) => void;
 }) {
-  const meshes = useMemo(() => partsFor(recipe, assembled, exploded), [recipe, assembled, exploded]);
-  const [hover, setHover] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const propsRef = useRef({ recipe, assembled, exploded, selected, onSelect });
+  propsRef.current = { recipe, assembled, exploded, selected, onSelect };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050505);
+    scene.fog = new THREE.Fog(0x050505, 14, 36);
+
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      envRT = pmrem.fromScene(room, 0.04);
+      scene.environment = envRT.texture;
+      scene.environmentIntensity = 0.55;
+      room.dispose();
+      pmrem.dispose();
+    } catch {
+      // Studio lights remain active
+    }
+
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 120);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x3a3a3a, 0.6);
+    const key = new THREE.DirectionalLight(0xffffff, 2.0);
+    key.position.set(4, 8, 5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.02;
+    key.shadow.radius = 4;
+    const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+    fill.position.set(-5, 3, -4);
+    const rim = new THREE.DirectionalLight(0xffe3d6, 0.35);
+    rim.position.set(-2, 4, 7);
+    scene.add(hemi, key, fill, rim);
+
+    const floorGeo = new THREE.PlaneGeometry(50, 50);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.95 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const grid = new THREE.GridHelper(40, 80, 0x2e2e2e, 0x1a1a1a);
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    const kit = new HardwareKit();
+    const machineId = machineForRecipe(recipe);
+    const built = buildMachineById(kit, machineId);
+    scene.add(built.model.root);
+    built.model.finalize();
+
+    const [cx, cy, cz] = built.center;
+    const d = built.distance;
+    camera.position.set(cx + d * 0.62, cy + d * 0.44, cz + d * 0.68);
+    controls.target.set(cx, cy, cz);
+    controls.update();
+
+    let composer: EffectComposer | null = null;
+    let outline: OutlinePass | null = null;
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      outline = new OutlinePass(new THREE.Vector2(512, 512), scene, camera);
+      outline.edgeStrength = 5;
+      outline.edgeGlow = 0.35;
+      outline.edgeThickness = 1.6;
+      outline.visibleEdgeColor.set(0x1a73e8);
+      outline.hiddenEdgeColor.set(0x174ea6);
+      composer.addPass(outline);
+      composer.addPass(new OutputPass());
+    } catch {
+      composer = null;
+    }
+
+    const partKeys = Object.keys(built.model.parts);
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let downXY: [number, number] | null = null;
+
+    const onPointerDown = (ev: PointerEvent) => {
+      downXY = [ev.clientX, ev.clientY];
+    };
+    const onPointerUp = (ev: PointerEvent) => {
+      if (!downXY) return;
+      const moved = Math.hypot(ev.clientX - downXY[0], ev.clientY - downXY[1]);
+      downXY = null;
+      if (moved >= 6) return;
+      const rect = canvas.getBoundingClientRect();
+      ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(built.model.root, true);
+      const hit = hits.find((h) => h.object.userData.part && !h.object.userData.noPick);
+      if (hit) {
+        const pid = String(hit.object.userData.part);
+        const idx = Math.max(0, partKeys.indexOf(pid));
+        const recipePart = propsRef.current.recipe.parts[idx % propsRef.current.recipe.parts.length];
+        if (recipePart) propsRef.current.onSelect(recipePart.name);
+      }
+    };
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointerup", onPointerUp);
+
+    const resize = () => {
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 420;
+      renderer.setSize(w, h, false);
+      composer?.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    resize();
+
+    const clock = new THREE.Clock();
+    let expVal = propsRef.current.exploded ? 1 : 0;
+    let rafId = 0;
+    let disposed = false;
+
+    const tick = () => {
+      if (disposed) return;
+      rafId = requestAnimationFrame(tick);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      const p = propsRef.current;
+
+      const ratio = p.recipe.parts.length ? p.assembled / p.recipe.parts.length : 1;
+      const visibleCount = Math.max(0, Math.round(ratio * partKeys.length));
+      partKeys.forEach((pid, index) => {
+        const entry = built.model.parts[pid];
+        if (!entry.virtual) entry.group.visible = index < visibleCount;
+      });
+
+      const targetExp = p.exploded ? 1 : 0;
+      expVal += (targetExp - expVal) * Math.min(1, dt * 5);
+
+      if (outline) {
+        const selIdx = p.recipe.parts.findIndex((item) => item.name === p.selected);
+        const mappedKey = selIdx >= 0 ? partKeys[selIdx % partKeys.length] : null;
+        const entry = mappedKey ? built.model.parts[mappedKey] : null;
+        outline.selectedObjects = entry ? entry.meshes.filter((m) => !m.userData.decal) : [];
+      }
+
+      built.update(dt, elapsed, {
+        joints: { base: 90, shoulder: 75, elbow: 120, wrist: 100, grip: 40, j1: 90, j2: 70, j3: 110, j4: 90, j5: 90, j6: 90 },
+        drive: 0,
+        turn: 0,
+        gait: "Stand",
+        gaitSpeed: 1,
+        height: 0.5,
+        throttle: 0.45,
+        armed: false,
+        blink: Math.floor(elapsed * 2),
+        exploded: expVal,
+        reduced: false,
+        sonarPing: false,
+        wallCm: 60,
+      });
+
+      controls.update();
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      controls.dispose();
+      composer?.dispose();
+      kit.dispose();
+      envRT?.dispose();
+      floorGeo.dispose();
+      floorMat.dispose();
+      grid.geometry.dispose();
+      (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((m) => m.dispose());
+      renderer.dispose();
+    };
+  }, [recipe]);
 
   return (
-    <div className="h-[340px] overflow-hidden rounded-2xl border border-border bg-[#10151a] sm:h-[460px]">
-      <Canvas camera={{ position: [2.2, 1.55, 2.3], fov: 42 }} dpr={[1, 1.6]}>
-        <color attach="background" args={["#10151a"]} />
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[3, 5, 2]} intensity={1.1} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-          <circleGeometry args={[2.4, 48]} />
-          <meshStandardMaterial color="#1a2228" />
-        </mesh>
-        {meshes.map((part) => (
-          <mesh
-            key={part.name}
-            position={part.position}
-            onClick={(event) => {
-              event.stopPropagation();
-              onSelect(part.name);
-            }}
-            onPointerOver={() => setHover(part.name)}
-            onPointerOut={() => setHover(null)}
-          >
-            <boxGeometry args={part.size} />
-            <meshStandardMaterial
-              color={selected === part.name || hover === part.name ? "#e7d7b8" : part.color}
-              metalness={0.2}
-              roughness={0.45}
-            />
-          </mesh>
-        ))}
-        <OrbitControls enablePan={false} />
-      </Canvas>
+    <div className="h-[340px] overflow-hidden rounded-xl border border-border bg-[#050505] sm:h-[460px]">
+      <canvas ref={canvasRef} className="block h-full w-full cursor-grab touch-none" aria-label="Recipe 3D bench" />
     </div>
   );
 }

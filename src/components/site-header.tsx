@@ -69,13 +69,13 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3">
-      <div className="glass mx-auto flex h-[64px] w-[min(1520px,100%)] items-center justify-between gap-3 px-3">
-        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2 rounded-full px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">R</span>
-          <span className="text-[1.05rem] tracking-[-0.04em]">{SITE_WORDMARK}</span>
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="mx-auto flex h-[60px] w-[min(1560px,100%)] items-center justify-between gap-3 px-4">
+        <Link href="/" aria-label="RoboAtlas home" aria-current={pathname === "/" ? "page" : undefined} className="flex items-center gap-2.5 rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="grid size-8 place-items-center rounded-[9px] bg-primary text-xs font-bold text-primary-foreground">R</span>
+          <span className="text-[15px] font-semibold tracking-[-0.02em]">{SITE_WORDMARK}</span>
         </Link>
-        <nav className="hidden items-center gap-1 rounded-full bg-black/20 p-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 rounded-xl border border-border bg-card p-1 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
             const activeItem = navActive(pathname, item.href);
             return (
@@ -83,23 +83,23 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={activeItem ? "page" : undefined}
-                className={`rounded-full px-3.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-foreground font-medium text-background" : "text-muted-foreground hover:text-foreground"}`}
+                className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${activeItem ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
               >
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="hidden rounded-full sm:inline-flex" aria-label="Search the catalog" onClick={openSearch}>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="icon" className="hidden rounded-[10px] border border-border sm:inline-flex" aria-label="Search the catalog" onClick={openSearch}>
             <Search />
           </Button>
           <ThemeToggle />
-          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="sm:hidden" onClick={openSearch}>
+          <Button variant="ghost" size="icon" aria-label="Search the catalog" className="rounded-[10px] border border-border sm:hidden" onClick={openSearch}>
             <Search />
           </Button>
           <Sheet open={menu} onOpenChange={setMenu}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" />}>
+            <SheetTrigger render={<Button variant="ghost" size="icon" className="rounded-[10px] border border-border lg:hidden" aria-label="Open menu" />}>
               <Menu />
             </SheetTrigger>
             <SheetContent side="right" className="w-[86vw] max-w-sm">

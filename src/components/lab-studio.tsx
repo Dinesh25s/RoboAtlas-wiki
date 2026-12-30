@@ -78,10 +78,10 @@ export function LabStudio({ recipe }: { recipe: LabRecipe }) {
 
       <div className="order-1 lg:order-2">
         <div className="mb-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setExploded((value) => !value)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">
+          <button type="button" onClick={() => setExploded((value) => !value)} className={`rounded-xl border px-3 py-1.5 text-sm font-medium ${exploded ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground"}`}>
             {exploded ? "Assemble view" : "Exploded view"}
           </button>
-          <Link href={recipe.bay} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">Open the domain bay</Link>
+          <Link href={recipe.bay} className="rounded-xl border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-foreground">Open the domain bay</Link>
         </div>
 
         <LabViewer
@@ -111,8 +111,8 @@ export function LabStudio({ recipe }: { recipe: LabRecipe }) {
                 <h2 className="text-xl">Assemble</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{assembled} of {recipe.parts.length} parts on the bench.</p>
                 <div className="mt-4 flex gap-2">
-                  <button type="button" className="rounded-full border border-border px-3 py-1.5 text-sm" onClick={() => setAssembled(0)}>Clear bench</button>
-                  <button type="button" className="rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground" onClick={() => setAssembled((value) => Math.min(recipe.parts.length, value + 1))}>Next part</button>
+                  <button type="button" className="rounded-xl border border-border px-3 py-1.5 text-sm" onClick={() => setAssembled(0)}>Clear bench</button>
+                  <button type="button" className="rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground" onClick={() => setAssembled((value) => Math.min(recipe.parts.length, value + 1))}>Next part</button>
                 </div>
                 <ol className="mt-4 space-y-1 text-sm">
                   {recipe.parts.map((part, index) => (
@@ -171,8 +171,8 @@ export function LabStudio({ recipe }: { recipe: LabRecipe }) {
                 <h3 className="mt-2 text-base">{recipe.steps[step]?.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{recipe.steps[step]?.detail}</p>
                 <div className="mt-4 flex gap-2">
-                  <button type="button" className="rounded-full border border-border px-3 py-1.5 text-sm" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}>Back</button>
-                  <button type="button" className="rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground" disabled={step >= recipe.steps.length - 1} onClick={() => setStep((value) => Math.min(recipe.steps.length - 1, value + 1))}>Next step</button>
+                  <button type="button" className="rounded-xl border border-border px-3 py-1.5 text-sm" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}>Back</button>
+                  <button type="button" className="rounded-xl bg-primary px-3 py-1.5 text-sm text-primary-foreground" disabled={step >= recipe.steps.length - 1} onClick={() => setStep((value) => Math.min(recipe.steps.length - 1, value + 1))}>Next step</button>
                 </div>
               </>
             ) : null}

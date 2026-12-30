@@ -39,7 +39,7 @@ export function DomainExplorer({ resources }: { resources: Resource[] }) {
 
   return (
     <div>
-      <div className="sticky top-[60px] z-20 -mx-1 border-b border-border bg-background/92 px-1 py-3 backdrop-blur-md">
+      <div className="sticky top-[60px] z-20 -mx-1 border-b border-border bg-background px-1 py-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter stacks in this domain" aria-label="Filter stacks" />
           <div className="flex shrink-0 flex-wrap gap-2">

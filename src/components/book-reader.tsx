@@ -240,12 +240,12 @@ function PageBody({
         <h3 className="font-heading text-2xl">Related catalog work</h3>
         <ul className="mt-4 space-y-2 text-sm">
           {stacks.map((stack) => (
-            <li key={stack.slug}><Link href={`/resources/${stack.slug}`} className="text-[#0f4c5c] hover:underline">{stack.title}</Link></li>
+            <li key={stack.slug}><Link href={`/resources/${stack.slug}`} className="text-[#1a73e8] hover:underline">{stack.title}</Link></li>
           ))}
         </ul>
         <ul className="mt-4 space-y-2 text-sm">
           {recipes.map((recipe) => (
-            <li key={recipe.id}><Link href={`/lab/${recipe.id}`} className="text-[#0f4c5c] hover:underline">{recipe.title}</Link></li>
+            <li key={recipe.id}><Link href={`/lab/${recipe.id}`} className="text-[#1a73e8] hover:underline">{recipe.title}</Link></li>
           ))}
         </ul>
       </div>
@@ -255,7 +255,7 @@ function PageBody({
     <div>
       <h3 className="font-heading text-2xl">Read free</h3>
       <p className="mt-4 text-sm leading-7">Open the official source. RoboAtlas does not host the book file.</p>
-      <a href={bookReadUrl(book)} target="_blank" className="mt-6 inline-flex h-10 items-center rounded-full bg-[#0f4c5c] px-5 text-sm font-medium text-[#f7f3ea]" rel="noreferrer">
+      <a href={bookReadUrl(book)} target="_blank" className="mt-6 inline-flex h-10 items-center rounded-xl bg-[#1a73e8] px-5 text-sm font-medium text-white hover:bg-[#4285f4]" rel="noreferrer">
         Read free
       </a>
     </div>
